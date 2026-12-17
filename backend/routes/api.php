@@ -1,9 +1,10 @@
 
 <?php
 
+use App\Http\Controllers\Admin\AdminStatsController;
+use App\Http\Controllers\Admin\ChefApprovalController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dev\UploadTestController;
-use App\Http\Controllers\Admin\ChefApprovalController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -44,6 +45,8 @@ Route::prefix('admin')
         Route::get('/ping', fn () => response()->json([
             'message' => 'admin ok',
         ]));
+
+        Route::get('/stats', [AdminStatsController::class, 'show']);
 
         // Chef Approvals
         Route::get('/chefs/pending', [ChefApprovalController::class, 'index']);

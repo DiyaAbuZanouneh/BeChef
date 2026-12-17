@@ -262,6 +262,39 @@
       ]
     },
     {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Dashboard stats (admin only)",
+          "request": {
+            "method": "GET",
+            "description": "Run Login (admin) first. Revenue values are decimal strings. Monthly series include the current calendar month and the previous five months, in chronological order.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "stats"]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Role checks",
       "item": [
         {
