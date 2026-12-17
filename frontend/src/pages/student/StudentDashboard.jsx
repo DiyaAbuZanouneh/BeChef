@@ -1,5 +1,5 @@
-import DashboardPlaceholder from '../../components/DashboardPlaceholder'
+import DashboardPlaceholder from "../../components/DashboardPlaceholder";
 
 export default function StudentDashboard() {
-  return <DashboardPlaceholder title="Student dashboard" />
+  return <DashboardPlaceholder title="Student dashboard" />;
 }
