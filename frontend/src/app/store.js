@@ -1,6 +1,7 @@
 
 import { configureStore } from '@reduxjs/toolkit'
 import { configureApiClient } from '../api/axiosClient'
+import chefApprovalsReducer from '../features/admin/chefs/chefsSlice'
 import adminStatsReducer from '../features/adminStats/adminStatsSlice'
 import authReducer, { unauthorized } from '../features/auth/authSlice'
 import { authListener } from '../features/auth/authListeners'
@@ -11,6 +12,7 @@ import contactReviewsReducer from '../features/contactReviews/contactReviewsSlic
 export const store = configureStore({
   reducer: {
     auth: authReducer,
+    chefApprovals: chefApprovalsReducer,
     adminStats: adminStatsReducer,
     chefCourses: chefCoursesReducer,
     contactReviews: contactReviewsReducer,

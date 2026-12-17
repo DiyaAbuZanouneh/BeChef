@@ -1,5 +1,5 @@
-
 import { Route, Routes } from 'react-router-dom'
+import ChefApprovalsPage from '../features/admin/chefs/ChefApprovalsPage'
 import { ROLES } from '../features/auth/roles'
 import DashboardLayout from '../layouts/DashboardLayout'
 import PublicLayout from '../layouts/PublicLayout'
@@ -40,6 +40,7 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
         <Route path="/admin" element={<DashboardLayout />}>
           <Route index element={<AdminDashboard />} />
+          <Route path="chefs" element={<ChefApprovalsPage />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="messages" element={<AdminMessages />} />
           <Route path="reviews" element={<AdminReviews />} />

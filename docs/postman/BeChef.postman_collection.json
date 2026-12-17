@@ -321,7 +321,7 @@
           "name": "Dashboard stats (admin only)",
           "request": {
             "method": "GET",
-            "description": "Run Login (admin) first. Revenue values are decimal strings. Monthly series include the current calendar month and the previous five months, in chronological order.",
+            "description": "Run Login (admin) first. Revenue values are decimal strings, with their currency code in revenue_currency. The response includes all-time totals, monthly revenue, new users and enrollments for six calendar months, top courses, and the five most recent enrollments.",
             "header": [
               {
                 "key": "Accept",
