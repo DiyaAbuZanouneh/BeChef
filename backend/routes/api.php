@@ -3,11 +3,15 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dev\UploadTestController;
+
 use App\Http\Controllers\Admin\BadgeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChefApprovalController;
 use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\Admin\UserManagementController;
+
 use App\Http\Controllers\Chef\ChefApplicationController;
+
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -51,13 +55,34 @@ Route::prefix('admin')
             'message' => 'admin ok',
         ]));
 
-        // Chef Approval Management
+        /*
+        |--------------------------------------------------------------------------
+        | User Management
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/users', [UserManagementController::class, 'index']);
+        Route::get('/users/{user}', [UserManagementController::class, 'show']);
+        Route::patch('/users/{user}/role', [UserManagementController::class, 'updateRole']);
+        Route::delete('/users/{user}', [UserManagementController::class, 'destroy']);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Chef Approval Management
+        |--------------------------------------------------------------------------
+        */
+
         Route::get('/chefs/pending', [ChefApprovalController::class, 'index']);
         Route::get('/chefs/{chefProfile}', [ChefApprovalController::class, 'show']);
         Route::patch('/chefs/{chefProfile}/approve', [ChefApprovalController::class, 'approve']);
         Route::patch('/chefs/{chefProfile}/reject', [ChefApprovalController::class, 'reject']);
 
-        // Category Management
+        /*
+        |--------------------------------------------------------------------------
+        | Category Management
+        |--------------------------------------------------------------------------
+        */
+
         Route::get('/categories', [CategoryController::class, 'index']);
         Route::post('/categories', [CategoryController::class, 'store']);
         Route::get('/categories/{category}', [CategoryController::class, 'show']);
@@ -65,7 +90,12 @@ Route::prefix('admin')
         Route::patch('/categories/{category}', [CategoryController::class, 'update']);
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
 
-        // Badge Management
+        /*
+        |--------------------------------------------------------------------------
+        | Badge Management
+        |--------------------------------------------------------------------------
+        */
+
         Route::get('/badges', [BadgeController::class, 'index']);
         Route::post('/badges', [BadgeController::class, 'store']);
         Route::get('/badges/{badge}', [BadgeController::class, 'show']);
@@ -73,7 +103,12 @@ Route::prefix('admin')
         Route::patch('/badges/{badge}', [BadgeController::class, 'update']);
         Route::delete('/badges/{badge}', [BadgeController::class, 'destroy']);
 
-        // Course Management
+        /*
+        |--------------------------------------------------------------------------
+        | Course Management
+        |--------------------------------------------------------------------------
+        */
+
         Route::get('/courses', [CourseController::class, 'index']);
         Route::post('/courses', [CourseController::class, 'store']);
         Route::get('/courses/{course}', [CourseController::class, 'show']);
