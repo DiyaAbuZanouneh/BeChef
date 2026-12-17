@@ -31,4 +31,8 @@ export const SIDEBAR_LINKS = {
 
 export const PUBLIC_LINKS = [
   { to: '/', label: 'Home', end: true },
+  { to: '/courses', label: 'Courses' },
+  { to: '/chefs', label: 'Chefs' },
+  { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
 ]

@@ -1,4 +1,4 @@
-import Card from '../components/ui/Card'
+import Card from "../components/ui/Card";
 
 // Shown for sidebar links whose pages are built in later phases.
 export default function ComingSoon() {
@@ -8,5 +8,5 @@ export default function ComingSoon() {
         <p className="text-muted">This page is built in a later phase.</p>
       </Card>
     </div>
-  )
+  );
 }

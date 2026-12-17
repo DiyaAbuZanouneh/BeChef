@@ -8,10 +8,14 @@ use App\Http\Controllers\Admin\AdminStatsController;
 use App\Http\Controllers\Admin\BadgeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChefApprovalController;
+use App\Http\Controllers\Admin\ContactInboxController;
 use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\Admin\ReviewModerationController;
 use App\Http\Controllers\Admin\UserManagementController;
 
 use App\Http\Controllers\Chef\ChefApplicationController;
+use App\Http\Controllers\Chef\CourseController as ChefCourseController;
+use App\Http\Controllers\ContactMessageController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +27,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/contact', [ContactMessageController::class, 'store'])->middleware('throttle:contact');
 
 /*
 |--------------------------------------------------------------------------
@@ -56,6 +61,13 @@ Route::prefix('admin')
 
         // Admin Statistics
         Route::get('/stats', [AdminStatsController::class, 'show']);
+
+        Route::get('/contact-messages', [ContactInboxController::class, 'index']);
+        Route::patch('/contact-messages/{contactMessage}/read', [ContactInboxController::class, 'markAsRead']);
+        Route::delete('/contact-messages/{contactMessage}', [ContactInboxController::class, 'destroy']);
+
+        Route::get('/reviews', [ReviewModerationController::class, 'index']);
+        Route::delete('/reviews/{review}', [ReviewModerationController::class, 'destroy']);
 
         // User Management
         Route::get('/users', [UserManagementController::class, 'index']);
@@ -123,4 +135,6 @@ Route::prefix('chef')
         Route::get('/ping', fn () => response()->json([
             'message' => 'chef ok',
         ]));
+
+        Route::get('/courses', [ChefCourseController::class, 'index']);
     });
