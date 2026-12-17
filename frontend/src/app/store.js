@@ -1,11 +1,13 @@
 import { configureStore } from '@reduxjs/toolkit'
 import { configureApiClient } from '../api/axiosClient'
+import adminStatsReducer from '../features/adminStats/adminStatsSlice'
 import authReducer, { unauthorized } from '../features/auth/authSlice'
 import { authListener } from '../features/auth/authListeners'
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
+    adminStats: adminStatsReducer,
     // New feature slices are added here, one key per feature.
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().prepend(authListener.middleware),
