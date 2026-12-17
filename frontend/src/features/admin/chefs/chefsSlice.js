@@ -1,138 +1,70 @@
 
-import { createSlice } from '@reduxjs/toolkit'
+import { createSlice, isAnyOf } from '@reduxjs/toolkit'
 import { createApiThunk } from '../../../app/createApiThunk'
-import chefsService from './chefsService'
+import { login, logout, register, unauthorized } from '../../auth/authSlice'
+import { ROLES } from '../../auth/roles'
+import { chefsService } from './chefsService'
 
-// Fetch all pending chef applications
-const fetchPendingChefs = createApiThunk(
-  'admin/chefs/fetchPendingChefs',
-  async () => await chefsService.getPendingChefs()
+const adminOnly = {
+  condition: (_, { getState }) =>
+    getState().auth.user?.role === ROLES.ADMIN,
+}
+
+export const fetchPendingChefs = createApiThunk(
+  'chefApprovals/list',
+  chefsService.listPending,
+  adminOnly
 )
 
-// Fetch one chef application
-const fetchChef = createApiThunk(
-  'admin/chefs/fetchChef',
-  async (chefId) => await chefsService.getChef(chefId)
+export const approveChef = createApiThunk(
+  'chefApprovals/approve',
+  chefsService.approve,
+  adminOnly
 )
 
-// Approve a chef application
-const approveChef = createApiThunk(
-  'admin/chefs/approveChef',
-  async (chefId) => {
-    const response = await chefsService.approveChef(chefId)
-    return { chefId, response }
-  }
+export const rejectChef = createApiThunk(
+  'chefApprovals/reject',
+  chefsService.reject,
+  adminOnly
 )
 
-// Reject a chef application
-const rejectChef = createApiThunk(
-  'admin/chefs/rejectChef',
-  async ({ chefId, rejectReason }) => {
-    const response = await chefsService.rejectChef(chefId, rejectReason)
-    return { chefId, response }
-  }
-)
+const initialState = {
+  items: [],
+  status: 'idle',
+  error: null,
+  requestId: null,
+}
 
-const chefsSlice = createSlice({
-  name: 'adminChefs',
-
-  initialState: {
-    chefs: [],
-    selectedChef: null,
-    status: 'idle',
-    actionStatus: 'idle',
-    error: null,
-  },
-
-  reducers: {
-    clearChefsError: (state) => {
-      state.error = null
-    },
-
-    clearSelectedChef: (state) => {
-      state.selectedChef = null
-    },
-  },
-
+const chefApprovalsSlice = createSlice({
+  name: 'chefApprovals',
+  initialState,
+  reducers: {},
   extraReducers: (builder) => {
     builder
-      // Fetch pending chefs
-      .addCase(fetchPendingChefs.pending, (state) => {
+      .addCase(fetchPendingChefs.pending, (state, action) => {
         state.status = 'loading'
         state.error = null
+        state.requestId = action.meta.requestId
       })
       .addCase(fetchPendingChefs.fulfilled, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return
+        state.items = action.payload
         state.status = 'succeeded'
-        state.chefs = action.payload.chefs ?? []
+        state.requestId = null
       })
       .addCase(fetchPendingChefs.rejected, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return
         state.status = 'failed'
-        state.error = action.payload?.message ?? 'Failed to fetch chef applications.'
+        state.error = action.payload ?? action.error
+        state.requestId = null
       })
-
-      // Fetch one chef
-      .addCase(fetchChef.fulfilled, (state, action) => {
-        state.selectedChef = action.payload.chef ?? action.payload
-      })
-
-      // Approve chef
-      .addCase(approveChef.pending, (state) => {
-        state.actionStatus = 'loading'
-        state.error = null
-      })
-      .addCase(approveChef.fulfilled, (state, action) => {
-        state.actionStatus = 'succeeded'
-
-        const chefId = action.payload.chefId
-
-        state.chefs = state.chefs.filter(
-          (chef) => chef.id !== chefId
-        )
-
-        if (state.selectedChef?.id === chefId) {
-          state.selectedChef = action.payload.response.chef
-        }
-      })
-      .addCase(approveChef.rejected, (state, action) => {
-        state.actionStatus = 'failed'
-        state.error = action.payload?.message ?? 'Failed to approve chef.'
-      })
-
-      // Reject chef
-      .addCase(rejectChef.pending, (state) => {
-        state.actionStatus = 'loading'
-        state.error = null
-      })
-      .addCase(rejectChef.fulfilled, (state, action) => {
-        state.actionStatus = 'succeeded'
-
-        const chefId = action.payload.chefId
-
-        state.chefs = state.chefs.filter(
-          (chef) => chef.id !== chefId
-        )
-
-        if (state.selectedChef?.id === chefId) {
-          state.selectedChef = action.payload.response.chef
-        }
-      })
-      .addCase(rejectChef.rejected, (state, action) => {
-        state.actionStatus = 'failed'
-        state.error = action.payload?.message ?? 'Failed to reject chef.'
-      })
+      .addMatcher(
+        isAnyOf(login.fulfilled, register.fulfilled, logout.fulfilled, unauthorized),
+        () => initialState
+      )
   },
 })
 
-export {
-  fetchPendingChefs,
-  fetchChef,
-  approveChef,
-  rejectChef,
-}
+export const selectChefApprovals = (state) => state.chefApprovals
 
-export const {
-  clearChefsError,
-  clearSelectedChef,
-} = chefsSlice.actions
-
-export default chefsSlice.reducer
+export default chefApprovalsSlice.reducer

@@ -1,372 +1,114 @@
-
 import { useEffect, useState } from 'react'
-import { Eye, Check, X } from 'lucide-react'
-
 import { useAppDispatch, useAppSelector } from '../../../app/hooks'
-import DataTable from '../../../components/ui/DataTable'
-import Button from '../../../components/ui/Button'
+import { Button, DataTable, FormInput, Modal, notify } from '../../../components/ui'
+import AdminPageHeader from '../../../pages/admin/AdminPageHeader'
+import { storageUrl } from '../../../utils/url'
+import { approveChef, fetchPendingChefs, rejectChef, selectChefApprovals } from './chefsSlice'
 
-import {
-  fetchPendingChefs,
-  fetchChef,
-  approveChef,
-  rejectChef,
-  clearSelectedChef,
-  clearChefsError,
-} from './chefsSlice'
-
-import './ChefApprovalsPage.css'
-
-function ChefApprovalsPage() {
+export default function ChefApprovalsPage() {
   const dispatch = useAppDispatch()
-
-  const {
-    chefs,
-    selectedChef,
-    status,
-    actionStatus,
-    error,
-  } = useAppSelector((state) => state.adminChefs)
-
-  const [showDetails, setShowDetails] = useState(false)
-  const [showRejectForm, setShowRejectForm] = useState(false)
-  const [selectedChefId, setSelectedChefId] = useState(null)
-  const [rejectReason, setRejectReason] = useState('')
+  const { items, status, error } = useAppSelector(selectChefApprovals)
+  const [selected, setSelected] = useState(null)
+  const [rejecting, setRejecting] = useState(false)
+  const [reason, setReason] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [decisionError, setDecisionError] = useState(null)
 
   useEffect(() => {
     dispatch(fetchPendingChefs())
   }, [dispatch])
 
-  const handleViewDetails = (chef) => {
-    dispatch(clearSelectedChef())
-    setSelectedChefId(chef.id)
-    setShowDetails(true)
-    dispatch(fetchChef(chef.id))
+  function openRequest(request) {
+    setSelected(request)
+    setRejecting(false)
+    setReason('')
+    setDecisionError(null)
   }
 
-  const handleCloseDetails = () => {
-    setShowDetails(false)
-    setSelectedChefId(null)
-    dispatch(clearSelectedChef())
-  }
-
-  const handleApprove = (chef) => {
-    const chefName = chef.user?.name || 'this chef'
-
-    if (!window.confirm(`Are you sure you want to approve ${chefName}?`)) {
-      return
+  async function submitDecision(action) {
+    setSaving(true)
+    setDecisionError(null)
+    try {
+      const response = await dispatch(action).unwrap()
+      setSelected(null)
+      dispatch(fetchPendingChefs())
+      notify.success(response.message)
+    } catch (failure) {
+      setDecisionError(failure)
+      if (failure.status === 422 && !failure.errors?.reject_reason) {
+        dispatch(fetchPendingChefs())
+      }
+    } finally {
+      setSaving(false)
     }
-
-    dispatch(approveChef(chef.id))
   }
 
-  const handleOpenRejectForm = (chef) => {
-    setSelectedChefId(chef.id)
-    setRejectReason('')
-    setShowRejectForm(true)
-    dispatch(clearChefsError())
-  }
-
-  const handleCloseRejectForm = () => {
-    setShowRejectForm(false)
-    setSelectedChefId(null)
-    setRejectReason('')
-  }
-
-  const handleReject = async (event) => {
+  function submitRejection(event) {
     event.preventDefault()
-
-    if (!rejectReason.trim()) return
-
-    const result = await dispatch(
-      rejectChef({
-        chefId: selectedChefId,
-        rejectReason: rejectReason.trim(),
-      })
-    )
-
-    if (rejectChef.fulfilled.match(result)) {
-      handleCloseRejectForm()
-    }
+    if (!saving && reason.trim()) submitDecision(rejectChef({ id: selected.id, reason: reason.trim() }))
   }
 
   const columns = [
+    { key: 'name', header: 'Applicant', render: ({ user }) => user?.name },
+    { key: 'specialty', header: 'Specialty', render: ({ specialty }) => specialty || '—' },
     {
-      key: 'name',
-      header: 'Chef Name',
-      render: (chef) => chef.user?.name || '-',
-    },
-    {
-      key: 'email',
-      header: 'Email',
-      render: (chef) => chef.user?.email || '-',
-    },
-    {
-      key: 'specialty',
-      header: 'Specialty',
-      render: (chef) => chef.specialty || '-',
-    },
-    {
-      key: 'created_at',
-      header: 'Application Date',
-      render: (chef) =>
-        chef.created_at
-          ? new Date(chef.created_at).toLocaleDateString()
-          : '-',
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      render: () => (
-        <span className="chef-status chef-status-pending">
-          Pending
-        </span>
-      ),
-    },
-    {
-      key: 'actions',
-      header: 'Actions',
-      render: (chef) => (
-        <div className="chef-actions">
-          <button
-            type="button"
-            className="chef-icon-btn chef-view-btn"
-            title="View Details"
-            aria-label="View Details"
-            onClick={() => handleViewDetails(chef)}
-          >
-            <Eye size={18} strokeWidth={2} />
-          </button>
-
-          <button
-            type="button"
-            className="chef-icon-btn chef-approve-btn"
-            title="Approve"
-            aria-label="Approve"
-            disabled={actionStatus === 'loading'}
-            onClick={() => handleApprove(chef)}
-          >
-            <Check size={18} strokeWidth={2.5} />
-          </button>
-
-          <button
-            type="button"
-            className="chef-icon-btn chef-reject-btn"
-            title="Reject"
-            aria-label="Reject"
-            disabled={actionStatus === 'loading'}
-            onClick={() => handleOpenRejectForm(chef)}
-          >
-            <X size={18} strokeWidth={2.5} />
-          </button>
-        </div>
-      ),
+      key: 'actions', header: 'Actions',
+      render: (request) => <Button size="sm" variant="secondary" onClick={() => openRequest(request)}>Review request</Button>,
     },
   ]
+  const certificate = storageUrl(selected?.certificate_file)
 
   return (
-    <div className="chef-approvals-page">
-      <div className="chef-page-header">
-        <div>
-          <h1>Chef Approvals</h1>
-          <p>Review and manage chef registration applications.</p>
+    <div className="page">
+      <AdminPageHeader title="Chef requests" description="Review pending applications to teach on BeChef." />
+      {status === 'failed' ? (
+        <div className="row">
+          <p role="alert">{error.message}</p>
+          <Button variant="secondary" onClick={() => dispatch(fetchPendingChefs())}>Try again</Button>
         </div>
-
-        <Button
-          variant="secondary"
-          onClick={() => dispatch(fetchPendingChefs())}
-          disabled={status === 'loading'}
-        >
-          Refresh
-        </Button>
-      </div>
-
-      <div className="chef-summary-card">
-        <div>
-          <span>Pending Applications</span>
-          <h2>{chefs.length}</h2>
-        </div>
-      </div>
-
-      {error && (
-        <div className="chef-error-message">
-          <span>{error}</span>
-          <button
-            type="button"
-            onClick={() => dispatch(clearChefsError())}
-            aria-label="Close error"
-          >
-            ×
-          </button>
-        </div>
+      ) : (
+        <DataTable columns={columns} data={items} loading={status === 'idle' || status === 'loading'} emptyMessage="No pending chef requests." />
       )}
 
-      <div className="chef-table-container">
-        <DataTable
-          columns={columns}
-          data={chefs}
-          rowKey="id"
-          loading={status === 'loading'}
-          emptyMessage="There are no pending chef applications."
-        />
-      </div>
-
-      {showDetails && (
-        <div
-          className="chef-modal-overlay"
-          onClick={handleCloseDetails}
+      {selected && (
+        <Modal
+          open
+          title={selected.user?.name ?? 'Chef application'}
+          onClose={() => { if (!saving) setSelected(null) }}
         >
-          <div
-            className="chef-modal"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="chef-modal-header">
-              <h2>Chef Application Details</h2>
+          <div className="stack">
+            {selected.user?.email && <p className="text-muted">{selected.user.email}</p>}
+            {selected.specialty && <p>{selected.specialty}</p>}
+            {selected.bio && <p>{selected.bio}</p>}
+            {certificate && <p><a href={certificate} target="_blank" rel="noreferrer">View certificate</a></p>}
+            {decisionError && <p role="alert" className="field__error">{decisionError.message}</p>}
 
-              <button
-                type="button"
-                className="chef-modal-close"
-                onClick={handleCloseDetails}
-                aria-label="Close"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {!selectedChef || selectedChef.id !== selectedChefId ? (
-              <p className="chef-loading-text">
-                Loading chef details...
-              </p>
+            {rejecting ? (
+              <form className="stack" onSubmit={submitRejection}>
+                <FormInput
+                  as="textarea"
+                  label="Reason for rejection"
+                  value={reason}
+                  onChange={(event) => setReason(event.target.value)}
+                  error={decisionError?.errors?.reject_reason?.[0]}
+                  maxLength={1000}
+                  required
+                  disabled={saving}
+                />
+                <div className="row">
+                  <Button variant="secondary" disabled={saving} onClick={() => { setRejecting(false); setDecisionError(null) }}>Back</Button>
+                  <Button type="submit" variant="danger" loading={saving} disabled={!reason.trim()}>Reject application</Button>
+                </div>
+              </form>
             ) : (
-              <div className="chef-details">
-                <div className="chef-detail-item">
-                  <span>Full Name</span>
-                  <strong>{selectedChef.user?.name || '-'}</strong>
-                </div>
-
-                <div className="chef-detail-item">
-                  <span>Email</span>
-                  <strong>{selectedChef.user?.email || '-'}</strong>
-                </div>
-
-                <div className="chef-detail-item">
-                  <span>Specialty</span>
-                  <strong>{selectedChef.specialty || '-'}</strong>
-                </div>
-
-                <div className="chef-detail-item">
-                  <span>Bio</span>
-                  <p>{selectedChef.bio || 'No bio provided.'}</p>
-                </div>
-
-                <div className="chef-detail-item">
-                  <span>Certificate File</span>
-                  <strong>
-                    {selectedChef.certificate_file || 'No certificate provided.'}
-                  </strong>
-                </div>
-
-                <div className="chef-detail-item">
-                  <span>Application Date</span>
-                  <strong>
-                    {selectedChef.created_at
-                      ? new Date(selectedChef.created_at).toLocaleDateString()
-                      : '-'}
-                  </strong>
-                </div>
-
-                <div className="chef-detail-item">
-                  <span>Status</span>
-                  <strong>{selectedChef.status || '-'}</strong>
-                </div>
+              <div className="row">
+                <Button variant="secondary" disabled={saving} onClick={() => { setRejecting(true); setDecisionError(null) }}>Reject</Button>
+                <Button loading={saving} onClick={() => submitDecision(approveChef(selected.id))}>Approve application</Button>
               </div>
             )}
-
-            <div className="chef-modal-footer">
-              <Button
-                variant="secondary"
-                onClick={handleCloseDetails}
-              >
-                Close
-              </Button>
-            </div>
           </div>
-        </div>
-      )}
-
-      {showRejectForm && (
-        <div
-          className="chef-modal-overlay"
-          onClick={handleCloseRejectForm}
-        >
-          <div
-            className="chef-modal"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="chef-modal-header">
-              <h2>Reject Chef Application</h2>
-
-              <button
-                type="button"
-                className="chef-modal-close"
-                onClick={handleCloseRejectForm}
-                aria-label="Close"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <form onSubmit={handleReject}>
-              <div className="chef-form-group">
-                <label htmlFor="reject_reason">
-                  Reason for rejection
-                </label>
-
-                <textarea
-                  id="reject_reason"
-                  name="reject_reason"
-                  rows="5"
-                  value={rejectReason}
-                  onChange={(event) => setRejectReason(event.target.value)}
-                  placeholder="Explain why this application is being rejected..."
-                  required
-                  maxLength={1000}
-                />
-              </div>
-
-              {error && (
-                <div className="chef-error-message">
-                  {error}
-                </div>
-              )}
-
-              <div className="chef-modal-footer">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={handleCloseRejectForm}
-                >
-                  Cancel
-                </Button>
-
-                <Button
-                  type="submit"
-                  variant="danger"
-                  disabled={
-                    actionStatus === 'loading' || !rejectReason.trim()
-                  }
-                >
-                  {actionStatus === 'loading'
-                    ? 'Rejecting...'
-                    : 'Confirm Rejection'}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   )
 }
-
-export default ChefApprovalsPage

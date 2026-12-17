@@ -1,29 +1,9 @@
-
 import axiosClient from '../../../api/axiosClient'
 
-const chefsService = {
-  getPendingChefs: async () => {
-    const response = await axiosClient.get('/admin/chefs/pending')
-    return response.data
-  },
+const path = '/admin/chefs'
 
-  getChef: async (chefId) => {
-    const response = await axiosClient.get(`/admin/chefs/${chefId}`)
-    return response.data
-  },
-
-  approveChef: async (chefId) => {
-    const response = await axiosClient.patch(`/admin/chefs/${chefId}/approve`)
-    return response.data
-  },
-
-  rejectChef: async (chefId, rejectReason) => {
-    const response = await axiosClient.patch(
-      `/admin/chefs/${chefId}/reject`,
-      { reject_reason: rejectReason }
-    )
-    return response.data
-  },
+export const chefsService = {
+  listPending: () => axiosClient.get(`${path}/pending`).then(({ data }) => data.chefs),
+  approve: (id) => axiosClient.patch(`${path}/${id}/approve`).then(({ data }) => data),
+  reject: ({ id, reason }) => axiosClient.patch(`${path}/${id}/reject`, { reject_reason: reason }).then(({ data }) => data),
 }
-
-export default chefsService

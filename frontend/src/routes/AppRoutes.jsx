@@ -41,8 +41,8 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
         <Route path="/admin" element={<DashboardLayout />}>
           <Route index element={<AdminDashboard />} />
-          <Route path="users" element={<UsersPage />} />
           <Route path="chefs" element={<ChefApprovalsPage />} />
+          <Route path="users" element={<UsersPage />} />
           <Route path="messages" element={<AdminMessages />} />
           <Route path="reviews" element={<AdminReviews />} />
           <Route path="*" element={<ComingSoon />} />
