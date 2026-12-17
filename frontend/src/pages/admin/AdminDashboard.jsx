@@ -1,9 +1,3 @@
-<<<<<<< HEAD
-import DashboardPlaceholder from "../../components/DashboardPlaceholder";
-
-export default function AdminDashboard() {
-  return <DashboardPlaceholder title="Admin dashboard" />;
-=======
 import { useEffect } from 'react'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
 import { Button, Card, Loader } from '../../components/ui'
@@ -85,5 +79,4 @@ export default function AdminDashboard() {
       </div>
     </div>
   )
->>>>>>> 01d0b0c2037ee26763e18f4a50a9c3cfe34a9812
 }
