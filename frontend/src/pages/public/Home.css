@@ -1,0 +1,192 @@
+:root:has(.home-sections) {
+  scroll-snap-type: y proximity;
+}
+
+.home-sections > .home-section {
+  min-block-size: calc(100dvh - var(--home-navbar-height, 0px));
+  scroll-margin-block-start: var(--home-navbar-height, 0px);
+  scroll-snap-align: start;
+}
+
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(2.75rem, 1fr) auto minmax(2.75rem, 1fr);
+  row-gap: clamp(var(--space-2), 3dvh, var(--space-5));
+  overflow: clip;
+  padding: clamp(var(--space-3), 3dvh, var(--space-5)) clamp(var(--space-3), 4vw, var(--space-8));
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.home-hero__background,
+.home-hero__background::after,
+.home-hero__slide {
+  position: absolute;
+  inset: 0;
+}
+
+.home-hero__background {
+  z-index: -1;
+  overflow: hidden;
+}
+
+.home-hero__background::after {
+  z-index: 2;
+  background: color-mix(in srgb, var(--color-text) 68%, transparent);
+  content: "";
+}
+
+.home-hero__slide {
+  opacity: 0;
+  transition: opacity 0s 800ms;
+}
+
+.home-hero__slide.is-current {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 800ms ease;
+}
+
+.home-hero__slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% center;
+  animation: home-hero-zoom 24s ease-in-out infinite alternate paused;
+}
+
+.home-hero__slide.is-current img.is-playing {
+  animation-play-state: running;
+}
+
+@keyframes home-hero-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.09); }
+}
+
+.home-hero__content {
+  grid-row: 2;
+  display: grid;
+  justify-items: center;
+  gap: clamp(var(--space-2), 2.5dvh, var(--space-5));
+  text-align: center;
+}
+
+.home-hero__label {
+  color: var(--color-brand-500);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.35em;
+}
+
+.home-hero h1 {
+  font-size: clamp(var(--text-2xl), min(7.7vw, 13dvh), 6rem);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
+.home-hero__description {
+  color: var(--color-border);
+  font-size: clamp(var(--text-base), 2.4vw, var(--text-xl));
+}
+
+.home-hero__actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.home-hero__actions .btn {
+  min-height: 2.75rem;
+  padding-inline: var(--space-5);
+  font-size: var(--text-base);
+}
+
+.home-hero .home-hero__primary {
+  background: var(--color-brand-600);
+  color: var(--color-text);
+}
+
+.home-hero .home-hero__primary:hover {
+  background: var(--color-brand-500);
+}
+
+.home-hero__secondary {
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-surface);
+}
+
+.home-hero__secondary:hover {
+  background: color-mix(in srgb, var(--color-surface) 12%, transparent);
+}
+
+.home-hero__controls {
+  grid-row: 3;
+  align-self: end;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.home-hero__indicators {
+  display: flex;
+}
+
+.home-hero__controls button {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+}
+
+.home-hero__indicators button::before {
+  width: var(--space-5);
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+  content: "";
+}
+
+.home-hero__indicators button[aria-pressed="true"]::before {
+  width: var(--space-6);
+  background: var(--color-brand-500);
+}
+
+.home-hero__down {
+  font-size: var(--text-2xl);
+  line-height: 1;
+}
+
+.home-hero button.home-hero__playback {
+  justify-self: end;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.home-hero__playback:hover {
+  background: color-mix(in srgb, var(--color-surface) 12%, transparent);
+}
+
+@media (max-width: 767px) {
+  .home-hero__actions {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero *,
+  .home-hero *::before {
+    animation: none;
+    transition: none;
+  }
+}
