@@ -7,6 +7,7 @@ import plating from "../../assets/home/plating.jpg";
 import { selectUserRole } from "../../features/auth/authSelectors";
 import { ROLES } from "../../features/auth/roles";
 import "../../components/ui/Button.css";
+import CourseCategories from "./CourseCategories";
 import "./Home.css";
 
 const slides = [
@@ -97,7 +98,9 @@ export default function Home() {
               />
             ))}
           </div>
-          <span className="home-hero__down" aria-hidden="true">↓</span>
+          <a className="home-hero__down" href="#course-categories" aria-label="Explore course categories">
+            <span aria-hidden="true">↓</span>
+          </a>
           <button
             type="button"
             className="home-hero__playback"
@@ -108,6 +111,7 @@ export default function Home() {
           </button>
         </div>
       </section>
+      <CourseCategories />
     </div>
   );
 }

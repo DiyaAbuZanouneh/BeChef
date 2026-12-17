@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\UserManagementController;
 
 use App\Http\Controllers\Chef\ChefApplicationController;
 use App\Http\Controllers\ContactMessageController;
+use App\Http\Controllers\PublicCategoryController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/categories', [PublicCategoryController::class, 'index']);
 Route::post('/contact', [ContactMessageController::class, 'store'])->middleware('throttle:contact');
 
 /*

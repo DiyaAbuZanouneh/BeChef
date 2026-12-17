@@ -4,12 +4,21 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Services\FileUploader;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use RuntimeException;
+use Throwable;
 
 class CategoryController extends Controller
 {
+    private const IMAGE_RULES = ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'];
+
+    public function __construct(private FileUploader $uploader) {}
+
     // Get all categories
     public function index(): JsonResponse
     {
@@ -18,7 +27,7 @@ class CategoryController extends Controller
             ->get();
 
         return response()->json([
-            'categories' => $categories,
+            'categories' => $categories->each->append('image_url'),
         ]);
     }
 
@@ -28,7 +37,7 @@ class CategoryController extends Controller
         $category->loadCount('courses');
 
         return response()->json([
-            'category' => $category,
+            'category' => $category->append('image_url'),
         ]);
     }
 
@@ -42,13 +51,20 @@ class CategoryController extends Controller
                 'max:100',
                 'unique:categories,name',
             ],
+            'image' => ['required', ...self::IMAGE_RULES],
         ]);
 
-        $category = Category::create($validated);
+        $path = $this->storeImage($validated['image']);
+        try {
+            $category = Category::create(['name' => $validated['name'], 'image' => $path]);
+        } catch (Throwable $exception) {
+            $this->uploader->delete($path);
+            throw $exception;
+        }
 
         return response()->json([
             'message' => 'Category created successfully.',
-            'category' => $category,
+            'category' => $category->append('image_url'),
         ], 201);
     }
 
@@ -62,13 +78,33 @@ class CategoryController extends Controller
                 'max:100',
                 Rule::unique('categories', 'name')->ignore($category->id),
             ],
+            'image' => ['sometimes', 'required', ...self::IMAGE_RULES],
         ]);
 
-        $category->update($validated);
+        if ($request->hasFile('image')) {
+            $path = $this->storeImage($validated['image']);
+            try {
+                $oldPath = DB::transaction(function () use ($category, $validated, $path) {
+                    $lockedCategory = Category::query()->lockForUpdate()->findOrFail($category->id);
+                    $oldPath = $lockedCategory->image;
+                    if (! $lockedCategory->update(['name' => $validated['name'], 'image' => $path])) {
+                        throw new RuntimeException('Unable to save the replacement category image.');
+                    }
+
+                    return $oldPath;
+                });
+            } catch (Throwable $exception) {
+                $this->uploader->delete($path);
+                throw $exception;
+            }
+            $this->uploader->delete($oldPath);
+        } else {
+            $category->update(['name' => $validated['name']]);
+        }
 
         return response()->json([
             'message' => 'Category updated successfully.',
-            'category' => $category->fresh(),
+            'category' => $category->refresh()->append('image_url'),
         ]);
     }
 
@@ -86,5 +122,15 @@ class CategoryController extends Controller
         return response()->json([
             'message' => 'Category deleted successfully.',
         ]);
+    }
+
+    private function storeImage(UploadedFile $image): string
+    {
+        $path = $this->uploader->store($image, 'categories');
+        if ($path === '') {
+            throw new RuntimeException('Unable to store the category image.');
+        }
+
+        return $path;
     }
 }
