@@ -10,15 +10,21 @@ use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
-    // Get all categories
+    // Get all categories with pagination
     public function index(): JsonResponse
     {
         $categories = Category::withCount('courses')
             ->latest()
-            ->get();
+            ->paginate(5);
 
         return response()->json([
-            'categories' => $categories,
+            'categories' => $categories->items(),
+            'pagination' => [
+                'current_page' => $categories->currentPage(),
+                'last_page' => $categories->lastPage(),
+                'per_page' => $categories->perPage(),
+                'total' => $categories->total(),
+            ],
         ]);
     }
 

@@ -3,11 +3,11 @@ import { createSlice } from '@reduxjs/toolkit'
 import { createApiThunk } from '../../../app/createApiThunk'
 import categoriesService from './categoriesService'
 
-// Fetch all categories
+// Fetch categories with pagination
 const fetchCategories = createApiThunk(
   'admin/categories/fetchCategories',
-  async () => {
-    return await categoriesService.getCategories()
+  async (page = 1) => {
+    return await categoriesService.getCategories(page)
   }
 )
 
@@ -31,12 +31,10 @@ const createCategory = createApiThunk(
 const updateCategory = createApiThunk(
   'admin/categories/updateCategory',
   async ({ categoryId, categoryData }) => {
-    const response = await categoriesService.updateCategory(
+    return await categoriesService.updateCategory(
       categoryId,
       categoryData
     )
-
-    return response
   }
 )
 
@@ -55,6 +53,12 @@ const categoriesSlice = createSlice({
   initialState: {
     categories: [],
     selectedCategory: null,
+
+    currentPage: 1,
+    lastPage: 1,
+    perPage: 5,
+    total: 0,
+
     status: 'idle',
     actionStatus: 'idle',
     error: null,
@@ -81,7 +85,17 @@ const categoriesSlice = createSlice({
 
       .addCase(fetchCategories.fulfilled, (state, action) => {
         state.status = 'succeeded'
+
         state.categories = action.payload.categories ?? []
+
+        const pagination = action.payload.pagination
+
+        if (pagination) {
+          state.currentPage = pagination.current_page
+          state.lastPage = pagination.last_page
+          state.perPage = pagination.per_page
+          state.total = pagination.total
+        }
       })
 
       .addCase(fetchCategories.rejected, (state, action) => {
@@ -107,6 +121,7 @@ const categoriesSlice = createSlice({
 
         if (action.payload.category) {
           state.categories.unshift(action.payload.category)
+          state.total += 1
         }
       })
 
@@ -130,7 +145,7 @@ const categoriesSlice = createSlice({
         if (updatedCategory) {
           state.categories = state.categories.map((category) =>
             category.id === updatedCategory.id
-              ? updatedCategory
+              ? { ...category, ...updatedCategory }
               : category
           )
 
@@ -158,6 +173,8 @@ const categoriesSlice = createSlice({
         state.categories = state.categories.filter(
           (category) => category.id !== action.payload
         )
+
+        state.total = Math.max(0, state.total - 1)
 
         if (state.selectedCategory?.id === action.payload) {
           state.selectedCategory = null
