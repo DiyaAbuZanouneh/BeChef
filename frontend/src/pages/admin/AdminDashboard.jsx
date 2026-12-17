@@ -8,6 +8,7 @@ import {
 } from '../../features/adminStats/adminStatsSelectors'
 import { fetchAdminStats } from '../../features/adminStats/adminStatsSlice'
 import AdminDashboardCharts from './AdminDashboardCharts'
+import AdminPageHeader from './AdminPageHeader'
 import './AdminDashboard.css'
 
 const wholeNumber = new Intl.NumberFormat('en')
@@ -16,16 +17,16 @@ const amount = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFr
 function DashboardSummary({ stats }) {
   return (
     <section className="admin-dashboard__summary" aria-label="Platform totals">
+      <Card className="admin-dashboard__featured" title="Total revenue">
+        <p className="admin-dashboard__value">{amount.format(Number(stats.total_revenue))}</p>
+      </Card>
       <Card title="Total users">
         <p className="admin-dashboard__value">{wholeNumber.format(stats.total_users)}</p>
         <ul className="admin-dashboard__roles">
-          <li>{wholeNumber.format(stats.users_by_role.student)} students</li>
-          <li>{wholeNumber.format(stats.users_by_role.chef)} chefs</li>
-          <li>{wholeNumber.format(stats.users_by_role.admin)} admins</li>
+          <li>Students <strong>{wholeNumber.format(stats.users_by_role.student)}</strong></li>
+          <li>Chefs <strong>{wholeNumber.format(stats.users_by_role.chef)}</strong></li>
+          <li>Admins <strong>{wholeNumber.format(stats.users_by_role.admin)}</strong></li>
         </ul>
-      </Card>
-      <Card title="Total revenue">
-        <p className="admin-dashboard__value">{amount.format(Number(stats.total_revenue))}</p>
       </Card>
       <Card title="Enrollments">
         <p className="admin-dashboard__value">{wholeNumber.format(stats.total_enrollments)}</p>
@@ -52,7 +53,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="page admin-dashboard">
-      <h1 className="page__title">Admin dashboard</h1>
+      <AdminPageHeader title="Admin dashboard" description="Track platform activity and items that need your attention." />
 
       <div className="stack">
         {(status === 'idle' || status === 'loading') && (

@@ -4,12 +4,15 @@ import DashboardLayout from "../layouts/DashboardLayout";
 import PublicLayout from "../layouts/PublicLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import ComingSoon from "../pages/ComingSoon";
+import Contact from "../pages/public/Contact";
 import Home from "../pages/public/Home";
 import Login from "../pages/public/Login";
 import NotFound from "../pages/public/NotFound";
 import Register from "../pages/public/Register";
 import UiDemo from "../pages/public/UiDemo";
 import AdminDashboard from "../pages/admin/AdminDashboard";
+import AdminMessages from "../pages/admin/AdminMessages";
+import AdminReviews from "../pages/admin/AdminReviews";
 import ChefDashboard from "../pages/chef/ChefDashboard";
 import MyCourses from "../pages/chef/MyCourses";
 import StudentDashboard from "../pages/student/StudentDashboard";
@@ -27,7 +30,7 @@ export default function AppRoutes() {
         <Route path="/courses" element={<ComingSoon />} />
         <Route path="/chefs" element={<ComingSoon />} />
         <Route path="/about" element={<ComingSoon />} />
-        <Route path="/contact" element={<ComingSoon />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/analyze" element={<ComingSoon />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -39,6 +42,8 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
         <Route path="/admin" element={<DashboardLayout />}>
           <Route index element={<AdminDashboard />} />
+          <Route path="messages" element={<AdminMessages />} />
+          <Route path="reviews" element={<AdminReviews />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>

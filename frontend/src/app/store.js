@@ -4,12 +4,14 @@ import adminStatsReducer from '../features/adminStats/adminStatsSlice'
 import authReducer, { unauthorized } from '../features/auth/authSlice'
 import { authListener } from '../features/auth/authListeners'
 import chefCoursesReducer from '../features/chefCourses/chefCoursesSlice'
+import contactReviewsReducer from '../features/contactReviews/contactReviewsSlice'
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     adminStats: adminStatsReducer,
     chefCourses: chefCoursesReducer,
+    contactReviews: contactReviewsReducer,
     // New feature slices are added here, one key per feature.
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().prepend(authListener.middleware),
