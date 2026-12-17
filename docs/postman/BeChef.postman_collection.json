@@ -12,6 +12,10 @@
     {
       "key": "token",
       "value": ""
+    },
+    {
+      "key": "contactMessageId",
+      "value": ""
     }
   ],
   "item": [
@@ -262,6 +266,51 @@
       ]
     },
     {
+      "name": "Contact",
+      "item": [
+        {
+          "name": "Send a contact message (public)",
+          "request": {
+            "method": "POST",
+            "description": "Saves an unread message. Subject is optional. Limited to five requests per minute per IP address.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contact",
+              "host": ["{{baseUrl}}"],
+              "path": ["contact"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Visitor\",\n  \"email\": \"visitor@example.com\",\n  \"subject\": \"Course question\",\n  \"message\": \"How can I find beginner cooking courses?\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Contact message created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Admin",
       "item": [
         {
@@ -289,6 +338,64 @@
                   "type": "string"
                 }
               ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Contact Inbox",
+      "description": "Run Login (admin) first. Copy a message ID from the list into the contactMessageId collection variable before marking it read or deleting it.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "List contact messages",
+          "request": {
+            "method": "GET",
+            "description": "Lists messages newest first, 15 per page. Enable unread=1 to show only unread messages.",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/contact-messages",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "contact-messages"],
+              "query": [
+                { "key": "unread", "value": "1", "disabled": true },
+                { "key": "page", "value": "1", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark contact message as read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/contact-messages/{{contactMessageId}}/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "contact-messages", "{{contactMessageId}}", "read"]
+            }
+          }
+        },
+        {
+          "name": "Delete contact message",
+          "request": {
+            "method": "DELETE",
+            "description": "Permanently deletes the selected message. Returns 204 No Content.",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/contact-messages/{{contactMessageId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "contact-messages", "{{contactMessageId}}"]
             }
           }
         }

@@ -1,0 +1,66 @@
+.admin-dashboard {
+  container-type: inline-size;
+}
+
+.admin-dashboard__summary,
+.admin-dashboard__charts {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.admin-dashboard__summary .card__body {
+  align-content: start;
+}
+
+.admin-dashboard__summary .card__title {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.admin-dashboard__value {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.admin-dashboard__roles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-dashboard__roles,
+.admin-dashboard__chart-period {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.admin-dashboard__chart {
+  min-width: 0;
+  height: 16rem;
+  font-size: var(--text-xs);
+}
+
+.admin-dashboard__error {
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-dark);
+}
+
+@container (min-width: 24rem) {
+  .admin-dashboard__summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (min-width: 38rem) {
+  .admin-dashboard__summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-dashboard__charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-dashboard__rankings { grid-column: 1 / -1; }
+}
+
+@container (min-width: 54rem) {
+  .admin-dashboard__summary { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

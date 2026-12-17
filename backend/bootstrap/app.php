@@ -76,7 +76,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (TooManyRequestsHttpException $e, Request $request) use ($error) {
             if ($request->is('api/*')) {
-                return $error('Too many requests. Please try again later.', 429);
+                return $error('Too many requests. Please try again later.', 429)->withHeaders($e->getHeaders());
             }
         });
 
