@@ -1,0 +1,306 @@
+
+.chef-approvals-page {
+  width: 100%;
+  padding: 28px;
+  color: #263238;
+}
+
+.chef-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.chef-page-header h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #263238;
+}
+
+.chef-page-header p {
+  margin: 0;
+  color: #7b858b;
+  font-size: 14px;
+}
+
+.chef-summary-card {
+  max-width: 280px;
+  padding: 22px 24px;
+  margin-bottom: 24px;
+  background: #fff;
+  border: 1px solid #e9edef;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.chef-summary-card span {
+  color: #7b858b;
+  font-size: 13px;
+}
+
+.chef-summary-card h2 {
+  margin: 10px 0 0;
+  font-size: 30px;
+  color: #263238;
+}
+
+.chef-table-container {
+  padding: 20px;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #e9edef;
+  border-radius: 12px;
+}
+
+.chef-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.chef-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #f5f6f6;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.chef-icon-btn:hover {
+  transform: translateY(-2px);
+}
+
+.chef-view-btn {
+  color: #526b78;
+  background: #edf3f5;
+}
+
+.chef-view-btn:hover {
+  background: #dfecef;
+}
+
+.chef-approve-btn {
+  color: #27845d;
+  background: #e9f6ef;
+}
+
+.chef-approve-btn:hover {
+  background: #d6efdf;
+}
+
+.chef-reject-btn {
+  color: #c44d4d;
+  background: #fff0f0;
+}
+
+.chef-reject-btn:hover {
+  background: #ffe0e0;
+}
+
+.chef-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.chef-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.chef-status-pending {
+  color: #a66a00;
+  background: #fff4dc;
+}
+
+.chef-error-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border: 1px solid #f3caca;
+  border-radius: 8px;
+  background: #fff3f3;
+  color: #b42318;
+  font-size: 14px;
+}
+
+.chef-error-message button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.chef-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 30, 35, 0.55);
+  overflow-y: auto;
+}
+
+.chef-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  padding: 24px;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.18);
+}
+
+.chef-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.chef-modal-header h2 {
+  margin: 0;
+  color: #263238;
+  font-size: 20px;
+}
+
+.chef-modal-close {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: #f2f4f5;
+  color: #536168;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.chef-modal-close:hover {
+  background: #e7ebed;
+}
+
+.chef-details {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.chef-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #edf0f1;
+}
+
+.chef-detail-item span {
+  color: #7b858b;
+  font-size: 13px;
+}
+
+.chef-detail-item strong,
+.chef-detail-item p {
+  margin: 0;
+  color: #263238;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.chef-detail-item p {
+  line-height: 1.7;
+}
+
+.chef-loading-text {
+  padding: 30px 0;
+  text-align: center;
+  color: #7b858b;
+}
+
+.chef-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.chef-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.chef-form-group label {
+  color: #35434a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chef-form-group textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  border: 1px solid #dce2e5;
+  border-radius: 8px;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 14px;
+  color: #263238;
+}
+
+.chef-form-group textarea:focus {
+  border-color: #648b82;
+  box-shadow: 0 0 0 3px rgba(100, 139, 130, 0.12);
+}
+
+@media (max-width: 768px) {
+  .chef-approvals-page {
+    padding: 18px;
+  }
+
+  .chef-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .chef-summary-card {
+    max-width: 100%;
+  }
+
+  .chef-table-container {
+    padding: 12px;
+  }
+
+  .chef-modal {
+    padding: 18px;
+  }
+}

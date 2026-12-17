@@ -1,5 +1,5 @@
+
 import { Route, Routes } from 'react-router-dom'
-import ChefApprovalsPage from '../features/admin/chefs/ChefApprovalsPage'
 import { ROLES } from '../features/auth/roles'
 import DashboardLayout from '../layouts/DashboardLayout'
 import PublicLayout from '../layouts/PublicLayout'
@@ -14,10 +14,11 @@ import UiDemo from '../pages/public/UiDemo'
 import AdminDashboard from '../pages/admin/AdminDashboard'
 import AdminMessages from '../pages/admin/AdminMessages'
 import AdminReviews from '../pages/admin/AdminReviews'
+import UsersPage from '../features/admin/users/UsersPage'
+import ChefApprovalsPage from '../features/admin/chefs/ChefApprovalsPage'
 import ChefDashboard from '../pages/chef/ChefDashboard'
 import MyCourses from '../pages/chef/MyCourses'
 import StudentDashboard from '../pages/student/StudentDashboard'
-import UsersPage from '../features/admin/users/UsersPage'
 
 export default function AppRoutes() {
   return (

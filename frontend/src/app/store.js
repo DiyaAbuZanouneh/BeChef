@@ -20,10 +20,8 @@ export const store = configureStore({
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().prepend(authListener.middleware),
-  // Redux DevTools is enabled automatically outside production.
 })
 
-// Give the axios client what it needs without it importing the store.
 configureApiClient({
   getToken: () => store.getState().auth.token,
   onUnauthorized: () => store.dispatch(unauthorized()),
