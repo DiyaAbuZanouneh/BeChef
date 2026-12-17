@@ -4,6 +4,7 @@ import { Button, ConfirmDialog, Modal, notify } from '../../components/ui'
 import { selectAdminReviews } from '../../features/contactReviews/contactReviewsSelectors'
 import { deleteAdminReview, fetchAdminReviews } from '../../features/contactReviews/contactReviewsSlice'
 import useAdminCollection from '../../features/contactReviews/useAdminCollection'
+import AdminPageHeader from './AdminPageHeader'
 import ModerationTable, { RecordDate } from './ModerationTable'
 
 export default function AdminReviews() {
@@ -29,9 +30,17 @@ export default function AdminReviews() {
   }
 
   const columns = [
-    { key: 'student_name', header: 'Student' },
+    {
+      key: 'student_name', header: 'Student',
+      render: (review) => (
+        <div className="moderation__record">
+          <strong>{review.student_name}</strong>
+          <span className="moderation__mobile-detail">{review.course_title}</span>
+        </div>
+      ),
+    },
     { key: 'course_title', header: 'Course' },
-    { key: 'rating', header: 'Rating', render: ({ rating }) => `${rating} / 5` },
+    { key: 'rating', header: 'Rating', render: ({ rating }) => <span className="moderation__badge moderation__badge--rating">{rating} / 5</span> },
     { key: 'created_at', header: 'Posted', render: (review) => <RecordDate value={review.created_at} /> },
     {
       key: 'actions', header: 'Actions',
@@ -41,8 +50,8 @@ export default function AdminReviews() {
 
   return (
     <div className="page">
-      <h1 className="page__title">Reviews</h1>
-      <ModerationTable columns={columns} collection={reviews} emptyMessage="No reviews yet." />
+      <AdminPageHeader title="Reviews" description="Read course feedback and remove reviews that violate your guidelines." />
+      <ModerationTable columns={columns} collection={reviews} recordLabel="review" emptyMessage="No reviews yet." />
 
       {selected && (
         <Modal
@@ -52,8 +61,11 @@ export default function AdminReviews() {
           footer={<Button variant="danger" onClick={() => setConfirmingDelete(true)}>Delete review</Button>}
         >
           <div className="stack moderation__details">
-            <p>{selected.student_name} <span className="text-muted">({selected.rating} / 5)</span></p>
-            <p className="text-muted"><RecordDate value={selected.created_at} /></p>
+            <div className="moderation__metadata">
+              <strong>{selected.student_name}</strong>
+              <span className="moderation__badge moderation__badge--rating">{selected.rating} / 5</span>
+              <RecordDate value={selected.created_at} />
+            </div>
             <p className="moderation__text">{selected.comment || 'No written comment.'}</p>
           </div>
         </Modal>
