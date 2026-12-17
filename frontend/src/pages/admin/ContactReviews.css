@@ -17,7 +17,12 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-.moderation__toolbar:empty { display: none; }
+.moderation__table-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
 
 .moderation__toolbar .moderation__count {
   margin-inline-start: auto;
@@ -127,6 +132,8 @@
 }
 
 .moderation__table > .moderation__error { margin: var(--space-4); }
+
+.moderation__table .table__pagination { flex-wrap: wrap; }
 
 @media (max-width: 41rem) {
   .moderation__filter { width: min(100%, 12rem); }

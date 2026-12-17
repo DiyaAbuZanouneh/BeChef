@@ -13,13 +13,17 @@ class ReviewModerationController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $request->validate(['page' => ['sometimes', 'integer', 'min:1']]);
+        $filters = $request->validate([
+            'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
+        ]);
 
         $reviews = Review::query()
             ->with(['user:id,name', 'course:id,title'])
             ->latest()
             ->orderByDesc('id')
-            ->paginate(15);
+            ->paginate((int) ($filters['per_page'] ?? 15))
+            ->appends($request->only('per_page'));
 
         return AdminReviewResource::collection($reviews);
     }

@@ -29,6 +29,23 @@
   overflow-wrap: anywhere;
 }
 
+.admin-dashboard__stat-link {
+  display: grid;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+}
+
+.admin-dashboard__stat-link:hover { text-decoration: none; }
+
+.admin-dashboard__stat-action {
+  color: var(--color-brand-700);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 .admin-dashboard__featured.card {
   background: var(--color-text);
   border-color: var(--color-text);

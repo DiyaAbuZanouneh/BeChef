@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
 import { Button, Card, Loader } from '../../components/ui'
 import {
@@ -35,7 +36,10 @@ function DashboardSummary({ stats }) {
         <p className="admin-dashboard__value">{wholeNumber.format(stats.pending_chef_requests)}</p>
       </Card>
       <Card title="Unread messages">
-        <p className="admin-dashboard__value">{wholeNumber.format(stats.unread_contact_messages)}</p>
+        <Link className="admin-dashboard__stat-link" to="/admin/messages?unread=1">
+          <span className="admin-dashboard__value">{wholeNumber.format(stats.unread_contact_messages)}</span>
+          <span className="admin-dashboard__stat-action">View unread messages</span>
+        </Link>
       </Card>
     </section>
   )
