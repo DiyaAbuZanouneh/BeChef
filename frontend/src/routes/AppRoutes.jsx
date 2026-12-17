@@ -7,6 +7,7 @@ import ProtectedRoute from './ProtectedRoute'
 import ComingSoon from '../pages/ComingSoon'
 import Contact from '../pages/public/Contact'
 import CourseDetails from '../pages/public/CourseDetails'
+import ChefProfile from '../pages/public/ChefProfile'
 import Home from '../pages/public/Home'
 import Login from '../pages/public/Login'
 import NotFound from '../pages/public/NotFound'
@@ -31,6 +32,7 @@ export default function AppRoutes() {
         <Route path="/courses" element={<ComingSoon />} />
         <Route path="/courses/:id" element={<CourseDetails />} />
         <Route path="/chefs" element={<ComingSoon />} />
+        <Route path="/chefs/:id" element={<ChefProfile />} />
         <Route path="/about" element={<ComingSoon />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/analyze" element={<ComingSoon />} />

@@ -9,6 +9,8 @@ import { ROLES } from "../../features/auth/roles";
 import "../../components/ui/Button.css";
 import CourseCategories from "./CourseCategories";
 import FeaturedCourses from "./FeaturedCourses";
+import AnalyzerShowcase from "./AnalyzerShowcase";
+import MeetOurChefs from "./MeetOurChefs";
 import "./Home.css";
 
 const slides = [
@@ -114,6 +116,8 @@ export default function Home() {
       </section>
       <CourseCategories />
       <FeaturedCourses />
+      <AnalyzerShowcase />
+      <MeetOurChefs />
     </div>
   );
 }
