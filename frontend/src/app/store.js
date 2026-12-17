@@ -5,6 +5,7 @@ import adminStatsReducer from '../features/adminStats/adminStatsSlice'
 import authReducer, { unauthorized } from '../features/auth/authSlice'
 import { authListener } from '../features/auth/authListeners'
 import usersReducer from '../features/admin/users/usersSlice'
+import chefsReducer from '../features/admin/chefs/chefsSlice'
 import chefCoursesReducer from '../features/chefCourses/chefCoursesSlice'
 import contactReviewsReducer from '../features/contactReviews/contactReviewsSlice'
 
@@ -15,6 +16,7 @@ export const store = configureStore({
     chefCourses: chefCoursesReducer,
     contactReviews: contactReviewsReducer,
     users: usersReducer,
+    adminChefs: chefsReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().prepend(authListener.middleware),
