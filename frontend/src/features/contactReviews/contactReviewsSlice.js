@@ -13,7 +13,7 @@ export const deleteContactMessage = createApiThunk('contactReviews/deleteMessage
 export const fetchAdminReviews = createApiThunk('contactReviews/reviews', contactReviewsService.listReviews, adminOnly)
 export const deleteAdminReview = createApiThunk('contactReviews/deleteReview', contactReviewsService.deleteReview, adminOnly)
 
-const emptyList = { result: null, status: 'idle', error: null, requestId: null, requestedPage: 1 }
+const emptyList = { result: null, status: 'idle', error: null, requestId: null, request: null }
 const initialState = { messages: { ...emptyList }, reviews: { ...emptyList } }
 
 function trackList(builder, key, fetchList) {
@@ -22,7 +22,7 @@ function trackList(builder, key, fetchList) {
       state[key].status = 'loading'
       state[key].error = null
       state[key].requestId = action.meta.requestId
-      state[key].requestedPage = action.meta.arg.page
+      state[key].request = action.meta.arg
     })
     .addCase(fetchList.fulfilled, (state, action) => {
       const list = state[key]

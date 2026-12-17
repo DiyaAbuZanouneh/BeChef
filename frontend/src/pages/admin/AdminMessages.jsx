@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useAppDispatch } from '../../app/hooks'
 import { Button, ConfirmDialog, FormInput, Modal, notify } from '../../components/ui'
 import { selectContactMessages } from '../../features/contactReviews/contactReviewsSelectors'
@@ -9,13 +10,24 @@ import ModerationTable, { RecordDate } from './ModerationTable'
 
 export default function AdminMessages() {
   const dispatch = useAppDispatch()
-  const [unread, setUnread] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const unread = searchParams.get('unread') === '1'
   const [selected, setSelected] = useState(null)
   const [reading, setReading] = useState(false)
   const [readError, setReadError] = useState(null)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const messages = useAdminCollection(fetchContactMessages, selectContactMessages, unread)
+
+  function changeFilter(event) {
+    const params = new URLSearchParams(searchParams)
+    if (event.target.value === 'unread') {
+      params.set('unread', '1')
+    } else {
+      params.delete('unread')
+    }
+    setSearchParams(params)
+  }
 
   async function markRead(message) {
     setReading(true)
@@ -88,7 +100,7 @@ export default function AdminMessages() {
         emptyMessage={unread ? 'No unread messages.' : 'No messages yet.'}
         filter={
           <div className="moderation__filter">
-            <FormInput as="select" label="Show messages" value={unread ? 'unread' : 'all'} onChange={(event) => setUnread(event.target.value === 'unread')}>
+            <FormInput as="select" label="Show messages" value={unread ? 'unread' : 'all'} onChange={changeFilter}>
               <option value="all">All messages</option>
               <option value="unread">Unread only</option>
             </FormInput>
