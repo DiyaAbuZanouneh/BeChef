@@ -48,6 +48,11 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      // Marks the request as running so the `condition` above stops a second, duplicate call
+      // (React StrictMode runs effects twice in development).
+      .addCase(fetchMe.pending, (state) => {
+        state.status = 'loading'
+      })
       .addCase(fetchMe.fulfilled, (state, action) => {
         state.user = action.payload.user
         state.status = 'succeeded'

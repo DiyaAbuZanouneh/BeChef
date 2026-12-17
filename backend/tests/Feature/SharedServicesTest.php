@@ -67,6 +67,15 @@ class SharedServicesTest extends TestCase
             ->assertCreated();
     }
 
+    public function test_upload_test_route_rejects_paths_outside_its_folder(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs(User::factory()->create(), 'sanctum')
+            ->postJson('/api/dev/upload-test', ['image' => $this->png(), 'old_path' => 'uploads-test/../avatars/x.png'])
+            ->assertUnprocessable()->assertJsonValidationErrors('old_path');
+    }
+
     public function test_errors_use_one_shape(): void
     {
         // 422

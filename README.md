@@ -25,7 +25,7 @@ docs/       Database diagram, table explanations, Postman collection
 
 ## Requirements
 
-PHP 8.2+ with `pdo_mysql`, Composer, Node 20+, MySQL 8 (XAMPP is fine).
+PHP 8.2+ with `pdo_mysql`, Composer, Node 20.19+ or 22.12+ (required by Vite 8), MySQL 8 (XAMPP is fine).
 
 ## Setup
 

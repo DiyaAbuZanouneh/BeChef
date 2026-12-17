@@ -18,14 +18,11 @@ class UploadTestController extends Controller
     {
         $request->validate([
             'image' => ['required', ...FileRules::image()],
-            'old_path' => ['nullable', 'string'],
+            // Only a file name inside the test folder (no "..", so nothing outside it can be touched).
+            'old_path' => ['nullable', 'string', 'regex:#^uploads-test/[A-Za-z0-9._-]+$#'],
         ]);
 
-        // Only allow replacing files inside the test folder.
-        $old = $request->input('old_path');
-        $old = $old && str_starts_with($old, 'uploads-test/') ? $old : null;
-
-        $path = $uploader->store($request->file('image'), 'uploads-test', $old);
+        $path = $uploader->store($request->file('image'), 'uploads-test', $request->input('old_path'));
 
         return response()->json(['path' => $path, 'url' => FileUploader::url($path)], 201);
     }
