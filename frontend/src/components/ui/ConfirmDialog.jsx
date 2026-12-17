@@ -1,5 +1,5 @@
-import Button from './Button'
-import Modal from './Modal'
+import Button from "./Button";
+import Modal from "./Modal";
 
 /**
  * Ask before something destructive:
@@ -8,10 +8,10 @@ import Modal from './Modal'
  */
 export default function ConfirmDialog({
   open,
-  title = 'Are you sure?',
+  title = "Are you sure?",
   message,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   danger = true,
   loading = false,
   onConfirm,
@@ -24,12 +24,20 @@ export default function ConfirmDialog({
       title={title}
       footer={
         <>
-          <Button variant="secondary" onClick={onCancel} disabled={loading}>{cancelLabel}</Button>
-          <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} loading={loading}>{confirmLabel}</Button>
+          <Button variant="secondary" onClick={onCancel} disabled={loading}>
+            {cancelLabel}
+          </Button>
+          <Button
+            variant={danger ? "danger" : "primary"}
+            onClick={onConfirm}
+            loading={loading}
+          >
+            {confirmLabel}
+          </Button>
         </>
       }
     >
       <p>{message}</p>
     </Modal>
-  )
+  );
 }
