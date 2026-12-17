@@ -18,6 +18,7 @@ import UsersPage from '../features/admin/users/UsersPage'
 import ChefApprovalsPage from '../features/admin/chefs/ChefApprovalsPage'
 import BadgesPage from '../features/admin/badges/BadgesPage'
 import CategoriesPage from '../features/admin/categories/CategoriesPage'
+import CoursesPage from '../features/admin/courses/CoursesPage'
 import ChefDashboard from '../pages/chef/ChefDashboard'
 import MyCourses from '../pages/chef/MyCourses'
 import StudentDashboard from '../pages/student/StudentDashboard'
@@ -46,6 +47,7 @@ export default function AppRoutes() {
           <Route path="chefs" element={<ChefApprovalsPage />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="categories" element={<CategoriesPage />} />
+          <Route path="courses" element={<CoursesPage />} />
           <Route path="messages" element={<AdminMessages />} />
           <Route path="reviews" element={<AdminReviews />} />
           <Route path="badges" element={<BadgesPage />} />
