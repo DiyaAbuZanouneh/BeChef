@@ -3,12 +3,15 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dev\UploadTestController;
+use App\Http\Controllers\Admin\BadgeController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChefApprovalController;
+use App\Http\Controllers\Chef\ChefApplicationController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Public routes
+| Public Routes
 |--------------------------------------------------------------------------
 */
 
@@ -17,23 +20,24 @@ Route::post('/login', [AuthController::class, 'login']);
 
 /*
 |--------------------------------------------------------------------------
-| Authenticated routes (any role)
+| Authenticated Routes (Any Role)
 |--------------------------------------------------------------------------
 */
 
 Route::middleware('auth:sanctum')->group(function () {
+
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
 
-    // Local development only
     if (app()->environment('local', 'testing')) {
         Route::post('/dev/upload-test', [UploadTestController::class, 'store']);
     }
+
 });
 
 /*
 |--------------------------------------------------------------------------
-| Admin routes
+| Admin Routes
 |--------------------------------------------------------------------------
 */
 
@@ -41,35 +45,38 @@ Route::prefix('admin')
     ->middleware(['auth:sanctum', 'role:admin'])
     ->group(function () {
 
+        // Admin Dashboard
         Route::get('/ping', fn () => response()->json([
             'message' => 'admin ok',
         ]));
 
-        // Chef Approvals
+        // Chef Approval Management
         Route::get('/chefs/pending', [ChefApprovalController::class, 'index']);
         Route::get('/chefs/{chefProfile}', [ChefApprovalController::class, 'show']);
         Route::patch('/chefs/{chefProfile}/approve', [ChefApprovalController::class, 'approve']);
         Route::patch('/chefs/{chefProfile}/reject', [ChefApprovalController::class, 'reject']);
+
+        // Category Management
+        Route::get('/categories', [CategoryController::class, 'index']);
+        Route::post('/categories', [CategoryController::class, 'store']);
+        Route::get('/categories/{category}', [CategoryController::class, 'show']);
+        Route::put('/categories/{category}', [CategoryController::class, 'update']);
+        Route::patch('/categories/{category}', [CategoryController::class, 'update']);
+        Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
+
+        // Badge Management
+        Route::get('/badges', [BadgeController::class, 'index']);
+        Route::post('/badges', [BadgeController::class, 'store']);
+        Route::get('/badges/{badge}', [BadgeController::class, 'show']);
+        Route::put('/badges/{badge}', [BadgeController::class, 'update']);
+        Route::patch('/badges/{badge}', [BadgeController::class, 'update']);
+        Route::delete('/badges/{badge}', [BadgeController::class, 'destroy']);
+
     });
 
 /*
 |--------------------------------------------------------------------------
-| Chef routes
-|--------------------------------------------------------------------------
-*/
-
-Route::prefix('chef')
-    ->middleware(['auth:sanctum', 'role:chef'])
-    ->group(function () {
-
-        Route::get('/ping', fn () => response()->json([
-            'message' => 'chef ok',
-        ]));
-    });
-
-/*
-|--------------------------------------------------------------------------
-| Student routes
+| Student Routes
 |--------------------------------------------------------------------------
 */
 
@@ -80,4 +87,23 @@ Route::prefix('student')
         Route::get('/ping', fn () => response()->json([
             'message' => 'student ok',
         ]));
+
+        Route::post('/chef-application', [ChefApplicationController::class, 'store']);
+
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Chef Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('chef')
+    ->middleware(['auth:sanctum', 'role:chef'])
+    ->group(function () {
+
+        Route::get('/ping', fn () => response()->json([
+            'message' => 'chef ok',
+        ]));
+
     });
