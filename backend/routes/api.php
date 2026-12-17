@@ -4,12 +4,13 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dev\UploadTestController;
 use App\Http\Controllers\Admin\ChefApprovalController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Chef\ChefApplicationController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Public routes
+| Public Routes
 |--------------------------------------------------------------------------
 */
 
@@ -18,15 +19,15 @@ Route::post('/login', [AuthController::class, 'login']);
 
 /*
 |--------------------------------------------------------------------------
-| Authenticated routes (any role)
+| Authenticated Routes
 |--------------------------------------------------------------------------
 */
 
 Route::middleware('auth:sanctum')->group(function () {
+
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
 
-    // Local development only
     if (app()->environment('local', 'testing')) {
         Route::post('/dev/upload-test', [UploadTestController::class, 'store']);
     }
@@ -34,7 +35,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Admin routes
+| Admin Routes
 |--------------------------------------------------------------------------
 */
 
@@ -43,19 +44,27 @@ Route::prefix('admin')
     ->group(function () {
 
         Route::get('/ping', fn () => response()->json([
-            'message' => 'admin ok',
+            'message' => 'admin ok'
         ]));
 
-        // Chef Approvals
+        // Chef Approval
         Route::get('/chefs/pending', [ChefApprovalController::class, 'index']);
         Route::get('/chefs/{chefProfile}', [ChefApprovalController::class, 'show']);
         Route::patch('/chefs/{chefProfile}/approve', [ChefApprovalController::class, 'approve']);
         Route::patch('/chefs/{chefProfile}/reject', [ChefApprovalController::class, 'reject']);
+
+        // Category Management
+        Route::get('/categories', [CategoryController::class, 'index']);
+        Route::post('/categories', [CategoryController::class, 'store']);
+        Route::get('/categories/{category}', [CategoryController::class, 'show']);
+        Route::put('/categories/{category}', [CategoryController::class, 'update']);
+        Route::patch('/categories/{category}', [CategoryController::class, 'update']);
+        Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
     });
 
 /*
 |--------------------------------------------------------------------------
-| Student routes
+| Student Routes
 |--------------------------------------------------------------------------
 */
 
@@ -64,16 +73,15 @@ Route::prefix('student')
     ->group(function () {
 
         Route::get('/ping', fn () => response()->json([
-            'message' => 'student ok',
+            'message' => 'student ok'
         ]));
 
-        // Submit chef application
         Route::post('/chef-application', [ChefApplicationController::class, 'store']);
     });
 
 /*
 |--------------------------------------------------------------------------
-| Chef routes
+| Chef Routes
 |--------------------------------------------------------------------------
 */
 
@@ -82,6 +90,6 @@ Route::prefix('chef')
     ->group(function () {
 
         Route::get('/ping', fn () => response()->json([
-            'message' => 'chef ok',
+            'message' => 'chef ok'
         ]));
     });
