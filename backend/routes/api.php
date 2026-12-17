@@ -6,6 +6,7 @@ use App\Http\Controllers\Dev\UploadTestController;
 use App\Http\Controllers\Admin\BadgeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChefApprovalController;
+use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Chef\ChefApplicationController;
 use Illuminate\Support\Facades\Route;
 
@@ -71,6 +72,15 @@ Route::prefix('admin')
         Route::put('/badges/{badge}', [BadgeController::class, 'update']);
         Route::patch('/badges/{badge}', [BadgeController::class, 'update']);
         Route::delete('/badges/{badge}', [BadgeController::class, 'destroy']);
+
+        // Course Management
+        Route::get('/courses', [CourseController::class, 'index']);
+        Route::post('/courses', [CourseController::class, 'store']);
+        Route::get('/courses/{course}', [CourseController::class, 'show']);
+        Route::put('/courses/{course}', [CourseController::class, 'update']);
+        Route::patch('/courses/{course}', [CourseController::class, 'update']);
+        Route::patch('/courses/{course}/toggle-publish', [CourseController::class, 'togglePublish']);
+        Route::delete('/courses/{course}', [CourseController::class, 'destroy']);
 
     });
 
