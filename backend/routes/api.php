@@ -4,6 +4,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dev\UploadTestController;
 use App\Http\Controllers\Admin\ChefApprovalController;
+use App\Http\Controllers\Chef\ChefApplicationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -54,21 +55,6 @@ Route::prefix('admin')
 
 /*
 |--------------------------------------------------------------------------
-| Chef routes
-|--------------------------------------------------------------------------
-*/
-
-Route::prefix('chef')
-    ->middleware(['auth:sanctum', 'role:chef'])
-    ->group(function () {
-
-        Route::get('/ping', fn () => response()->json([
-            'message' => 'chef ok',
-        ]));
-    });
-
-/*
-|--------------------------------------------------------------------------
 | Student routes
 |--------------------------------------------------------------------------
 */
@@ -79,5 +65,23 @@ Route::prefix('student')
 
         Route::get('/ping', fn () => response()->json([
             'message' => 'student ok',
+        ]));
+
+        // Submit chef application
+        Route::post('/chef-application', [ChefApplicationController::class, 'store']);
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Chef routes
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('chef')
+    ->middleware(['auth:sanctum', 'role:chef'])
+    ->group(function () {
+
+        Route::get('/ping', fn () => response()->json([
+            'message' => 'chef ok',
         ]));
     });
