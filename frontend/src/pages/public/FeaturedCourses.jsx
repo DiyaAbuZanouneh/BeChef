@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axiosClient from "../../api/axiosClient";
 import fallbackImage from "../../assets/home/category-placeholder.svg";
 import Avatar from "../../components/ui/Avatar";
+import Button from "../../components/ui/Button";
 import Loader from "../../components/ui/Loader";
 import "./FeaturedCourses.css";
 
@@ -14,6 +15,7 @@ const priceFormat = new Intl.NumberFormat("en", {
 });
 
 function CourseSpotlight({ course, active }) {
+  const navigate = useNavigate();
   const [failedImages, setFailedImages] = useState([]);
   const image = [course.image_url, course.category.image_url]
     .find((url) => url && !failedImages.includes(url));
@@ -44,6 +46,9 @@ function CourseSpotlight({ course, active }) {
         </p>
         <div className="featured-courses__chef"><Avatar user={course.chef} /> <span>{course.chef.name}</span></div>
         <p className="featured-courses__price">{course.price === 0 ? "Free" : priceFormat.format(course.price)}</p>
+        <Button onClick={() => navigate(`/courses/${course.id}`)}>
+          Explore Course <span aria-hidden="true">→</span>
+        </Button>
       </div>
     </article>
   );
