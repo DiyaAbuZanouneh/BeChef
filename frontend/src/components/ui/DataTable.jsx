@@ -51,16 +51,16 @@ export default function DataTable({
         <p className="table__state">{emptyMessage}</p>
       )}
 
-      {pagination && pagination.lastPage > 1 && (
+      {pagination && (pagination.lastPage > 1 || pagination.showOnSinglePage) && (
         <div className="table__pagination">
-          <span>
+          <span aria-live="polite">
             Page {pagination.page} of {pagination.lastPage}
           </span>
           <div className="table__pages">
             <Button
               size="sm"
               variant="secondary"
-              disabled={pagination.page <= 1}
+              disabled={loading || pagination.page <= 1}
               onClick={() => pagination.onPageChange(pagination.page - 1)}
             >
               Previous
@@ -68,7 +68,7 @@ export default function DataTable({
             <Button
               size="sm"
               variant="secondary"
-              disabled={pagination.page >= pagination.lastPage}
+              disabled={loading || pagination.page >= pagination.lastPage}
               onClick={() => pagination.onPageChange(pagination.page + 1)}
             >
               Next

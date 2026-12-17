@@ -365,7 +365,7 @@
           "name": "List contact messages",
           "request": {
             "method": "GET",
-            "description": "Lists messages newest first, 15 per page. Enable unread=1 to show only unread messages.",
+            "description": "Lists messages newest first. Defaults to 15 per page. Enable unread=1 for unread messages or set per_page (1–50) to change the page size.",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
               "raw": "{{baseUrl}}/admin/contact-messages",
@@ -373,7 +373,8 @@
               "path": ["admin", "contact-messages"],
               "query": [
                 { "key": "unread", "value": "1", "disabled": true },
-                { "key": "page", "value": "1", "disabled": true }
+                { "key": "page", "value": "1", "disabled": true },
+                { "key": "per_page", "value": "5", "disabled": true }
               ]
             }
           }
@@ -423,13 +424,16 @@
           "name": "List reviews",
           "request": {
             "method": "GET",
-            "description": "Returns reviews newest first, 15 per page, with student names and course titles.",
+            "description": "Returns reviews newest first, with student names and course titles. Defaults to 15 per page. Set per_page (1–50) to change the page size.",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
               "raw": "{{baseUrl}}/admin/reviews",
               "host": ["{{baseUrl}}"],
               "path": ["admin", "reviews"],
-              "query": [{ "key": "page", "value": "1", "disabled": true }]
+              "query": [
+                { "key": "page", "value": "1", "disabled": true },
+                { "key": "per_page", "value": "5", "disabled": true }
+              ]
             }
           }
         },
