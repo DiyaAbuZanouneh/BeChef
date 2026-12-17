@@ -16,6 +16,7 @@ import AdminMessages from '../pages/admin/AdminMessages'
 import AdminReviews from '../pages/admin/AdminReviews'
 import UsersPage from '../features/admin/users/UsersPage'
 import ChefApprovalsPage from '../features/admin/chefs/ChefApprovalsPage'
+import BadgesPage from '../features/admin/badges/BadgesPage'
 import ChefDashboard from '../pages/chef/ChefDashboard'
 import MyCourses from '../pages/chef/MyCourses'
 import StudentDashboard from '../pages/student/StudentDashboard'
@@ -45,6 +46,7 @@ export default function AppRoutes() {
           <Route path="users" element={<UsersPage />} />
           <Route path="messages" element={<AdminMessages />} />
           <Route path="reviews" element={<AdminReviews />} />
+          <Route path="badges" element={<BadgesPage />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>

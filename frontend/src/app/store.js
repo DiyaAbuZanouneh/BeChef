@@ -8,6 +8,7 @@ import { authListener } from '../features/auth/authListeners'
 import usersReducer from '../features/admin/users/usersSlice'
 import chefCoursesReducer from '../features/chefCourses/chefCoursesSlice'
 import contactReviewsReducer from '../features/contactReviews/contactReviewsSlice'
+import badgesReducer from '../features/admin/badges/badgesSlice'
 
 export const store = configureStore({
   reducer: {
@@ -17,6 +18,7 @@ export const store = configureStore({
     chefCourses: chefCoursesReducer,
     contactReviews: contactReviewsReducer,
     users: usersReducer,
+    badges: badgesReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().prepend(authListener.middleware),
