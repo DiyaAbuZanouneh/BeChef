@@ -1,8 +1,10 @@
 .culinary-story {
+  --story-description: #cbd5e1;
+  --story-accent: #fb923c;
   display: grid;
   align-items: center;
   padding: clamp(var(--space-4), 3dvh, var(--space-6)) var(--space-4);
-  background: var(--color-bg);
+  background: var(--color-text);
 }
 
 .culinary-story__inner {
@@ -18,17 +20,17 @@
   display: grid;
   gap: var(--space-1);
   text-align: center;
-  color: var(--color-text-muted);
+  color: var(--story-description);
 }
 
 .culinary-story__header h2 {
   font-size: clamp(var(--text-xl), 3vw, var(--text-2xl));
   line-height: 1.12;
-  color: var(--color-text);
+  color: var(--color-surface);
 }
 
 .culinary-story__label {
-  color: var(--color-brand-700);
+  color: var(--story-accent);
   font-size: var(--text-xs);
   letter-spacing: 0.12em;
   font-weight: 700;
@@ -48,12 +50,12 @@
 .culinary-story__step {
   display: grid;
   gap: var(--space-1);
-  color: var(--color-text-muted);
+  color: var(--story-description);
   font-size: var(--text-sm);
 }
 
 .culinary-story__step h3 {
-  color: var(--color-text);
+  color: var(--color-surface);
   font-size: var(--text-base);
 }
 
@@ -80,7 +82,7 @@
 
 .culinary-story__number {
   margin-top: var(--space-1);
-  color: var(--color-brand-700);
+  color: var(--story-accent);
   font-size: clamp(var(--text-xl), 3vw, var(--text-2xl));
   line-height: 1.1;
   font-weight: 700;
