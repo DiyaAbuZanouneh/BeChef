@@ -8,6 +8,7 @@ import { selectUserRole } from "../../features/auth/authSelectors";
 import { ROLES } from "../../features/auth/roles";
 import "../../components/ui/Button.css";
 import CourseCategories from "./CourseCategories";
+import FeaturedCourses from "./FeaturedCourses";
 import "./Home.css";
 
 const slides = [
@@ -112,6 +113,7 @@ export default function Home() {
         </div>
       </section>
       <CourseCategories />
+      <FeaturedCourses />
     </div>
   );
 }
