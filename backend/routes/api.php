@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\ReviewModerationController;
 use App\Http\Controllers\Admin\UserManagementController;
 
 use App\Http\Controllers\Chef\ChefApplicationController;
+use App\Http\Controllers\Chef\CourseController as ChefCourseController;
 use App\Http\Controllers\ContactMessageController;
 
 use Illuminate\Support\Facades\Route;
@@ -134,4 +135,6 @@ Route::prefix('chef')
         Route::get('/ping', fn () => response()->json([
             'message' => 'chef ok',
         ]));
+
+        Route::get('/courses', [ChefCourseController::class, 'index']);
     });

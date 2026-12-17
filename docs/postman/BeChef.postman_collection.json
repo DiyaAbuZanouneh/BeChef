@@ -348,6 +348,38 @@
       ]
     },
     {
+      "name": "Chef",
+      "item": [
+        {
+          "name": "My courses (approved chef)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chef/courses",
+              "host": ["{{baseUrl}}"],
+              "path": ["chef", "courses"]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Admin Contact Inbox",
       "description": "Run Login (admin) first. Copy a message ID from the list into the contactMessageId collection variable before marking it read or deleting it.",
       "auth": {
