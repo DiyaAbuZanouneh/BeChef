@@ -11,6 +11,7 @@ import Register from '../pages/public/Register'
 import UiDemo from '../pages/public/UiDemo'
 import AdminDashboard from '../pages/admin/AdminDashboard'
 import ChefDashboard from '../pages/chef/ChefDashboard'
+import MyCourses from '../pages/chef/MyCourses'
 import StudentDashboard from '../pages/student/StudentDashboard'
 
 /**
@@ -40,6 +41,7 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute allowedRoles={[ROLES.CHEF]} />}>
         <Route path="/chef" element={<DashboardLayout />}>
           <Route index element={<ChefDashboard />} />
+          <Route path="courses" element={<MyCourses />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>
