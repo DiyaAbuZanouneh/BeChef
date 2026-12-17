@@ -1,52 +1,51 @@
-
-import { useEffect, useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
-import { useAppDispatch, useAppSelector } from '../../app/hooks'
-import Button from '../../components/ui/Button'
-import Card from '../../components/ui/Card'
-import FormInput from '../../components/ui/FormInput'
+import { useEffect, useState } from "react";
+import { Link, Navigate } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../app/hooks";
+import Button from "../../components/ui/Button";
+import Card from "../../components/ui/Card";
+import FormInput from "../../components/ui/FormInput";
 import {
   selectAuthError,
   selectAuthStatus,
   selectUser,
-} from '../../features/auth/authSelectors'
+} from "../../features/auth/authSelectors";
 import {
   clearAuthError,
   clearRegistrationMessage,
   register,
-} from '../../features/auth/authSlice'
-import { dashboardPath } from '../../features/auth/roles'
+} from "../../features/auth/authSlice";
+import { dashboardPath } from "../../features/auth/roles";
 
 export default function Register() {
-  const dispatch = useAppDispatch()
+  const dispatch = useAppDispatch();
 
-  const user = useAppSelector(selectUser)
-  const status = useAppSelector(selectAuthStatus)
-  const error = useAppSelector(selectAuthError)
+  const user = useAppSelector(selectUser);
+  const status = useAppSelector(selectAuthStatus);
+  const error = useAppSelector(selectAuthError);
   const registrationMessage = useAppSelector(
-    (state) => state.auth.registrationMessage
-  )
+    (state) => state.auth.registrationMessage,
+  );
 
   const [form, setForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-    password_confirmation: '',
-    role: 'student',
-    specialty: '',
-    bio: '',
+    name: "",
+    email: "",
+    password: "",
+    password_confirmation: "",
+    role: "student",
+    specialty: "",
+    bio: "",
     certificate: null,
-  })
+  });
 
   useEffect(() => {
     return () => {
-      dispatch(clearAuthError())
-      dispatch(clearRegistrationMessage())
-    }
-  }, [dispatch])
+      dispatch(clearAuthError());
+      dispatch(clearRegistrationMessage());
+    };
+  }, [dispatch]);
 
   if (user) {
-    return <Navigate to={dashboardPath(user.role)} replace />
+    return <Navigate to={dashboardPath(user.role)} replace />;
   }
 
   // Show success message for chef applications.
@@ -58,59 +57,54 @@ export default function Register() {
             <p>{registrationMessage}</p>
 
             <p className="text-muted">
-              Your chef application is waiting for admin approval.
-              You will be able to log in after your application is approved.
+              Your chef application is waiting for admin approval. You will be
+              able to log in after your application is approved.
             </p>
 
             <p className="text-muted">
               We appreciate your interest in joining BeChef!
             </p>
 
-            <Link to="/login">
-              Go to Login
-            </Link>
+            <Link to="/login">Go to Login</Link>
           </div>
         </Card>
       </div>
-    )
+    );
   }
 
   const handleChange = (e) => {
-    const { name, value, files, type } = e.target
+    const { name, value, files, type } = e.target;
 
     setForm((prev) => ({
       ...prev,
-      [name]: type === 'file' ? files[0] : value,
-    }))
-  }
+      [name]: type === "file" ? files[0] : value,
+    }));
+  };
 
   const handleSubmit = (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
-    const formData = new FormData()
+    const formData = new FormData();
 
-    formData.append('name', form.name)
-    formData.append('email', form.email)
-    formData.append('password', form.password)
-    formData.append(
-      'password_confirmation',
-      form.password_confirmation
-    )
-    formData.append('role', form.role)
+    formData.append("name", form.name);
+    formData.append("email", form.email);
+    formData.append("password", form.password);
+    formData.append("password_confirmation", form.password_confirmation);
+    formData.append("role", form.role);
 
-    if (form.role === 'chef') {
-      formData.append('specialty', form.specialty)
-      formData.append('bio', form.bio)
+    if (form.role === "chef") {
+      formData.append("specialty", form.specialty);
+      formData.append("bio", form.bio);
 
       if (form.certificate) {
-        formData.append('certificate', form.certificate)
+        formData.append("certificate", form.certificate);
       }
     }
 
-    dispatch(register(formData))
-  }
+    dispatch(register(formData));
+  };
 
-  const fieldError = (name) => error?.errors?.[name]?.[0]
+  const fieldError = (name) => error?.errors?.[name]?.[0];
 
   return (
     <div className="page page--narrow">
@@ -127,7 +121,7 @@ export default function Register() {
             name="role"
             value={form.role}
             onChange={handleChange}
-            error={fieldError('role')}
+            error={fieldError("role")}
           >
             <option value="student">Student</option>
             <option value="chef">Chef</option>
@@ -139,7 +133,7 @@ export default function Register() {
             value={form.name}
             onChange={handleChange}
             autoComplete="name"
-            error={fieldError('name')}
+            error={fieldError("name")}
           />
 
           <FormInput
@@ -149,7 +143,7 @@ export default function Register() {
             value={form.email}
             onChange={handleChange}
             autoComplete="email"
-            error={fieldError('email')}
+            error={fieldError("email")}
           />
 
           <FormInput
@@ -160,7 +154,7 @@ export default function Register() {
             onChange={handleChange}
             autoComplete="new-password"
             hint="At least 8 characters"
-            error={fieldError('password')}
+            error={fieldError("password")}
           />
 
           <FormInput
@@ -170,10 +164,10 @@ export default function Register() {
             value={form.password_confirmation}
             onChange={handleChange}
             autoComplete="new-password"
-            error={fieldError('password_confirmation')}
+            error={fieldError("password_confirmation")}
           />
 
-          {form.role === 'chef' && (
+          {form.role === "chef" && (
             <>
               <FormInput
                 label="Specialty"
@@ -181,7 +175,7 @@ export default function Register() {
                 value={form.specialty}
                 onChange={handleChange}
                 placeholder="e.g. Italian Cuisine"
-                error={fieldError('specialty')}
+                error={fieldError("specialty")}
               />
 
               <FormInput
@@ -190,7 +184,7 @@ export default function Register() {
                 name="bio"
                 value={form.bio}
                 onChange={handleChange}
-                error={fieldError('bio')}
+                error={fieldError("bio")}
               />
 
               <div className="stack">
@@ -212,20 +206,16 @@ export default function Register() {
                   </p>
                 )}
 
-                {fieldError('certificate') && (
-                  <p className="field__error">
-                    {fieldError('certificate')}
-                  </p>
+                {fieldError("certificate") && (
+                  <p className="field__error">{fieldError("certificate")}</p>
                 )}
 
-                <p className="text-muted">
-                  Maximum file size: 5 MB.
-                </p>
+                <p className="text-muted">Maximum file size: 5 MB.</p>
               </div>
 
               <p className="text-muted">
-                Your chef application will be reviewed by the admin
-                before your account is approved.
+                Your chef application will be reviewed by the admin before your
+                account is approved.
               </p>
             </>
           )}
@@ -234,7 +224,7 @@ export default function Register() {
             <p className="field__error">{error.message}</p>
           )}
 
-          <Button type="submit" block loading={status === 'loading'}>
+          <Button type="submit" block loading={status === "loading"}>
             Register
           </Button>
         </form>
@@ -244,5 +234,5 @@ export default function Register() {
         </p>
       </Card>
     </div>
-  )
+  );
 }

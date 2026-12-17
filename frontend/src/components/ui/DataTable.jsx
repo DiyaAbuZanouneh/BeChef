@@ -1,6 +1,6 @@
-import Button from './Button'
-import Loader from './Loader'
-import './DataTable.css'
+import Button from "./Button";
+import Loader from "./Loader";
+import "./DataTable.css";
 
 /**
  * columns: [{ key: 'name', header: 'Name', render?: (row) => node }]
@@ -12,9 +12,9 @@ import './DataTable.css'
 export default function DataTable({
   columns,
   data = [],
-  rowKey = 'id',
+  rowKey = "id",
   loading = false,
-  emptyMessage = 'Nothing to show yet.',
+  emptyMessage = "Nothing to show yet.",
   pagination,
 }) {
   return (
@@ -24,7 +24,9 @@ export default function DataTable({
           <thead>
             <tr>
               {columns.map((col) => (
-                <th key={col.key} scope="col">{col.header}</th>
+                <th key={col.key} scope="col">
+                  {col.header}
+                </th>
               ))}
             </tr>
           </thead>
@@ -33,7 +35,9 @@ export default function DataTable({
               {data.map((row) => (
                 <tr key={row[rowKey]}>
                   {columns.map((col) => (
-                    <td key={col.key}>{col.render ? col.render(row) : row[col.key]}</td>
+                    <td key={col.key}>
+                      {col.render ? col.render(row) : row[col.key]}
+                    </td>
                   ))}
                 </tr>
               ))}
@@ -43,21 +47,35 @@ export default function DataTable({
       </div>
 
       {loading && <Loader label="Loading..." />}
-      {!loading && data.length === 0 && <p className="table__state">{emptyMessage}</p>}
+      {!loading && data.length === 0 && (
+        <p className="table__state">{emptyMessage}</p>
+      )}
 
       {pagination && pagination.lastPage > 1 && (
         <div className="table__pagination">
-          <span>Page {pagination.page} of {pagination.lastPage}</span>
+          <span>
+            Page {pagination.page} of {pagination.lastPage}
+          </span>
           <div className="table__pages">
-            <Button size="sm" variant="secondary" disabled={pagination.page <= 1} onClick={() => pagination.onPageChange(pagination.page - 1)}>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={pagination.page <= 1}
+              onClick={() => pagination.onPageChange(pagination.page - 1)}
+            >
               Previous
             </Button>
-            <Button size="sm" variant="secondary" disabled={pagination.page >= pagination.lastPage} onClick={() => pagination.onPageChange(pagination.page + 1)}>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={pagination.page >= pagination.lastPage}
+              onClick={() => pagination.onPageChange(pagination.page + 1)}
+            >
               Next
             </Button>
           </div>
         </div>
       )}
     </div>
-  )
+  );
 }

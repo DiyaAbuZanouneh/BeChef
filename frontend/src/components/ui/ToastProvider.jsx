@@ -1,4 +1,4 @@
-import { Toaster } from 'react-hot-toast'
+import { Toaster } from "react-hot-toast";
 
 // Render once, in App.jsx.
 export default function ToastProvider() {
@@ -7,8 +7,12 @@ export default function ToastProvider() {
       position="top-right"
       toastOptions={{
         duration: 4000,
-        style: { fontFamily: 'var(--font-sans)', fontSize: 'var(--text-sm)', borderRadius: 'var(--radius-md)' },
+        style: {
+          fontFamily: "var(--font-sans)",
+          fontSize: "var(--text-sm)",
+          borderRadius: "var(--radius-md)",
+        },
       }}
     />
-  )
+  );
 }

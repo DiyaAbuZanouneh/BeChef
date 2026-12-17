@@ -1,5 +1,5 @@
-import DashboardPlaceholder from '../../components/DashboardPlaceholder'
+import DashboardPlaceholder from "../../components/DashboardPlaceholder";
 
 export default function ChefDashboard() {
-  return <DashboardPlaceholder title="Chef dashboard" />
+  return <DashboardPlaceholder title="Chef dashboard" />;
 }
