@@ -1,0 +1,94 @@
+.contact-page {
+  padding-block: var(--space-6);
+}
+
+.contact-page__layout {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.contact-page__intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  gap: var(--space-4);
+  padding: clamp(var(--space-5), 5vw, var(--space-8));
+  border-radius: var(--radius-lg);
+  color: var(--color-surface);
+  background: linear-gradient(145deg, var(--color-text) 40%, color-mix(in srgb, var(--color-text) 75%, var(--color-brand-700)));
+}
+
+.contact-page__intro::before {
+  content: '';
+  width: var(--space-8);
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-brand-500);
+}
+
+.contact-page__intro h1 {
+  font-size: clamp(var(--text-2xl), 6vw, calc(2 * var(--text-2xl)));
+  line-height: 1.05;
+  font-weight: 750;
+  letter-spacing: -0.055em;
+}
+
+.contact-page__intro p {
+  max-width: 32ch;
+  color: var(--color-brand-50);
+  line-height: 1.65;
+}
+
+.contact-page__card .card__body {
+  gap: var(--space-5);
+  padding: clamp(var(--space-4), 3vw, var(--space-6));
+}
+
+.contact-page__form-heading p {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.contact-page__form,
+.contact-page__actions {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.contact-page__wide {
+  grid-column: 1 / -1;
+}
+
+.contact-page__actions {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.contact-page__actions .btn { justify-self: start; }
+
+.contact-page__feedback {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.contact-page__feedback--error {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-dark);
+}
+
+.contact-page__feedback--success {
+  background: var(--color-success-bg);
+  color: var(--color-text);
+}
+
+@media (min-width: 38rem) {
+  .contact-page__form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 58rem) {
+  .contact-page { padding-block: var(--space-8); }
+  .contact-page__layout { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+}
