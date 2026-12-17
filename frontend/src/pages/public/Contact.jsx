@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAppDispatch } from '../../app/hooks'
 import { Button, Card, FormInput } from '../../components/ui'
 import { sendContactMessage } from '../../features/contactReviews/contactReviewsSlice'
+import './Contact.css'
 
 const fields = [
   { name: 'name', label: 'Name', autoComplete: 'name', required: true, maxLength: 150 },
@@ -38,18 +39,32 @@ export default function Contact() {
   }
 
   return (
-    <div className="page page--narrow">
-      <h1 className="page__title">Contact us</h1>
-      <Card>
-        <form className="stack" onSubmit={handleSubmit}>
-          {fields.map(({ name, ...field }) => (
-            <FormInput key={name} name={name} {...field} disabled={sending} error={error?.errors?.[name]?.[0]} />
-          ))}
-          {error && <p role="alert" className="field__error">{error.message}</p>}
-          {confirmation && <p role="status">{confirmation}</p>}
-          <Button type="submit" loading={sending}>Send message</Button>
-        </form>
-      </Card>
+    <div className="page contact-page">
+      <div className="contact-page__layout">
+        <header className="contact-page__intro">
+          <h1>Contact us</h1>
+          <p>Have a question about a course, your account, or applying to teach? Send a message to the BeChef team.</p>
+        </header>
+
+        <Card className="contact-page__card">
+          <div className="contact-page__form-heading">
+            <h2>Send a message</h2>
+            <p>Use an email address where we can reach you.</p>
+          </div>
+          <form className="contact-page__form" onSubmit={handleSubmit}>
+            {fields.map(({ name, ...field }) => (
+              <div className={name === 'name' || name === 'email' ? undefined : 'contact-page__wide'} key={name}>
+                <FormInput name={name} {...field} disabled={sending} error={error?.errors?.[name]?.[0]} />
+              </div>
+            ))}
+            <div className="contact-page__wide contact-page__actions">
+              {error && <p role="alert" className="contact-page__feedback contact-page__feedback--error">{error.message}</p>}
+              {confirmation && <p role="status" className="contact-page__feedback contact-page__feedback--success">{confirmation}</p>}
+              <Button type="submit" loading={sending}>Send message</Button>
+            </div>
+          </form>
+        </Card>
+      </div>
     </div>
   )
 }

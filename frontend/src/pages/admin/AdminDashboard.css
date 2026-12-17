@@ -10,7 +10,9 @@
 }
 
 .admin-dashboard__summary .card__body {
+  min-height: 8.5rem;
   align-content: start;
+  gap: var(--space-3);
 }
 
 .admin-dashboard__summary .card__title {
@@ -19,19 +21,45 @@
 }
 
 .admin-dashboard__value {
-  font-size: var(--text-2xl);
+  font-size: clamp(var(--text-xl), 4cqi, var(--text-2xl));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
+.admin-dashboard__featured.card {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-surface);
+}
+
+.admin-dashboard__featured .card__title {
+  color: var(--color-brand-100);
+}
+
 .admin-dashboard__roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.admin-dashboard__roles,
+.admin-dashboard__roles li {
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.admin-dashboard__charts .card__body {
+  align-content: start;
+}
+
 .admin-dashboard__chart-period {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
@@ -40,6 +68,7 @@
 .admin-dashboard__chart {
   min-width: 0;
   height: 16rem;
+  margin-top: var(--space-2);
   font-size: var(--text-xs);
 }
 
@@ -51,16 +80,19 @@
   color: var(--color-danger-dark);
 }
 
-@container (min-width: 24rem) {
+@container (min-width: 20rem) {
   .admin-dashboard__summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-dashboard__featured { grid-column: 1 / -1; }
 }
 
 @container (min-width: 38rem) {
   .admin-dashboard__summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .admin-dashboard__charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-dashboard__featured { grid-column: span 2; }
+  .admin-dashboard__charts { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
   .admin-dashboard__rankings { grid-column: 1 / -1; }
 }
 
 @container (min-width: 54rem) {
-  .admin-dashboard__summary { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .admin-dashboard__summary { grid-template-columns: minmax(0, 1.2fr) repeat(4, minmax(0, 1fr)); }
+  .admin-dashboard__featured { grid-column: auto; }
 }

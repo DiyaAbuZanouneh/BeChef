@@ -14,6 +14,7 @@ export default function useAdminCollection(fetchList, selectList, unread) {
 
   return {
     items: status === 'succeeded' ? result.data : [],
+    total: status === 'succeeded' ? result.meta.total : null,
     loading: status === 'idle' || status === 'loading',
     error: status === 'failed' ? error : null,
     reload: () => loadPage(status === 'succeeded' ? page : requestedPage),

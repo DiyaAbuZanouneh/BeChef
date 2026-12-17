@@ -4,6 +4,7 @@ import { Button, ConfirmDialog, FormInput, Modal, notify } from '../../component
 import { selectContactMessages } from '../../features/contactReviews/contactReviewsSelectors'
 import { deleteContactMessage, fetchContactMessages, markContactMessageRead } from '../../features/contactReviews/contactReviewsSlice'
 import useAdminCollection from '../../features/contactReviews/useAdminCollection'
+import AdminPageHeader from './AdminPageHeader'
 import ModerationTable, { RecordDate } from './ModerationTable'
 
 export default function AdminMessages() {
@@ -55,11 +56,21 @@ export default function AdminMessages() {
     {
       key: 'subject', header: 'Subject',
       render: (message) => (
-        <span className={message.is_read ? undefined : 'moderation__unread'}>{message.subject || '(No subject)'}</span>
+        <div className="moderation__record">
+          <span className={message.is_read ? undefined : 'moderation__unread'}>{message.subject || '(No subject)'}</span>
+          <span className="moderation__mobile-detail">{message.name}</span>
+        </div>
       ),
     },
     { key: 'name', header: 'From' },
-    { key: 'is_read', header: 'Status', render: (message) => message.is_read ? 'Read' : 'Unread' },
+    {
+      key: 'is_read', header: 'Status',
+      render: (message) => (
+        <span className={`moderation__badge${message.is_read ? '' : ' moderation__badge--unread'}`}>
+          {message.is_read ? 'Read' : 'Unread'}
+        </span>
+      ),
+    },
     { key: 'created_at', header: 'Received', render: (message) => <RecordDate value={message.created_at} /> },
     {
       key: 'actions', header: 'Actions',
@@ -69,16 +80,21 @@ export default function AdminMessages() {
 
   return (
     <div className="page">
-      <h1 className="page__title">Messages</h1>
-      <div className="stack">
-        <div className="moderation__filter">
-          <FormInput as="select" label="Show messages" value={unread ? 'unread' : 'all'} onChange={(event) => setUnread(event.target.value === 'unread')}>
-            <option value="all">All messages</option>
-            <option value="unread">Unread only</option>
-          </FormInput>
-        </div>
-        <ModerationTable columns={columns} collection={messages} emptyMessage={unread ? 'No unread messages.' : 'No messages yet.'} />
-      </div>
+      <AdminPageHeader title="Messages" description="Review messages sent from the Contact us page." />
+      <ModerationTable
+        columns={columns}
+        collection={messages}
+        recordLabel="message"
+        emptyMessage={unread ? 'No unread messages.' : 'No messages yet.'}
+        filter={
+          <div className="moderation__filter">
+            <FormInput as="select" label="Show messages" value={unread ? 'unread' : 'all'} onChange={(event) => setUnread(event.target.value === 'unread')}>
+              <option value="all">All messages</option>
+              <option value="unread">Unread only</option>
+            </FormInput>
+          </div>
+        }
+      />
 
       {selected && (
         <Modal
@@ -90,8 +106,11 @@ export default function AdminMessages() {
           }
         >
           <div className="stack moderation__details">
-            <p>{selected.name} <span className="text-muted">({selected.email})</span></p>
-            <p className="text-muted"><RecordDate value={selected.created_at} /></p>
+            <div className="moderation__metadata">
+              <strong>{selected.name}</strong>
+              <p>{selected.email}</p>
+              <RecordDate value={selected.created_at} />
+            </div>
             <p className="moderation__text">{selected.message}</p>
             {reading && <p role="status">Marking as read…</p>}
             {readError && (
