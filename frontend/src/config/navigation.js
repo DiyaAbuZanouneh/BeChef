@@ -25,4 +25,7 @@ export const SIDEBAR_LINKS = {
   ],
 }
 
-export const PUBLIC_LINKS = [{ to: '/', label: 'Home', end: true }]
+export const PUBLIC_LINKS = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/contact', label: 'Contact us' },
+]

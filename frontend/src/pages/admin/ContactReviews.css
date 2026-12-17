@@ -1,0 +1,33 @@
+.moderation__filter {
+  max-width: 14rem;
+}
+
+.moderation__table .table__grid td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.moderation__table .table__grid td:last-child {
+  white-space: nowrap;
+}
+
+.moderation__unread {
+  font-weight: 700;
+}
+
+.moderation__details,
+.moderation__error {
+  overflow-wrap: anywhere;
+}
+
+.moderation__text {
+  white-space: pre-wrap;
+}
+
+.moderation__error {
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-dark);
+}
