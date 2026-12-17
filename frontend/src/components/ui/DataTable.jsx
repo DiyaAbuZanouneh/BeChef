@@ -5,6 +5,7 @@ import "./DataTable.css";
 /**
  * columns: [{ key: 'name', header: 'Name', render?: (row) => node }]
  * pagination (optional, matches Laravel's paginator): { page: current_page, lastPage: last_page, onPageChange }
+ * paginationControl (optional): a control shown beside the page navigation.
  *
  *   <DataTable columns={columns} data={users} loading={status === 'loading'}
  *     emptyMessage="No users found" pagination={{ page, lastPage, onPageChange: setPage }} />
@@ -16,7 +17,10 @@ export default function DataTable({
   loading = false,
   emptyMessage = "Nothing to show yet.",
   pagination,
+  paginationControl,
 }) {
+  const showPagination = pagination && (pagination.lastPage > 1 || pagination.showOnSinglePage);
+
   return (
     <div className="table">
       <div className="table__scroll">
@@ -51,29 +55,32 @@ export default function DataTable({
         <p className="table__state">{emptyMessage}</p>
       )}
 
-      {pagination && (pagination.lastPage > 1 || pagination.showOnSinglePage) && (
+      {(paginationControl || showPagination) && (
         <div className="table__pagination">
-          <span aria-live="polite">
-            Page {pagination.page} of {pagination.lastPage}
-          </span>
-          <div className="table__pages">
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={loading || pagination.page <= 1}
-              onClick={() => pagination.onPageChange(pagination.page - 1)}
-            >
-              Previous
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={loading || pagination.page >= pagination.lastPage}
-              onClick={() => pagination.onPageChange(pagination.page + 1)}
-            >
-              Next
-            </Button>
-          </div>
+          {paginationControl}
+          {showPagination && (
+            <>
+              <span aria-live="polite">Page {pagination.page} of {pagination.lastPage}</span>
+              <div className="table__pages">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={loading || pagination.page <= 1}
+                  onClick={() => pagination.onPageChange(pagination.page - 1)}
+                >
+                  Previous
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={loading || pagination.page >= pagination.lastPage}
+                  onClick={() => pagination.onPageChange(pagination.page + 1)}
+                >
+                  Next
+                </Button>
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>
