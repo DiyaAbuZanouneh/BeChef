@@ -16,6 +16,10 @@
     {
       "key": "contactMessageId",
       "value": ""
+    },
+    {
+      "key": "reviewId",
+      "value": ""
     }
   ],
   "item": [
@@ -396,6 +400,49 @@
               "raw": "{{baseUrl}}/admin/contact-messages/{{contactMessageId}}",
               "host": ["{{baseUrl}}"],
               "path": ["admin", "contact-messages", "{{contactMessageId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Reviews",
+      "description": "Run Login (admin) first. Copy a review ID from the list into the reviewId collection variable before deleting it.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "List reviews",
+          "request": {
+            "method": "GET",
+            "description": "Returns reviews newest first, 15 per page, with student names and course titles.",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "reviews"],
+              "query": [{ "key": "page", "value": "1", "disabled": true }]
+            }
+          }
+        },
+        {
+          "name": "Delete review",
+          "request": {
+            "method": "DELETE",
+            "description": "Permanently deletes the selected review. Returns 204 No Content.",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/reviews/{{reviewId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "reviews", "{{reviewId}}"]
             }
           }
         }

@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChefApprovalController;
 use App\Http\Controllers\Admin\ContactInboxController;
 use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\Admin\ReviewModerationController;
 use App\Http\Controllers\Admin\UserManagementController;
 
 use App\Http\Controllers\Chef\ChefApplicationController;
@@ -63,6 +64,9 @@ Route::prefix('admin')
         Route::get('/contact-messages', [ContactInboxController::class, 'index']);
         Route::patch('/contact-messages/{contactMessage}/read', [ContactInboxController::class, 'markAsRead']);
         Route::delete('/contact-messages/{contactMessage}', [ContactInboxController::class, 'destroy']);
+
+        Route::get('/reviews', [ReviewModerationController::class, 'index']);
+        Route::delete('/reviews/{review}', [ReviewModerationController::class, 'destroy']);
 
         // User Management
         Route::get('/users', [UserManagementController::class, 'index']);
