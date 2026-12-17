@@ -1,8 +1,9 @@
 .meet-chefs {
-  --portrait-height: clamp(9rem, calc(100dvh - var(--home-navbar-height, 0px) - 14rem), 30rem);
+  --section-padding: clamp(var(--space-4), 3dvh, var(--space-6));
+  --portrait-height: max(9rem, calc(100dvh - var(--home-navbar-height, 0px) - 12rem - 2 * var(--section-padding)));
   display: grid;
   align-items: center;
-  padding: var(--space-4);
+  padding: var(--section-padding) var(--space-4);
   background: var(--color-bg);
 }
 
@@ -22,7 +23,7 @@
 }
 
 .meet-chefs__header h2 {
-  font-size: clamp(var(--text-xl), 3vw, var(--text-2xl));
+  font-size: clamp(var(--text-xl), min(3vw, 4.1dvh), var(--text-2xl));
   line-height: 1.12;
 }
 
@@ -55,7 +56,7 @@
   grid-auto-flow: column;
   grid-auto-columns: 100%;
   align-items: end;
-  gap: var(--space-4);
+  gap: var(--space-5);
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scroll-snap-type: x mandatory;
@@ -65,8 +66,7 @@
 }
 
 .meet-chefs__chef {
-  --chef-portrait-height: var(--portrait-height);
-  width: min(100%, calc(var(--chef-portrait-height) * 0.75));
+  width: min(100%, calc(var(--portrait-height) * 0.75));
   min-width: 0;
   justify-self: center;
   scroll-snap-align: center;
@@ -77,7 +77,7 @@
   display: block;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--space-3);
   background: var(--color-brand-100);
 }
 
@@ -159,30 +159,51 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+@media (max-width: 767px) {
+  .meet-chefs__inner:has(.meet-chefs__gallery) {
+    width: min(100%, calc(var(--portrait-height) * 0.75));
+  }
+}
+
 @media (min-width: 768px) {
   .meet-chefs {
     padding-inline: var(--space-5);
   }
 
-  .meet-chefs__gallery {
-    --gallery-gap: var(--space-5);
-    grid-auto-columns: minmax(0, 1fr);
-    gap: var(--gallery-gap);
-    width: min(100%, calc(var(--portrait-height) * 1.5 + var(--gallery-gap)));
-    overflow: visible;
+  .meet-chefs__inner {
+    --gallery-gap: clamp(var(--space-5), 2.2vw, var(--space-6));
   }
 
-  .meet-chefs__gallery[data-count="1"] {
+  .meet-chefs__header > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .meet-chefs__inner:has(.meet-chefs__gallery[data-count="1"]) {
     width: min(100%, calc(var(--portrait-height) * 0.75));
   }
 
-  .meet-chefs__gallery[data-count="3"] {
-    grid-template-columns: 1fr 1.25fr 1fr;
-    width: min(100%, calc(var(--portrait-height) * 2 + 2 * var(--gallery-gap)));
+  .meet-chefs__inner:has(.meet-chefs__gallery[data-count="2"]) {
+    width: min(100%, 72rem, calc(var(--portrait-height) * 1.5 + var(--gallery-gap)));
   }
 
-  .meet-chefs__gallery[data-count="3"] .meet-chefs__chef:not(:nth-child(2)) {
-    --chef-portrait-height: calc(var(--portrait-height) * 0.8);
+  .meet-chefs__inner:has(.meet-chefs__gallery[data-count="3"]) {
+    width: min(100%, 72rem, calc(var(--portrait-height) * 0.75 / 1.15 * 3.15 + 2 * var(--gallery-gap)));
+  }
+
+  .meet-chefs__gallery {
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--gallery-gap);
+    padding: 0;
+    overflow: visible;
+  }
+
+  .meet-chefs__chef {
+    width: 100%;
+  }
+
+  .meet-chefs__gallery[data-count="3"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
   }
 }
 
