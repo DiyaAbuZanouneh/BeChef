@@ -1,14 +1,18 @@
 
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Dev\UploadTestController;
+
 use App\Http\Controllers\Admin\AdminStatsController;
 use App\Http\Controllers\Admin\BadgeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChefApprovalController;
 use App\Http\Controllers\Admin\CourseController;
-use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\UserManagementController;
+
 use App\Http\Controllers\Chef\ChefApplicationController;
-use App\Http\Controllers\Dev\UploadTestController;
+
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -27,14 +31,12 @@ Route::post('/login', [AuthController::class, 'login']);
 */
 
 Route::middleware('auth:sanctum')->group(function () {
-
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
 
     if (app()->environment('local', 'testing')) {
         Route::post('/dev/upload-test', [UploadTestController::class, 'store']);
     }
-
 });
 
 /*
@@ -52,7 +54,14 @@ Route::prefix('admin')
             'message' => 'admin ok',
         ]));
 
+        // Admin Statistics
         Route::get('/stats', [AdminStatsController::class, 'show']);
+
+        // User Management
+        Route::get('/users', [UserManagementController::class, 'index']);
+        Route::get('/users/{user}', [UserManagementController::class, 'show']);
+        Route::patch('/users/{user}/role', [UserManagementController::class, 'updateRole']);
+        Route::delete('/users/{user}', [UserManagementController::class, 'destroy']);
 
         // Chef Approval Management
         Route::get('/chefs/pending', [ChefApprovalController::class, 'index']);
@@ -84,7 +93,6 @@ Route::prefix('admin')
         Route::patch('/courses/{course}', [CourseController::class, 'update']);
         Route::patch('/courses/{course}/toggle-publish', [CourseController::class, 'togglePublish']);
         Route::delete('/courses/{course}', [CourseController::class, 'destroy']);
-
     });
 
 /*
@@ -96,13 +104,11 @@ Route::prefix('admin')
 Route::prefix('student')
     ->middleware(['auth:sanctum', 'role:student'])
     ->group(function () {
-
         Route::get('/ping', fn () => response()->json([
             'message' => 'student ok',
         ]));
 
         Route::post('/chef-application', [ChefApplicationController::class, 'store']);
-
     });
 
 /*
@@ -114,9 +120,7 @@ Route::prefix('student')
 Route::prefix('chef')
     ->middleware(['auth:sanctum', 'role:chef'])
     ->group(function () {
-
         Route::get('/ping', fn () => response()->json([
             'message' => 'chef ok',
         ]));
-
     });
