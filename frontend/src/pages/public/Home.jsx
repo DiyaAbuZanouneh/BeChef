@@ -12,6 +12,7 @@ import FeaturedCourses from "./FeaturedCourses";
 import AnalyzerShowcase from "./AnalyzerShowcase";
 import MeetOurChefs from "./MeetOurChefs";
 import CulinaryStory from "./CulinaryStory";
+import BecomeChef from "./BecomeChef";
 import "./Home.css";
 
 const slides = [
@@ -120,6 +121,7 @@ export default function Home() {
       <AnalyzerShowcase />
       <MeetOurChefs />
       <CulinaryStory />
+      <BecomeChef />
     </div>
   );
 }
