@@ -4,6 +4,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dev\UploadTestController;
 
+use App\Http\Controllers\Admin\AdminStatsController;
 use App\Http\Controllers\Admin\BadgeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChefApprovalController;
@@ -30,14 +31,12 @@ Route::post('/login', [AuthController::class, 'login']);
 */
 
 Route::middleware('auth:sanctum')->group(function () {
-
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
 
     if (app()->environment('local', 'testing')) {
         Route::post('/dev/upload-test', [UploadTestController::class, 'store']);
     }
-
 });
 
 /*
@@ -55,34 +54,22 @@ Route::prefix('admin')
             'message' => 'admin ok',
         ]));
 
-        /*
-        |--------------------------------------------------------------------------
-        | User Management
-        |--------------------------------------------------------------------------
-        */
+        // Admin Statistics
+        Route::get('/stats', [AdminStatsController::class, 'show']);
 
+        // User Management
         Route::get('/users', [UserManagementController::class, 'index']);
         Route::get('/users/{user}', [UserManagementController::class, 'show']);
         Route::patch('/users/{user}/role', [UserManagementController::class, 'updateRole']);
         Route::delete('/users/{user}', [UserManagementController::class, 'destroy']);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Chef Approval Management
-        |--------------------------------------------------------------------------
-        */
-
+        // Chef Approval Management
         Route::get('/chefs/pending', [ChefApprovalController::class, 'index']);
         Route::get('/chefs/{chefProfile}', [ChefApprovalController::class, 'show']);
         Route::patch('/chefs/{chefProfile}/approve', [ChefApprovalController::class, 'approve']);
         Route::patch('/chefs/{chefProfile}/reject', [ChefApprovalController::class, 'reject']);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Category Management
-        |--------------------------------------------------------------------------
-        */
-
+        // Category Management
         Route::get('/categories', [CategoryController::class, 'index']);
         Route::post('/categories', [CategoryController::class, 'store']);
         Route::get('/categories/{category}', [CategoryController::class, 'show']);
@@ -90,12 +77,7 @@ Route::prefix('admin')
         Route::patch('/categories/{category}', [CategoryController::class, 'update']);
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Badge Management
-        |--------------------------------------------------------------------------
-        */
-
+        // Badge Management
         Route::get('/badges', [BadgeController::class, 'index']);
         Route::post('/badges', [BadgeController::class, 'store']);
         Route::get('/badges/{badge}', [BadgeController::class, 'show']);
@@ -103,12 +85,7 @@ Route::prefix('admin')
         Route::patch('/badges/{badge}', [BadgeController::class, 'update']);
         Route::delete('/badges/{badge}', [BadgeController::class, 'destroy']);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Course Management
-        |--------------------------------------------------------------------------
-        */
-
+        // Course Management
         Route::get('/courses', [CourseController::class, 'index']);
         Route::post('/courses', [CourseController::class, 'store']);
         Route::get('/courses/{course}', [CourseController::class, 'show']);
@@ -116,7 +93,6 @@ Route::prefix('admin')
         Route::patch('/courses/{course}', [CourseController::class, 'update']);
         Route::patch('/courses/{course}/toggle-publish', [CourseController::class, 'togglePublish']);
         Route::delete('/courses/{course}', [CourseController::class, 'destroy']);
-
     });
 
 /*
@@ -128,13 +104,11 @@ Route::prefix('admin')
 Route::prefix('student')
     ->middleware(['auth:sanctum', 'role:student'])
     ->group(function () {
-
         Route::get('/ping', fn () => response()->json([
             'message' => 'student ok',
         ]));
 
         Route::post('/chef-application', [ChefApplicationController::class, 'store']);
-
     });
 
 /*
@@ -146,9 +120,7 @@ Route::prefix('student')
 Route::prefix('chef')
     ->middleware(['auth:sanctum', 'role:chef'])
     ->group(function () {
-
         Route::get('/ping', fn () => response()->json([
             'message' => 'chef ok',
         ]));
-
     });
