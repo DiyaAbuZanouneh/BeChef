@@ -1,12 +1,14 @@
+
 import { configureStore } from '@reduxjs/toolkit'
 import { configureApiClient } from '../api/axiosClient'
 import authReducer, { unauthorized } from '../features/auth/authSlice'
 import { authListener } from '../features/auth/authListeners'
+import usersReducer from '../features/admin/users/usersSlice'
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
-    // New feature slices are added here, one key per feature.
+    users: usersReducer,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().prepend(authListener.middleware),
   // Redux DevTools is enabled automatically outside production.

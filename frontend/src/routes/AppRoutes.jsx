@@ -1,3 +1,4 @@
+
 import { Route, Routes } from 'react-router-dom'
 import { ROLES } from '../features/auth/roles'
 import DashboardLayout from '../layouts/DashboardLayout'
@@ -12,11 +13,8 @@ import UiDemo from '../pages/public/UiDemo'
 import AdminDashboard from '../pages/admin/AdminDashboard'
 import ChefDashboard from '../pages/chef/ChefDashboard'
 import StudentDashboard from '../pages/student/StudentDashboard'
+import UsersPage from '../features/admin/users/UsersPage'
 
-/**
- * Later phases add their pages as children of the role groups below, e.g.
- *   <Route path="users" element={<UsersPage />} />   (inside the /admin group, before the "*" route)
- */
 export default function AppRoutes() {
   return (
     <Routes>
@@ -29,14 +27,16 @@ export default function AppRoutes() {
         <Route path="*" element={<NotFound />} />
       </Route>
 
-      {/* Role areas: sidebar + top bar */}
+      {/* Admin pages */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
         <Route path="/admin" element={<DashboardLayout />}>
           <Route index element={<AdminDashboard />} />
+          <Route path="users" element={<UsersPage />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>
 
+      {/* Chef pages */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.CHEF]} />}>
         <Route path="/chef" element={<DashboardLayout />}>
           <Route index element={<ChefDashboard />} />
@@ -44,6 +44,7 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
+      {/* Student pages */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]} />}>
         <Route path="/student" element={<DashboardLayout />}>
           <Route index element={<StudentDashboard />} />
