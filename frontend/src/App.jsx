@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useAppDispatch } from './app/hooks'
+import { ToastProvider } from './components/ui'
 import { fetchMe } from './features/auth/authSlice'
 import AppRoutes from './routes/AppRoutes'
 
@@ -12,5 +13,10 @@ export default function App() {
     dispatch(fetchMe())
   }, [dispatch])
 
-  return <AppRoutes />
+  return (
+    <>
+      <AppRoutes />
+      <ToastProvider />
+    </>
+  )
 }

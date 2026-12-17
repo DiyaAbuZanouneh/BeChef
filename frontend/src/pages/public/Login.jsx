@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
-import { dashboardPath } from '../../features/auth/roles'
-import {
-  selectAuthError,
-  selectAuthStatus,
-  selectUser,
-} from '../../features/auth/authSelectors'
+import Button from '../../components/ui/Button'
+import Card from '../../components/ui/Card'
+import FormInput from '../../components/ui/FormInput'
+import { selectAuthError, selectAuthStatus, selectUser } from '../../features/auth/authSelectors'
 import { clearAuthError, login } from '../../features/auth/authSlice'
+import { dashboardPath } from '../../features/auth/roles'
 
 export default function Login() {
   const dispatch = useAppDispatch()
@@ -22,37 +21,22 @@ export default function Login() {
   if (user) return <Navigate to={dashboardPath(user.role)} replace />
 
   const handleChange = (e) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
-
   const handleSubmit = (e) => {
     e.preventDefault()
     dispatch(login(form))
   }
 
   return (
-    <main className="page auth-page">
-      <h1>Log in</h1>
-      <form onSubmit={handleSubmit} noValidate>
-        {error && !error.errors?.email && <p className="form-error">{error.message}</p>}
-
-        <label>
-          Email
-          <input type="email" name="email" value={form.email} onChange={handleChange} required autoComplete="email" />
-          {error?.errors?.email && <span className="field-error">{error.errors.email[0]}</span>}
-        </label>
-
-        <label>
-          Password
-          <input type="password" name="password" value={form.password} onChange={handleChange} required autoComplete="current-password" />
-          {error?.errors?.password && <span className="field-error">{error.errors.password[0]}</span>}
-        </label>
-
-        <button type="submit" disabled={status === 'loading'}>
-          {status === 'loading' ? 'Logging in...' : 'Log in'}
-        </button>
-      </form>
-      <p>
-        No account yet? <Link to="/register">Register</Link>
-      </p>
-    </main>
+    <div className="page page--narrow">
+      <Card title="Log in">
+        <form className="stack" onSubmit={handleSubmit} noValidate>
+          <FormInput label="Email" type="email" name="email" value={form.email} onChange={handleChange} autoComplete="email" error={error?.errors?.email?.[0]} />
+          <FormInput label="Password" type="password" name="password" value={form.password} onChange={handleChange} autoComplete="current-password" error={error?.errors?.password?.[0]} />
+          {error && Object.keys(error.errors ?? {}).length === 0 && <p className="field__error">{error.message}</p>}
+          <Button type="submit" block loading={status === 'loading'}>Log in</Button>
+        </form>
+        <p className="text-muted">No account yet? <Link to="/register">Register</Link></p>
+      </Card>
+    </div>
   )
 }

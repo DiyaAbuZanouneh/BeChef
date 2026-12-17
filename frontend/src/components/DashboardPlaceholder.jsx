@@ -1,21 +1,17 @@
-import { useAppDispatch, useAppSelector } from '../app/hooks'
+import { useAppSelector } from '../app/hooks'
+import Card from './ui/Card'
 import { selectUser } from '../features/auth/authSelectors'
-import { logout } from '../features/auth/authSlice'
 
-// Temporary page body. Member 4's dashboard layout and each phase's real pages replace it.
+// Temporary page body, replaced by each role's real dashboard in later phases.
 export default function DashboardPlaceholder({ title }) {
-  const dispatch = useAppDispatch()
   const user = useAppSelector(selectUser)
 
   return (
-    <main className="page">
-      <h1>{title}</h1>
-      <p>
-        Signed in as <strong>{user?.name}</strong> ({user?.email}), role: <strong>{user?.role}</strong>
-      </p>
-      <button type="button" onClick={() => dispatch(logout())}>
-        Log out
-      </button>
-    </main>
+    <div className="page">
+      <h1 className="page__title">{title}</h1>
+      <Card title={`Welcome, ${user?.name}`}>
+        <p className="text-muted">You are signed in as {user?.email} ({user?.role}). This page is a placeholder.</p>
+      </Card>
+    </div>
   )
 }

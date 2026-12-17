@@ -1,41 +1,55 @@
 import { Route, Routes } from 'react-router-dom'
 import { ROLES } from '../features/auth/roles'
+import DashboardLayout from '../layouts/DashboardLayout'
+import PublicLayout from '../layouts/PublicLayout'
 import ProtectedRoute from './ProtectedRoute'
+import ComingSoon from '../pages/ComingSoon'
 import Home from '../pages/public/Home'
 import Login from '../pages/public/Login'
-import Register from '../pages/public/Register'
 import NotFound from '../pages/public/NotFound'
+import Register from '../pages/public/Register'
+import UiDemo from '../pages/public/UiDemo'
 import AdminDashboard from '../pages/admin/AdminDashboard'
 import ChefDashboard from '../pages/chef/ChefDashboard'
 import StudentDashboard from '../pages/student/StudentDashboard'
 
+/**
+ * Later phases add their pages as children of the role groups below, e.g.
+ *   <Route path="users" element={<UsersPage />} />   (inside the /admin group, before the "*" route)
+ */
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* Public pages */}
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+      {/* Public pages: navbar + footer */}
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/ui-demo" element={<UiDemo />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
 
-      {/* Admin: later phases add their pages as children of /admin/* */}
+      {/* Role areas: sidebar + top bar */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
-        <Route path="/admin" element={<AdminDashboard />} />
-        <Route path="/admin/*" element={<AdminDashboard />} />
+        <Route path="/admin" element={<DashboardLayout />}>
+          <Route index element={<AdminDashboard />} />
+          <Route path="*" element={<ComingSoon />} />
+        </Route>
       </Route>
 
-      {/* Chef */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.CHEF]} />}>
-        <Route path="/chef" element={<ChefDashboard />} />
-        <Route path="/chef/*" element={<ChefDashboard />} />
+        <Route path="/chef" element={<DashboardLayout />}>
+          <Route index element={<ChefDashboard />} />
+          <Route path="*" element={<ComingSoon />} />
+        </Route>
       </Route>
 
-      {/* Student */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]} />}>
-        <Route path="/student" element={<StudentDashboard />} />
-        <Route path="/student/*" element={<StudentDashboard />} />
+        <Route path="/student" element={<DashboardLayout />}>
+          <Route index element={<StudentDashboard />} />
+          <Route path="*" element={<ComingSoon />} />
+        </Route>
       </Route>
-
-      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }

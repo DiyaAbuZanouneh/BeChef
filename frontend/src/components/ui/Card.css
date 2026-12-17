@@ -1,0 +1,5 @@
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; display: flex; flex-direction: column; }
+.card__image { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--color-border); }
+.card__body { padding: var(--space-4); display: grid; gap: var(--space-2); flex: 1; }
+.card__title { font-size: var(--text-lg); font-weight: 600; }
+.card__footer { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); display: flex; gap: var(--space-2); justify-content: flex-end; }
