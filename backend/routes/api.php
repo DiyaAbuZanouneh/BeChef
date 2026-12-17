@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Dev\UploadTestController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,6 +20,11 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+
+    // Local development only: try the upload helper. Not registered in production.
+    if (app()->environment('local', 'testing')) {
+        Route::post('/dev/upload-test', [UploadTestController::class, 'store']);
+    }
 });
 
 /*
