@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\UserManagementController;
 
 use App\Http\Controllers\Chef\ChefApplicationController;
+use App\Http\Controllers\ContactMessageController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/contact', [ContactMessageController::class, 'store'])->middleware('throttle:contact');
 
 /*
 |--------------------------------------------------------------------------
