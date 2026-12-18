@@ -43,6 +43,9 @@ export default function CourseFilters({ values, chefs, unavailable, onApply }) {
   return (
     <>
       <Button variant="secondary" aria-haspopup="dialog" onClick={open}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h3m4 0h11M10 3v6m9 0v6M6 15v6" />
+        </svg>
         Filters{active ? ` (${active})` : ""}
       </Button>
       <dialog

@@ -116,14 +116,19 @@ export default function Courses() {
       <header className="catalog__intro">
         <p>EXPLORE &amp; LEARN</p>
         <h1>Find your next culinary adventure.</h1>
-        <p>Learn something delicious today.</p>
         <form className="catalog__search" role="search" onSubmit={(event) => {
           event.preventDefault();
           update({ q: search.draft.trim() });
         }}>
           <label htmlFor="catalog-search" className="sr-only">Search courses by title or chef</label>
-          <input id="catalog-search" type="search" placeholder="What do you want to learn?" maxLength={100} value={search.draft}
-            onChange={(event) => setSearch({ query: q, draft: event.target.value })} />
+          <div className="catalog__search-field">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m16 16 4 4" />
+            </svg>
+            <input id="catalog-search" type="search" placeholder="What do you want to learn?" maxLength={100} value={search.draft}
+              onChange={(event) => setSearch({ query: q, draft: event.target.value })} />
+          </div>
           {search.draft && <Button variant="secondary" onClick={() => { setSearch({ query: q, draft: "" }); update({ q: "" }); }}>Clear</Button>}
           <Button type="submit">Search</Button>
         </form>

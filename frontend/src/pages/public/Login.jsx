@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
@@ -18,6 +18,8 @@ export default function Login() {
   const status = useAppSelector(selectAuthStatus);
   const error = useAppSelector(selectAuthError);
   const [form, setForm] = useState({ email: "", password: "" });
+  const [params] = useSearchParams();
+  const returnTo = params.get("returnTo");
 
   // Don't show an old error when the page is opened again.
   useEffect(
@@ -27,7 +29,7 @@ export default function Login() {
     [dispatch],
   );
 
-  if (user) return <Navigate to={dashboardPath(user.role)} replace />;
+  if (user) return <Navigate to={user.role === "student" && /^\/courses\/[1-9]\d*$/.test(returnTo ?? "") ? returnTo : dashboardPath(user.role)} replace />;
 
   const handleChange = (e) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
