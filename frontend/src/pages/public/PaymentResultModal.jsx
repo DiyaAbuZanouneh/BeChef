@@ -81,7 +81,7 @@ export default function PaymentResultModal({ course, courseId, mode, sessionId, 
         <img src={display.image_url || placeholder} alt="" onError={(event) => { if (event.currentTarget.src !== placeholder) event.currentTarget.src = placeholder; }} />
         <div><strong>{display.title}</strong><p>{display.chef_name}</p>{amount != null && <strong className="payment-result__amount">{new Intl.NumberFormat("en", { style: "currency", currency: (checkout?.currency ?? "usd").toUpperCase() }).format(Number(amount))}</strong>}</div>
       </div>}
-      {phase === "success" && <><p className="payment-result__paid">Payment status <strong>Paid</strong></p><Button block disabled>Start Learning</Button><p>The course player is not available yet.</p></>}
+      {phase === "success" && <><p className="payment-result__paid">Payment status <strong>Paid</strong></p><Link className="btn btn--primary btn--block" to={`/courses/${courseId}/learn`}>Start Learning</Link></>}
       {phase === "cancelled" && (loggedIn ? <Button block onClick={onRetry}>Try Again</Button> : <Link className="btn btn--primary btn--block" to={`/login?returnTo=${encodeURIComponent(`/courses/${courseId}`)}`}>Try Again</Link>)}
       {phase === "ready" && <Button block onClick={onRetry}>Continue Checkout</Button>}
       {["pending", "error"].includes(phase) && <Button block onClick={() => { setResult({ ...result, phase: "verifying" }); setAttempt((value) => value + 1); }}>Check Status</Button>}
