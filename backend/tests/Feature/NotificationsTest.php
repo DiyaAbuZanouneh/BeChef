@@ -135,6 +135,62 @@ class NotificationsTest extends TestCase
         $this->assertSame(0, $other->notifications()->count());
     }
 
+    public function test_chef_decisions_are_also_sent_by_email(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $admin = User::factory()->admin()->create();
+        $approved = $this->pendingChef();
+        $rejected = $this->pendingChef();
+
+        $this->actingAs($admin, 'sanctum');
+        $this->patchJson("/api/admin/chefs/{$approved->id}/approve")->assertOk();
+        $this->patchJson("/api/admin/chefs/{$rejected->id}/reject", ['reject_reason' => 'Blurry certificate'])->assertOk();
+
+        \Illuminate\Support\Facades\Notification::assertSentTo(
+            $approved->user,
+            \App\Notifications\ChefApplicationApproved::class,
+            fn ($notification, array $channels) => $channels === ['database', 'mail'],
+        );
+        \Illuminate\Support\Facades\Notification::assertSentTo(
+            $rejected->user,
+            \App\Notifications\ChefApplicationRejected::class,
+            fn ($notification, array $channels) => $channels === ['database', 'mail'],
+        );
+    }
+
+    public function test_the_emails_have_the_right_content_and_a_frontend_link(): void
+    {
+        config(['app.frontend_url' => 'https://bechef.test']);
+        $user = User::factory()->student()->create(['name' => 'Layla']);
+
+        $approved = (new \App\Notifications\ChefApplicationApproved())->toMail($user);
+        $this->assertSame('https://bechef.test/chef', $approved->actionUrl);
+        $this->assertStringContainsString('approved', $approved->subject);
+
+        $rejected = (new \App\Notifications\ChefApplicationRejected('Blurry certificate'))->toMail($user);
+        $this->assertSame('https://bechef.test/student', $rejected->actionUrl);
+        $this->assertContains('Reason: Blurry certificate', $rejected->introLines);
+    }
+
+    public function test_a_broken_mail_server_does_not_break_the_decision(): void
+    {
+        config([
+            'mail.default' => 'smtp',
+            'mail.mailers.smtp.host' => '127.0.0.1',
+            'mail.mailers.smtp.port' => 1,
+        ]);
+        $admin = User::factory()->admin()->create();
+        $chef = $this->pendingChef();
+
+        $this->actingAs($admin, 'sanctum')
+            ->patchJson("/api/admin/chefs/{$chef->id}/approve")
+            ->assertOk();
+
+        $this->assertSame('approved', $chef->fresh()->status);
+        // The in-site notification was still stored before the mail channel failed.
+        $this->assertSame(1, $chef->user->notifications()->count());
+    }
+
     public function test_the_api_lists_counts_and_marks_only_my_notifications(): void
     {
         $me = User::factory()->student()->create();

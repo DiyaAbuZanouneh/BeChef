@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Notifications\Notification;
 use Laravel\Sanctum\HasApiTokens;
+use Throwable;
 
 class User extends Authenticatable
 {
@@ -23,6 +25,19 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Like notify(), but a failing channel (for example an unreachable mail server)
+     * is reported and never breaks the request that triggered the notification.
+     */
+    public function notifySafely(Notification $notification): void
+    {
+        try {
+            $this->notify($notification);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
     }
 
     public function isAdmin(): bool

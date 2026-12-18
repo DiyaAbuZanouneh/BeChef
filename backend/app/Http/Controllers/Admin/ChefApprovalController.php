@@ -60,7 +60,7 @@ class ChefApprovalController extends Controller
             ]);
         });
 
-        $chefProfile->user->notify(new ChefApplicationApproved());
+        $chefProfile->user->notifySafely(new ChefApplicationApproved());
 
         return response()->json([
             'message' => 'Chef application approved successfully.',
@@ -88,7 +88,7 @@ class ChefApprovalController extends Controller
             'reject_reason' => $validated['reject_reason'],
         ]);
 
-        $chefProfile->user->notify(new ChefApplicationRejected($validated['reject_reason']));
+        $chefProfile->user->notifySafely(new ChefApplicationRejected($validated['reject_reason']));
 
         return response()->json([
             'message' => 'Chef application rejected successfully.',
