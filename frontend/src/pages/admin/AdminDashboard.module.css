@@ -1,0 +1,185 @@
+.dashboard {
+  container-type: inline-size;
+}
+
+.content,
+.summary,
+.charts,
+.activity {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.content { gap: var(--space-5); }
+
+.summary :global(.card__body) {
+  display: flex;
+  flex-direction: column;
+  min-height: 9rem;
+  padding-bottom: var(--space-3);
+  gap: var(--space-2);
+}
+
+.summary :global(.card__title) {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.value {
+  font-size: clamp(var(--text-lg), 4cqi, var(--text-2xl));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.cardPeriod {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.metric :global(.card__body) { padding-bottom: 0; }
+
+.sparkline {
+  height: 2.75rem;
+  margin: auto calc(-1 * var(--space-4)) 0;
+  padding-top: var(--space-2);
+}
+
+.actions:global(.card) {
+  background: var(--color-brand-50);
+  border-color: var(--color-brand-100);
+}
+
+.actions :global(.card__title) { color: var(--color-brand-700); }
+
+.shortcut + .shortcut {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-brand-100);
+}
+
+.shortcut h4 {
+  color: var(--color-text);
+  font-size: var(--text-xs);
+}
+
+.statLink {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+}
+
+.statLink:hover { text-decoration: none; }
+
+.statLink .value { font-size: var(--text-lg); }
+
+.statAction {
+  color: var(--color-brand-700);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roles li {
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.panel :global(.card__body),
+.recent :global(.card__body) {
+  align-content: start;
+}
+
+.panel :global(.card__title),
+.recent :global(.card__title) {
+  padding-inline-start: var(--space-2);
+  border-inline-start: 3px solid var(--color-brand-600);
+}
+
+.chartPeriod {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.chartRanking { height: 13rem; }
+
+.recent :global(.card__body) { min-width: 0; }
+
+.recent :global(.table) {
+  margin-top: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.recent :global(.table__grid) :is(th, td) { padding-inline: var(--space-3); }
+
+.recent :global(.table__grid) td:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.recent :global(.table__grid) :is(th, td):last-child { text-align: end; }
+
+.enrollmentDetail { display: none; }
+
+@container (max-width: 32rem) {
+  .recent :global(.table__grid) :is(th, td):is(:nth-child(2), :nth-child(3)) { display: none; }
+
+  .enrollmentDetail {
+    display: block;
+    margin-top: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 400;
+  }
+}
+
+.chart {
+  min-width: 0;
+  height: 16rem;
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.error {
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-dark);
+}
+
+@container (min-width: 20rem) {
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (min-width: 44rem) {
+  .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .actions { grid-column: 1 / -1; }
+  .charts { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .activity { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
+
+@container (min-width: 54rem) {
+  .summary { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.15fr); }
+  .actions { grid-column: auto; }
+}

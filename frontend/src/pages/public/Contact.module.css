@@ -1,13 +1,13 @@
-.contact-page {
+.page {
   padding-block: var(--space-6);
 }
 
-.contact-page__layout {
+.layout {
   display: grid;
   gap: var(--space-4);
 }
 
-.contact-page__intro {
+.intro {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -19,7 +19,7 @@
   background: linear-gradient(145deg, var(--color-text) 40%, color-mix(in srgb, var(--color-text) 75%, var(--color-brand-700)));
 }
 
-.contact-page__intro::before {
+.intro::before {
   content: '';
   width: var(--space-8);
   height: var(--space-1);
@@ -27,68 +27,68 @@
   background: var(--color-brand-500);
 }
 
-.contact-page__intro h1 {
+.intro h1 {
   font-size: clamp(var(--text-2xl), 6vw, calc(2 * var(--text-2xl)));
   line-height: 1.05;
   font-weight: 750;
   letter-spacing: -0.055em;
 }
 
-.contact-page__intro p {
+.intro p {
   max-width: 32ch;
   color: var(--color-brand-50);
   line-height: 1.65;
 }
 
-.contact-page__card .card__body {
+.card :global(.card__body) {
   gap: var(--space-5);
   padding: clamp(var(--space-4), 3vw, var(--space-6));
 }
 
-.contact-page__form-heading p {
+.formHeading p {
   margin-top: var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
 
-.contact-page__form,
-.contact-page__actions {
+.form,
+.actions {
   display: grid;
   gap: var(--space-4);
 }
 
-.contact-page__wide {
+.wide {
   grid-column: 1 / -1;
 }
 
-.contact-page__actions {
+.actions {
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
 }
 
-.contact-page__actions .btn { justify-self: start; }
+.actions :global(.btn) { justify-self: start; }
 
-.contact-page__feedback {
+.feedback {
   padding: var(--space-3);
   border-radius: var(--radius-sm);
   font-size: var(--text-sm);
 }
 
-.contact-page__feedback--error {
+.feedbackError {
   background: var(--color-danger-bg);
   color: var(--color-danger-dark);
 }
 
-.contact-page__feedback--success {
+.feedbackSuccess {
   background: var(--color-success-bg);
   color: var(--color-text);
 }
 
 @media (min-width: 38rem) {
-  .contact-page__form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (min-width: 58rem) {
-  .contact-page { padding-block: var(--space-8); }
-  .contact-page__layout { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .page { padding-block: var(--space-8); }
+  .layout { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 }
