@@ -1,5 +1,9 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Button, Modal } from '../../components/ui'
+import { useAppDispatch } from '../../app/hooks'
+import { fetchChefCourses } from '../../features/chefCourses/chefCoursesSlice'
+import { chefCoursesService } from '../../features/chefCourses/chefCoursesService'
 
 const covers = {
   Italian: 'pasta',
@@ -11,12 +15,30 @@ const covers = {
 }
 
 export default function CourseCard({ course }) {
+  const dispatch = useAppDispatch()
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
   const [showDetails, setShowDetails] = useState(false)
   const [failedImage, setFailedImage] = useState(null)
   const image = course.image_url !== failedImage && course.image_url
   const published = course.is_published
   const cover = covers[course.category?.name] || 'mezze'
   const price = Number.isInteger(course.price) ? course.price : course.price.toFixed(2)
+
+  async function changePublication() {
+    if (saving) return
+    setSaving(true)
+    setError('')
+    try {
+      await chefCoursesService.setPublication(course.id, !published)
+      setShowDetails(false)
+      dispatch(fetchChefCourses())
+    } catch (reason) {
+      setError(reason.response?.data?.message || 'Could not update this course. Try again.')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     <article className="chef-course">
@@ -50,13 +72,14 @@ export default function CourseCard({ course }) {
         </div>
       </div>
       <footer className="chef-course__footer">
+        <Link to={'/chef/courses/' + course.id + '/lessons'}>Manage lessons</Link>
         <strong>{course.is_free ? 'Free' : `$${price}`}</strong>
-        <Button variant="secondary" disabled title="Course editing is coming soon">
+        <Link className="btn btn--secondary" to={`/chef/courses/${course.id}/edit`}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4" />
           </svg>
           Edit course
-        </Button>
+        </Link>
         <Button variant="ghost" aria-label={`More about ${course.title}`} aria-haspopup="dialog"
           onClick={() => setShowDetails(true)}>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
@@ -66,11 +89,24 @@ export default function CourseCard({ course }) {
           </svg>
         </Button>
       </footer>
-      <Modal open={showDetails} onClose={() => setShowDetails(false)} title={course.title}>
+      <Modal open={showDetails} onClose={() => { if (!saving) setShowDetails(false) }} title={course.title}>
         <div className="stack">
           <p>{course.category?.name} · {published ? 'Published' : 'Draft'}</p>
           <p>{course.description || 'No description yet.'}</p>
-          <p className="text-muted">Course editing, lessons, recipes and publishing are coming soon.</p>
+          {error && <p role="alert">{error}</p>}
+          {!published && course.lessons_count === 0 ? (
+            <>
+              <p>Add your first lesson to make this draft ready to publish.</p>
+              <Link className="btn btn--primary" to={`/chef/courses/${course.id}/lessons`}>Set up first lesson</Link>
+            </>
+          ) : (
+            <>
+              <Link to={`/chef/courses/${course.id}/lessons`}>Manage lessons</Link>
+              <Button loading={saving} onClick={changePublication}>
+                {published ? 'Move to drafts' : 'Publish course'}
+              </Button>
+            </>
+          )}
         </div>
       </Modal>
     </article>

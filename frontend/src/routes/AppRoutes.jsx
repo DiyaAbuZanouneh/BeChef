@@ -15,7 +15,9 @@ import AdminMessages from "../pages/admin/AdminMessages";
 import AdminReviews from "../pages/admin/AdminReviews";
 import ChefDashboard from "../pages/chef/ChefDashboard";
 import MyCourses from "../pages/chef/MyCourses";
+import CreateCourse from "../pages/chef/CreateCourse";
 import StudentDashboard from "../pages/student/StudentDashboard";
+import CourseLessons from "../pages/chef/CourseLessons";
 
 /**
  * Later phases add their pages as children of the role groups below, e.g.
@@ -50,8 +52,11 @@ export default function AppRoutes() {
 
       <Route element={<ProtectedRoute allowedRoles={[ROLES.CHEF]} />}>
         <Route path="/chef" element={<DashboardLayout />}>
+          <Route path="courses/:courseId/lessons" element={<CourseLessons />} />
           <Route index element={<ChefDashboard />} />
           <Route path="courses" element={<MyCourses />} />
+          <Route path="courses/new" element={<CreateCourse />} />
+          <Route path="courses/:courseId/edit" element={<CreateCourse />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>
