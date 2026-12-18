@@ -101,6 +101,40 @@ class NotificationsTest extends TestCase
         $this->assertSame("/courses/{$course->id}", $notification->data['url']);
     }
 
+    public function test_an_admin_publishing_or_unpublishing_a_course_notifies_its_chef(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $chef = User::factory()->chef()->create();
+        $category = Category::create(['name' => 'Italian']);
+        $course = $chef->courses()->create(['category_id' => $category->id, 'title' => 'Pasta 101', 'is_published' => false]);
+
+        $this->actingAs($admin, 'sanctum');
+        $this->patchJson("/api/admin/courses/{$course->id}/toggle-publish")->assertOk();
+        $this->patchJson("/api/admin/courses/{$course->id}/toggle-publish")->assertOk();
+
+        $keys = $chef->notifications()->oldest()->get()->pluck('data.key')->all();
+        $this->assertEqualsCanonicalizing(['course_published', 'course_unpublished'], $keys);
+        $this->assertSame('/chef/courses', $chef->notifications()->first()->data['url']);
+        $this->assertSame(0, $admin->notifications()->count());
+    }
+
+    public function test_awarding_a_badge_notifies_the_student(): void
+    {
+        $student = User::factory()->student()->create();
+        $other = User::factory()->student()->create();
+        $badge = \App\Models\Badge::create([
+            'name' => 'First Steps', 'description' => 'Finish a lesson', 'icon' => 'star', 'type' => 'lessons_count', 'threshold' => 1,
+        ]);
+
+        \App\Models\UserBadge::create(['user_id' => $student->id, 'badge_id' => $badge->id]);
+
+        $notification = $student->notifications()->sole();
+        $this->assertSame('badge_earned', $notification->data['key']);
+        $this->assertStringContainsString('First Steps', $notification->data['body']);
+        $this->assertSame('/student/badges', $notification->data['url']);
+        $this->assertSame(0, $other->notifications()->count());
+    }
+
     public function test_the_api_lists_counts_and_marks_only_my_notifications(): void
     {
         $me = User::factory()->student()->create();
