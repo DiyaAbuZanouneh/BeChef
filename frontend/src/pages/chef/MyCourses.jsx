@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
 import { Button } from '../../components/ui'
 import {
@@ -44,9 +45,9 @@ export default function MyCourses() {
     <section className="my-courses" aria-labelledby="courses-heading">
       <div className="my-courses__heading">
         <h1 id="courses-heading">My courses</h1>
-        <Button disabled title="Course creation is coming soon">
+        <Link className="btn btn--primary" to="/chef/courses/new">
           <span aria-hidden="true">＋</span> Create course
-        </Button>
+        </Link>
       </div>
 
       <div className="my-courses__toolbar">
