@@ -30,10 +30,12 @@ class AdminDashboardStats
                 'student' => (int) $usersByRole->get('student', 0),
             ],
             'total_revenue' => number_format($enrollmentTotals->revenue, 2, '.', ''),
+            'revenue_currency' => config('billing.currency'),
             'total_enrollments' => (int) $enrollmentTotals->total,
             'pending_chef_requests' => ChefProfile::where('status', 'pending')->count(),
             'unread_contact_messages' => ContactMessage::where('is_read', false)->count(),
             'top_courses' => $this->topCourses(),
+            'recent_enrollments' => $this->recentEnrollments(),
             ...$this->monthlyActivity(),
         ];
     }
@@ -56,31 +58,57 @@ class AdminDashboardStats
             ->all();
     }
 
+    private function recentEnrollments(): array
+    {
+        return Enrollment::query()
+            ->with(['user:id,name', 'course:id,title'])
+            ->latest()
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get()
+            ->map(fn (Enrollment $enrollment) => [
+                'id' => $enrollment->id,
+                'student_name' => $enrollment->user?->name,
+                'course_title' => $enrollment->course?->title,
+                'amount_paid' => $enrollment->amount_paid,
+                'created_at' => $enrollment->created_at,
+            ])
+            ->all();
+    }
+
     private function monthlyActivity(): array
     {
         $revenueByMonth = [];
         $newUsersByMonth = [];
+        $enrollmentsByMonth = [];
         $month = now()->startOfMonth()->subMonths(5);
 
         for ($index = 0; $index < 6; $index++) {
             $nextMonth = $month->copy()->addMonth();
             $label = $month->format('Y-m');
 
-            $revenue = Enrollment::query()
+            $enrollments = Enrollment::query()
                 ->where('created_at', '>=', $month)
                 ->where('created_at', '<', $nextMonth)
-                ->sum('amount_paid');
+                ->selectRaw('COUNT(*) AS total, COALESCE(SUM(amount_paid), 0) AS revenue')
+                ->toBase()
+                ->first();
 
             $newUsers = User::query()
                 ->where('created_at', '>=', $month)
                 ->where('created_at', '<', $nextMonth)
                 ->count();
 
-            $revenueByMonth[] = ['month' => $label, 'revenue' => number_format($revenue, 2, '.', '')];
+            $revenueByMonth[] = ['month' => $label, 'revenue' => number_format($enrollments->revenue, 2, '.', '')];
             $newUsersByMonth[] = ['month' => $label, 'count' => $newUsers];
+            $enrollmentsByMonth[] = ['month' => $label, 'count' => (int) $enrollments->total];
             $month = $nextMonth;
         }
 
-        return ['revenue_by_month' => $revenueByMonth, 'new_users_by_month' => $newUsersByMonth];
+        return [
+            'revenue_by_month' => $revenueByMonth,
+            'new_users_by_month' => $newUsersByMonth,
+            'enrollments_by_month' => $enrollmentsByMonth,
+        ];
     }
 }

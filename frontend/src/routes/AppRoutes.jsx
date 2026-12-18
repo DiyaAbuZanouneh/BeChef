@@ -13,12 +13,16 @@ import UiDemo from "../pages/public/UiDemo";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import AdminMessages from "../pages/admin/AdminMessages";
 import AdminReviews from "../pages/admin/AdminReviews";
+import UsersPage from "../features/admin/users/UsersPage";
+import ChefApprovalsPage from "../features/admin/chefs/ChefApprovalsPage";
+import BadgesPage from "../features/admin/badges/BadgesPage";
+import CategoriesPage from "../features/admin/categories/CategoriesPage";
+import CoursesPage from "../features/admin/courses/CoursesPage";
 import ChefDashboard from "../pages/chef/ChefDashboard";
 import MyCourses from "../pages/chef/MyCourses";
 import CreateCourse from "../pages/chef/CreateCourse";
-import StudentDashboard from "../pages/student/StudentDashboard";
 import CourseLessons from "../pages/chef/CourseLessons";
-
+import StudentDashboard from "../pages/student/StudentDashboard";
 /**
  * Later phases add their pages as children of the role groups below, e.g.
  *   <Route path="users" element={<UsersPage />} />   (inside the /admin group, before the "*" route)
@@ -26,7 +30,7 @@ import CourseLessons from "../pages/chef/CourseLessons";
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* Public pages: navbar + footer */}
+      {/* Public pages */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/courses" element={<ComingSoon />} />
@@ -40,27 +44,34 @@ export default function AppRoutes() {
         <Route path="*" element={<NotFound />} />
       </Route>
 
-      {/* Role areas: sidebar + top bar */}
+      {/* Admin pages */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
         <Route path="/admin" element={<DashboardLayout />}>
           <Route index element={<AdminDashboard />} />
+          <Route path="chefs" element={<ChefApprovalsPage />} />
+          <Route path="users" element={<UsersPage />} />
+          <Route path="categories" element={<CategoriesPage />} />
+          <Route path="courses" element={<CoursesPage />} />
           <Route path="messages" element={<AdminMessages />} />
           <Route path="reviews" element={<AdminReviews />} />
+          <Route path="badges" element={<BadgesPage />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>
 
+      {/* Chef pages */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.CHEF]} />}>
         <Route path="/chef" element={<DashboardLayout />}>
-          <Route path="courses/:courseId/lessons" element={<CourseLessons />} />
           <Route index element={<ChefDashboard />} />
           <Route path="courses" element={<MyCourses />} />
           <Route path="courses/new" element={<CreateCourse />} />
           <Route path="courses/:courseId/edit" element={<CreateCourse />} />
+          <Route path="courses/:courseId/lessons" element={<CourseLessons />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>
 
+      {/* Student pages */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]} />}>
         <Route path="/student" element={<DashboardLayout />}>
           <Route index element={<StudentDashboard />} />
@@ -71,5 +82,5 @@ export default function AppRoutes() {
         </Route>
       </Route>
     </Routes>
-  );
+  )
 }

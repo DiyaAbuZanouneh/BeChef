@@ -16,14 +16,15 @@ class ContactInboxController extends Controller
         $filters = $request->validate([
             'unread' => ['sometimes', 'boolean'],
             'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
         ]);
 
         $messages = ContactMessage::query()
             ->when($filters['unread'] ?? false, fn ($query) => $query->where('is_read', false))
             ->latest()
             ->orderByDesc('id')
-            ->paginate(15)
-            ->appends($request->only('unread'));
+            ->paginate((int) ($filters['per_page'] ?? 15))
+            ->appends($request->only('unread', 'per_page'));
 
         return ContactMessageResource::collection($messages);
     }

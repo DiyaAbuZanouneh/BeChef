@@ -1,0 +1,341 @@
+
+.chef-requests-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  color: #202b3c;
+}
+
+.chef-requests-summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 24px 28px;
+  background: #fff;
+  border: 1px solid #e8eaf0;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(25, 35, 55, 0.035);
+}
+
+.chef-summary-icon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #fff4e8;
+  color: #bd7835;
+  font-size: 27px;
+}
+
+.chef-summary-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.chef-summary-info > span {
+  color: #697586;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chef-summary-info strong {
+  font-size: 27px;
+  line-height: 1.2;
+  color: #202b3c;
+}
+
+.chef-summary-info small {
+  color: #929baa;
+  font-size: 12px;
+}
+
+.chef-summary-status {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 30px;
+  background: #fff7e9;
+  color: #a66b27;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.chef-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d99a43;
+}
+
+.chef-requests-section {
+  background: #fff;
+  border: 1px solid #e8eaf0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(25, 35, 55, 0.035);
+}
+
+.chef-requests-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 26px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.chef-requests-heading h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 750;
+  color: #202b3c;
+}
+
+.chef-requests-heading p {
+  margin: 0;
+  color: #8993a2;
+  font-size: 13px;
+}
+
+.chef-requests-count {
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #f4f5f7;
+  color: #586477;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chef-requests-table {
+  padding: 0 24px 20px;
+}
+
+.chef-requests-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.chef-requests-table thead th {
+  padding: 17px 16px;
+  background: #fafbfc;
+  color: #7d8999;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.chef-requests-table tbody td {
+  padding: 18px 16px;
+  border-bottom: 1px solid #edf0f4;
+  color: #344054;
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.chef-requests-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.chef-requests-table tbody tr:hover {
+  background: #fcfaf7;
+}
+
+.chef-requests-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.chef-applicant {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chef-applicant__avatar,
+.chef-review-avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #f8eee3;
+  color: #a66b35;
+  font-weight: 750;
+}
+
+.chef-applicant__avatar {
+  width: 42px;
+  height: 42px;
+  font-size: 16px;
+}
+
+.chef-applicant__details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chef-applicant__details strong {
+  color: #253044;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.chef-applicant__details span {
+  color: #929baa;
+  font-size: 11px;
+}
+
+.chef-specialty {
+  display: inline-flex;
+  padding: 7px 11px;
+  border-radius: 7px;
+  background: #f5f6f8;
+  color: #566174;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chef-review-arrow {
+  margin-left: 7px;
+  font-size: 16px;
+}
+
+.chef-requests-error {
+  margin: 24px;
+  padding: 22px;
+  border: 1px solid #f2d6d6;
+  border-radius: 12px;
+  background: #fffafa;
+}
+
+.chef-requests-error > span {
+  font-weight: 700;
+  color: #a33c3c;
+}
+
+.chef-requests-error p {
+  color: #8c6262;
+  font-size: 13px;
+}
+
+.chef-review-modal {
+  gap: 22px;
+}
+
+.chef-review-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #faf8f5;
+}
+
+.chef-review-avatar {
+  width: 48px;
+  height: 48px;
+  font-size: 19px;
+}
+
+.chef-review-profile > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.chef-review-profile strong {
+  color: #253044;
+  font-size: 15px;
+}
+
+.chef-review-profile span {
+  color: #8791a0;
+  font-size: 12px;
+}
+
+.chef-review-information {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.chef-review-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.chef-review-field > span {
+  color: #929baa;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chef-review-field strong,
+.chef-review-field p {
+  margin: 0;
+  color: #354155;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.chef-review-field a {
+  color: #a66b35;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.chef-review-field a:hover {
+  text-decoration: underline;
+}
+
+.chef-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid #edf0f4;
+}
+
+@media (max-width: 700px) {
+  .chef-requests-summary {
+    flex-wrap: wrap;
+    padding: 18px;
+  }
+
+  .chef-summary-status {
+    margin-left: 0;
+  }
+
+  .chef-requests-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 18px;
+  }
+
+  .chef-requests-table {
+    padding: 0 12px 14px;
+    overflow-x: auto;
+  }
+
+  .chef-requests-table table {
+    min-width: 560px;
+  }
+
+  .chef-modal-actions {
+    flex-wrap: wrap;
+  }
+
+  .chef-modal-actions button {
+    flex: 1;
+  }
+}

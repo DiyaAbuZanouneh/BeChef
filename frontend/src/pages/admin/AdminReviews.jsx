@@ -5,7 +5,20 @@ import { selectAdminReviews } from '../../features/contactReviews/contactReviews
 import { deleteAdminReview, fetchAdminReviews } from '../../features/contactReviews/contactReviewsSlice'
 import useAdminCollection from '../../features/contactReviews/useAdminCollection'
 import AdminPageHeader from './AdminPageHeader'
-import ModerationTable, { RecordDate } from './ModerationTable'
+import ModerationTable, { RecordDate, RecordIdentity } from './ModerationTable'
+
+function ReviewRating({ rating }) {
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return <span className="text-muted">Not rated</span>
+
+  return (
+    <span className="moderation__rating">
+      <span className="moderation__stars" aria-hidden="true">
+        {'★'.repeat(rating)}<span>{'☆'.repeat(5 - rating)}</span>
+      </span>
+      <span>{rating} / 5</span>
+    </span>
+  )
+}
 
 export default function AdminReviews() {
   const dispatch = useAppDispatch()
@@ -31,25 +44,26 @@ export default function AdminReviews() {
 
   const columns = [
     {
-      key: 'student_name', header: 'Student',
+      key: 'course_title', header: 'Course feedback',
       render: (review) => (
         <div className="moderation__record">
-          <strong>{review.student_name}</strong>
-          <span className="moderation__mobile-detail">{review.course_title}</span>
+          <strong className="moderation__subject">{review.course_title}</strong>
+          <span className="moderation__mobile-detail">{review.student_name}</span>
+          <p className="moderation__excerpt">{review.comment || 'No written comment.'}</p>
         </div>
       ),
     },
-    { key: 'course_title', header: 'Course' },
-    { key: 'rating', header: 'Rating', render: ({ rating }) => <span className="moderation__badge moderation__badge--rating">{rating} / 5</span> },
-    { key: 'created_at', header: 'Posted', render: (review) => <RecordDate value={review.created_at} /> },
+    { key: 'student_name', header: 'Student', render: (review) => <RecordIdentity name={review.student_name} /> },
+    { key: 'rating', header: 'Rating', render: ({ rating }) => <ReviewRating rating={rating} /> },
+    { key: 'created_at', header: 'Posted', render: (review) => <RecordDate value={review.created_at} dateOnly /> },
     {
       key: 'actions', header: 'Actions',
-      render: (review) => <Button size="sm" variant="secondary" onClick={() => setSelected(review)}>View</Button>,
+      render: (review) => <Button className="moderation__row-action" size="sm" variant="secondary" onClick={() => setSelected(review)}>View</Button>,
     },
   ]
 
   return (
-    <div className="page">
+    <div className="page moderation-page">
       <AdminPageHeader title="Reviews" description="Read course feedback and remove reviews that violate your guidelines." />
       <ModerationTable columns={columns} collection={reviews} recordLabel="review" emptyMessage="No reviews yet." />
 
@@ -62,11 +76,16 @@ export default function AdminReviews() {
         >
           <div className="stack moderation__details">
             <div className="moderation__metadata">
-              <strong>{selected.student_name}</strong>
-              <span className="moderation__badge moderation__badge--rating">{selected.rating} / 5</span>
-              <RecordDate value={selected.created_at} />
+              <RecordIdentity name={selected.student_name} />
+              <div className="moderation__detail-aside">
+                <ReviewRating rating={selected.rating} />
+                <RecordDate value={selected.created_at} />
+              </div>
             </div>
-            <p className="moderation__text">{selected.comment || 'No written comment.'}</p>
+            <div className="moderation__body-copy">
+              <h3>Written feedback</h3>
+              <p className="moderation__text">{selected.comment || 'No written comment.'}</p>
+            </div>
           </div>
         </Modal>
       )}
