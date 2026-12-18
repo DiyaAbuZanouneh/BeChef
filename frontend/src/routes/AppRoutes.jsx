@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import { ROLES } from "../features/auth/roles";
 import DashboardLayout from "../layouts/DashboardLayout";
+import ChefLayout from "../layouts/ChefLayout";
 import PublicLayout from "../layouts/PublicLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import ComingSoon from "../pages/ComingSoon";
@@ -63,7 +64,7 @@ export default function AppRoutes() {
 
       {/* Chef pages */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.CHEF]} />}>
-        <Route path="/chef" element={<DashboardLayout />}>
+        <Route path="/chef" element={<ChefLayout />}>
           <Route index element={<ChefDashboard />} />
           <Route path="courses" element={<MyCourses />} />
           <Route path="courses/new" element={<CreateCourse />} />
