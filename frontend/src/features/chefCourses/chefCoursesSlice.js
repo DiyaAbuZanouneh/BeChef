@@ -6,6 +6,8 @@ import { chefCoursesService } from './chefCoursesService'
 export const fetchChefCourses = createApiThunk('chefCourses/fetch', chefCoursesService.list, {
   condition: (_, { getState }) => getState().chefCourses.status !== 'loading',
 })
+export const fetchChefCategories = createApiThunk('chefCourses/categories', chefCoursesService.categories)
+export const createChefCourse = createApiThunk('chefCourses/create', chefCoursesService.create)
 
 const initialState = {
   items: [],

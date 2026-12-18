@@ -8,6 +8,9 @@ import { authListener } from '../features/auth/authListeners'
 import usersReducer from '../features/admin/users/usersSlice'
 import chefCoursesReducer from '../features/chefCourses/chefCoursesSlice'
 import contactReviewsReducer from '../features/contactReviews/contactReviewsSlice'
+import badgesReducer from '../features/admin/badges/badgesSlice'
+import categoriesReducer from '../features/admin/categories/categoriesSlice'
+import coursesReducer from '../features/admin/courses/coursesSlice'
 
 export const store = configureStore({
   reducer: {
@@ -17,13 +20,14 @@ export const store = configureStore({
     chefCourses: chefCoursesReducer,
     contactReviews: contactReviewsReducer,
     users: usersReducer,
+    badges: badgesReducer,
+    categories: categoriesReducer,
+    courses: coursesReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().prepend(authListener.middleware),
-  // Redux DevTools is enabled automatically outside production.
 })
 
-// Give the axios client what it needs without it importing the store.
 configureApiClient({
   getToken: () => store.getState().auth.token,
   onUnauthorized: () => store.dispatch(unauthorized()),

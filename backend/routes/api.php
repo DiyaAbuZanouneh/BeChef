@@ -15,6 +15,8 @@ use App\Http\Controllers\Admin\UserManagementController;
 
 use App\Http\Controllers\Chef\ChefApplicationController;
 use App\Http\Controllers\Chef\CourseController as ChefCourseController;
+use App\Http\Controllers\Chef\LessonController;
+use App\Http\Controllers\Chef\RecipeController;
 use App\Http\Controllers\ContactMessageController;
 
 use Illuminate\Support\Facades\Route;
@@ -137,5 +139,24 @@ Route::prefix('chef')
             'message' => 'chef ok',
         ]));
 
+        Route::prefix('courses/{course}/lessons')->controller(LessonController::class)->group(function () {
+            Route::get('/', 'index');
+            Route::post('/', 'save');
+            Route::put('/{lesson}', 'save')->whereNumber('lesson');
+            Route::patch('/reorder', 'reorder');
+            Route::delete('/{lesson}', 'destroy')->whereNumber('lesson');
+        });
+        Route::prefix('courses/{course}/recipes')->controller(RecipeController::class)->group(function () {
+            Route::get('/', 'index');
+            Route::post('/', 'store');
+            Route::put('/{recipe}', 'update')->whereNumber('recipe');
+            Route::delete('/{recipe}', 'destroy')->whereNumber('recipe');
+        });
         Route::get('/courses', [ChefCourseController::class, 'index']);
+        Route::get('/courses/{course}', [ChefCourseController::class, 'show'])->whereNumber('course');
+        Route::patch('/courses/{course}/publication', [ChefCourseController::class, 'setPublication'])->whereNumber('course');
+        Route::put('/courses/{course}', [ChefCourseController::class, 'update'])->whereNumber('course');
+        Route::delete('/courses/{course}', [ChefCourseController::class, 'destroy'])->whereNumber('course');
+        Route::get('/categories', [ChefCourseController::class, 'categories']);
+        Route::post('/courses', [ChefCourseController::class, 'store']);
     });
