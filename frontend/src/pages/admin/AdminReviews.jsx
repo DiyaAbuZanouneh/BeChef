@@ -6,13 +6,14 @@ import { deleteAdminReview, fetchAdminReviews } from '../../features/contactRevi
 import useAdminCollection from '../../features/contactReviews/useAdminCollection'
 import AdminPageHeader from './AdminPageHeader'
 import ModerationTable, { RecordDate, RecordIdentity } from './ModerationTable'
+import styles from './ContactReviews.module.css'
 
 function ReviewRating({ rating }) {
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return <span className="text-muted">Not rated</span>
 
   return (
-    <span className="moderation__rating">
-      <span className="moderation__stars" aria-hidden="true">
+    <span className={styles.rating}>
+      <span className={styles.stars} aria-hidden="true">
         {'★'.repeat(rating)}<span>{'☆'.repeat(5 - rating)}</span>
       </span>
       <span>{rating} / 5</span>
@@ -46,10 +47,10 @@ export default function AdminReviews() {
     {
       key: 'course_title', header: 'Course feedback',
       render: (review) => (
-        <div className="moderation__record">
-          <strong className="moderation__subject">{review.course_title}</strong>
-          <span className="moderation__mobile-detail">{review.student_name}</span>
-          <p className="moderation__excerpt">{review.comment || 'No written comment.'}</p>
+        <div className={styles.record}>
+          <strong className={styles.subject}>{review.course_title}</strong>
+          <span className={styles.mobileDetail}>{review.student_name}</span>
+          <p className={styles.excerpt}>{review.comment || 'No written comment.'}</p>
         </div>
       ),
     },
@@ -58,13 +59,13 @@ export default function AdminReviews() {
     { key: 'created_at', header: 'Posted', render: (review) => <RecordDate value={review.created_at} dateOnly /> },
     {
       key: 'actions', header: 'Actions',
-      render: (review) => <Button className="moderation__row-action" size="sm" variant="secondary" onClick={() => setSelected(review)}>View</Button>,
+      render: (review) => <Button className={styles.rowAction} size="sm" variant="secondary" onClick={() => setSelected(review)}>View</Button>,
     },
   ]
 
   return (
-    <div className="page moderation-page">
-      <AdminPageHeader title="Reviews" description="Read course feedback and remove reviews that violate your guidelines." />
+    <div className={`page ${styles.page}`}>
+      <AdminPageHeader variant="moderation" title="Reviews" description="Read course feedback and remove reviews that violate your guidelines." />
       <ModerationTable columns={columns} collection={reviews} recordLabel="review" emptyMessage="No reviews yet." />
 
       {selected && (
@@ -74,17 +75,17 @@ export default function AdminReviews() {
           title={selected.course_title}
           footer={<Button variant="danger" onClick={() => setConfirmingDelete(true)}>Delete review</Button>}
         >
-          <div className="stack moderation__details">
-            <div className="moderation__metadata">
+          <div className={`stack ${styles.details}`}>
+            <div className={styles.metadata}>
               <RecordIdentity name={selected.student_name} />
-              <div className="moderation__detail-aside">
+              <div className={styles.detailAside}>
                 <ReviewRating rating={selected.rating} />
                 <RecordDate value={selected.created_at} />
               </div>
             </div>
-            <div className="moderation__body-copy">
+            <div className={styles.bodyCopy}>
               <h3>Written feedback</h3>
-              <p className="moderation__text">{selected.comment || 'No written comment.'}</p>
+              <p className={styles.text}>{selected.comment || 'No written comment.'}</p>
             </div>
           </div>
         </Modal>
