@@ -22,6 +22,7 @@ import ChefDashboard from "../pages/chef/ChefDashboard";
 import MyCourses from "../pages/chef/MyCourses";
 import CreateCourse from "../pages/chef/CreateCourse";
 import CourseLessons from "../pages/chef/CourseLessons";
+import ChefProfile from "../pages/chef/ChefProfile";
 import CourseRecipes from "../pages/chef/CourseRecipes";
 import StudentDashboard from "../pages/student/StudentDashboard";
 /**
@@ -69,6 +70,7 @@ export default function AppRoutes() {
           <Route path="courses/:courseId/edit" element={<CreateCourse />} />
           <Route path="courses/:courseId/lessons" element={<CourseLessons />} />
           <Route path="courses/:courseId/recipes" element={<CourseRecipes />} />
+          <Route path="profile" element={<ChefProfile />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>

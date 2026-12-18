@@ -17,6 +17,7 @@ use App\Http\Controllers\Chef\ChefApplicationController;
 use App\Http\Controllers\Chef\CourseController as ChefCourseController;
 use App\Http\Controllers\Chef\DashboardController as ChefDashboardController;
 use App\Http\Controllers\Chef\LessonController;
+use App\Http\Controllers\Chef\ProfileController as ChefProfileController;
 use App\Http\Controllers\Chef\RecipeController;
 use App\Http\Controllers\ContactMessageController;
 
@@ -140,6 +141,10 @@ Route::prefix('chef')
         ]));
 
         Route::get('/dashboard', [ChefDashboardController::class, 'show']);
+
+        Route::get('/profile', [ChefProfileController::class, 'show']);
+        Route::put('/profile', [ChefProfileController::class, 'update']);
+        Route::get('/profile/certificate', [ChefProfileController::class, 'certificate']);
 
         Route::prefix('courses/{course}/lessons')->controller(LessonController::class)->group(function () {
             Route::get('/', 'index');
