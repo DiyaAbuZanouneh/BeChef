@@ -35,10 +35,12 @@ import MyCourses from '../pages/chef/MyCourses'
 import CreateCourse from '../pages/chef/CreateCourse'
 import CourseLessons from '../pages/chef/CourseLessons'
 import CourseRecipes from '../pages/chef/CourseRecipes'
-import PrivateChefProfile from '../pages/chef/ChefProfile'
 
 // Student pages
 import StudentDashboard from '../pages/student/StudentDashboard'
+
+// Profile of the signed-in user, shared by all three roles
+import MyProfile from '../pages/profile/MyProfile'
 
 export default function AppRoutes() {
   return (
@@ -71,6 +73,7 @@ export default function AppRoutes() {
           <Route path="messages" element={<AdminMessages />} />
           <Route path="reviews" element={<AdminReviews />} />
           <Route path="badges" element={<BadgesPage />} />
+          <Route path="profile" element={<MyProfile />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>
@@ -84,7 +87,7 @@ export default function AppRoutes() {
           <Route path="courses/:courseId/edit" element={<CreateCourse />} />
           <Route path="courses/:courseId/lessons" element={<CourseLessons />} />
           <Route path="courses/:courseId/recipes" element={<CourseRecipes />} />
-          <Route path="profile" element={<PrivateChefProfile />} />
+          <Route path="profile" element={<MyProfile />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>
@@ -94,7 +97,7 @@ export default function AppRoutes() {
         <Route path="/student" element={<DashboardLayout />}>
           <Route index element={<StudentDashboard />} />
           <Route path="courses" element={<ComingSoon />} />
-          <Route path="profile" element={<ComingSoon />} />
+          <Route path="profile" element={<MyProfile />} />
           <Route path="analyze" element={<ComingSoon />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>

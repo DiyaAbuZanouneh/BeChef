@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Chef;
 
 use App\Http\Controllers\Controller;
 use App\Models\Enrollment;
+use App\Models\Review;
 use App\Services\FileUploader;
 use App\Support\FileRules;
 use Illuminate\Http\JsonResponse;
@@ -35,13 +36,21 @@ class ProfileController extends Controller
             ->latest('updated_at')
             ->get();
 
+        // Same rule as the public chef page: ratings come from published courses only.
+        $reviews = Review::whereIn('course_id', $courses->where('is_published', true)->pluck('id'));
+        $rating = (clone $reviews)->avg('rating');
+
         return response()->json(['data' => [
+            'public_id' => $profile->id, // the id used by /chefs/{id}
             'name' => $chef->name,
             'email' => $chef->email,
             'avatar_url' => FileUploader::url($chef->avatar),
             'specialty' => $profile->specialty,
             'bio' => $profile->bio,
             'status' => $profile->status,
+            'cover_image_url' => FileUploader::url($profile->cover_image),
+            'average_rating' => $rating === null ? null : round((float) $rating, 1),
+            'review_count' => $reviews->count(),
             'member_since' => $chef->created_at,
             'stats' => [
                 'courses' => $courses->count(),

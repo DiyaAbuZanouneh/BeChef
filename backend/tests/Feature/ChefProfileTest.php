@@ -59,6 +59,36 @@ class ChefProfileTest extends TestCase
         $this->assertNotContains('Not mine', array_column($data['courses'], 'title'));
     }
 
+    public function test_profile_returns_public_id_cover_rating_and_review_count_from_published_courses(): void
+    {
+        $chef = $this->createChef();
+        $category = Category::create(['name' => 'Baking']);
+        $published = $chef->courses()->create(['title' => 'P', 'category_id' => $category->id, 'price' => 5, 'is_published' => true]);
+        $draft = $chef->courses()->create(['title' => 'D', 'category_id' => $category->id, 'price' => 5, 'is_published' => false]);
+        $a = User::factory()->student()->create();
+        $b = User::factory()->student()->create();
+        $published->reviews()->create(['user_id' => $a->id, 'rating' => 5]);
+        $published->reviews()->create(['user_id' => $b->id, 'rating' => 4]);
+        $draft->reviews()->create(['user_id' => $a->id, 'rating' => 1]); // drafts are not public, so they do not count
+
+        Sanctum::actingAs($chef);
+        $data = $this->getJson('/api/chef/profile')->assertOk()->json('data');
+
+        $this->assertSame($chef->chefProfile->id, $data['public_id']);
+        $this->assertSame(4.5, $data['average_rating']);
+        $this->assertSame(2, $data['review_count']);
+        $this->assertNull($data['cover_image_url']);
+    }
+
+    public function test_profile_without_reviews_has_no_rating(): void
+    {
+        Sanctum::actingAs($this->createChef());
+        $data = $this->getJson('/api/chef/profile')->assertOk()->json('data');
+
+        $this->assertNull($data['average_rating']);
+        $this->assertSame(0, $data['review_count']);
+    }
+
     public function test_only_approved_chefs_can_use_the_profile(): void
     {
         $this->getJson('/api/chef/profile')->assertUnauthorized();
