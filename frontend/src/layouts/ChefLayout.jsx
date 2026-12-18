@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { BookOpen, ChefHat, ChevronRight, LayoutDashboard, ListVideo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Pencil, Plus, UserRound, UtensilsCrossed, X } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
@@ -10,13 +10,22 @@ import "./ChefLayout.css";
 
 const COLLAPSED_KEY = "chef-sidebar-collapsed";
 
-// Same three routes as before, grouped and with icons.
+// Only pages that exist. Lessons and Recipes belong to one course, so they appear under "My courses"
+// while a course is open (subLinks gets that course's id). Analytics and Reviews have no page yet.
 const NAV_GROUPS = [
   {
     label: "Workspace",
     links: [
-      { to: "/chef", label: "Dashboard", icon: LayoutDashboard, end: true },
-      { to: "/chef/courses", label: "My courses", icon: BookOpen },
+      { to: "/chef", label: "Overview", icon: LayoutDashboard, end: true },
+      {
+        to: "/chef/courses",
+        label: "My courses",
+        icon: BookOpen,
+        subLinks: (courseId) => [
+          { to: `/chef/courses/${courseId}/lessons`, label: "Lessons", icon: ListVideo },
+          { to: `/chef/courses/${courseId}/recipes`, label: "Recipes", icon: UtensilsCrossed },
+        ],
+      },
     ],
   },
   {
@@ -25,7 +34,7 @@ const NAV_GROUPS = [
   },
 ];
 
-const CRUMB_DASHBOARD = { label: "Dashboard", icon: LayoutDashboard, to: "/chef" };
+const CRUMB_DASHBOARD = { label: "Overview", icon: LayoutDashboard, to: "/chef" };
 const CRUMB_COURSES = { label: "My courses", icon: BookOpen, to: "/chef/courses" };
 
 // Breadcrumb trail for the current route. The last item is the current page (no link).
@@ -48,6 +57,9 @@ function breadcrumbsFor(pathname) {
   return pages[last] ? [CRUMB_COURSES, pages[last]] : [CRUMB_COURSES];
 }
 
+// The course the chef is working in, taken from /chef/courses/12/lessons. Not set on /chef/courses/new.
+const courseIdFrom = (pathname) => pathname.match(/^\/chef\/courses\/(\d+)(\/|$)/)?.[1];
+
 function readCollapsed() {
   try {
     return localStorage.getItem(COLLAPSED_KEY) === "1";
@@ -65,6 +77,7 @@ export default function ChefLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const closeDrawer = () => setDrawerOpen(false);
   const crumbs = breadcrumbsFor(pathname);
+  const courseId = courseIdFrom(pathname);
 
   useEffect(() => {
     try {
@@ -111,11 +124,23 @@ export default function ChefLayout() {
           {NAV_GROUPS.map((group) => (
             <div key={group.label} className="chef-side__group">
               <p className="chef-side__label">{group.label}</p>
-              {group.links.map(({ to, label, icon: Icon, end }) => (
-                <NavLink key={to} to={to} end={end} className="chef-side__link" data-tip={label} onClick={closeDrawer}>
-                  <Icon size={20} aria-hidden="true" />
-                  <span className="chef-side__text">{label}</span>
-                </NavLink>
+              {group.links.map(({ to, label, icon: Icon, end, subLinks }) => (
+                <Fragment key={to}>
+                  <NavLink to={to} end={end} className="chef-side__link" data-tip={label} onClick={closeDrawer}>
+                    <Icon size={20} aria-hidden="true" />
+                    <span className="chef-side__text">{label}</span>
+                  </NavLink>
+                  {subLinks && courseId && (
+                    <div className="chef-side__sub">
+                      {subLinks(courseId).map(({ to: subTo, label: subLabel, icon: SubIcon }) => (
+                        <NavLink key={subTo} to={subTo} className="chef-side__link chef-side__link--sub" data-tip={subLabel} onClick={closeDrawer}>
+                          <SubIcon size={18} aria-hidden="true" />
+                          <span className="chef-side__text">{subLabel}</span>
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
+                </Fragment>
               ))}
             </div>
           ))}
