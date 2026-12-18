@@ -7,6 +7,7 @@ import ComingSoon from '../pages/ComingSoon'
 
 // Public pages
 import Contact from '../pages/public/Contact'
+import AnalyzerIntroduction from '../pages/public/AnalyzerIntroduction'
 import CourseDetails from '../pages/public/CourseDetails'
 import Courses from '../pages/public/Courses'
 import ChefProfile from '../pages/public/ChefProfile'
@@ -50,7 +51,7 @@ export default function AppRoutes() {
         <Route path="/chefs/:id" element={<ChefProfile />} />
         <Route path="/about" element={<ComingSoon />} />
         <Route path="/contact" element={<Contact />} />
-        <Route path="/analyze" element={<ComingSoon />} />
+        <Route path="/analyze" element={<AnalyzerIntroduction />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/admin/login" element={<AdminLogin />} />
