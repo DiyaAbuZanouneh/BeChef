@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\UserManagementController;
 
 use App\Http\Controllers\Chef\ChefApplicationController;
 use App\Http\Controllers\Chef\CourseController as ChefCourseController;
+use App\Http\Controllers\Chef\DashboardController as ChefDashboardController;
 use App\Http\Controllers\Chef\LessonController;
 use App\Http\Controllers\Chef\RecipeController;
 use App\Http\Controllers\ContactMessageController;
@@ -137,6 +138,8 @@ Route::prefix('chef')
         Route::get('/ping', fn () => response()->json([
             'message' => 'chef ok',
         ]));
+
+        Route::get('/dashboard', [ChefDashboardController::class, 'show']);
 
         Route::prefix('courses/{course}/lessons')->controller(LessonController::class)->group(function () {
             Route::get('/', 'index');
