@@ -9,6 +9,7 @@ import { selectUser } from "../features/auth/authSelectors";
 import { logout } from "../features/auth/authSlice";
 // The student shell uses the same sidebar and top bar styles as the chef shell.
 import "./ChefLayout.css";
+import "./StudentLayout.css";
 
 const COLLAPSED_KEY = "student-sidebar-collapsed";
 
@@ -85,12 +86,12 @@ export default function StudentLayout() {
   const handleLogout = () => dispatch(logout());
 
   return (
-    <div className={`chef-shell${collapsed ? " chef-shell--collapsed" : ""}`}>
+    <div className={`chef-shell chef-shell--student${collapsed ? " chef-shell--collapsed" : ""}`}>
       <aside id="student-sidebar" className={`chef-side${drawerOpen ? " chef-side--open" : ""}`} aria-label="Main navigation">
         <div className="chef-side__head">
           <Link to="/" className="chef-brand" onClick={closeDrawer} aria-label="BeChef home">
             <span className="chef-brand__mark"><ChefHat size={20} aria-hidden="true" /></span>
-            <span className="chef-brand__name">Be<span style={{ color: "var(--color-brand-600)" }}>Chef</span></span>
+            <span className="chef-brand__name">Be<span className="chef-brand__accent">Chef</span></span>
           </Link>
           <button type="button" className="chef-icon-btn chef-side__close" onClick={closeDrawer} aria-label="Close menu">
             <X size={20} aria-hidden="true" />

@@ -9,7 +9,7 @@ import { selectUser } from "../features/auth/authSelectors";
 import { logout } from "../features/auth/authSlice";
 import "./DashboardLayout.css";
 
-/** Shell for /admin, /chef and /student. Pages render inside <Outlet />. Sidebar links come from config/navigation.js. */
+/** Shell for /admin and /student. Pages render inside <Outlet />. Sidebar links come from config/navigation.js. */
 export default function DashboardLayout() {
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectUser);

@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
+import DocumentTitle from './DocumentTitle'
 import { ROLES } from '../features/auth/roles'
 import ChefLayout from '../layouts/ChefLayout'
 import DashboardLayout from '../layouts/DashboardLayout'
@@ -52,6 +53,8 @@ import MyProfile from '../pages/profile/MyProfile'
 
 export default function AppRoutes() {
   return (
+    <>
+    <DocumentTitle />
     <Routes>
       {/* Public pages */}
       <Route element={<PublicLayout />}>
@@ -117,5 +120,6 @@ export default function AppRoutes() {
         </Route>
       </Route>
     </Routes>
+    </>
   )
 }
