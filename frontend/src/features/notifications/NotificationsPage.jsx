@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Bell } from 'lucide-react'
 import { useAppDispatch } from '../../app/hooks'
@@ -19,14 +19,22 @@ export default function NotificationsPage() {
   const [page, setPage] = useState(1)
   const [state, setState] = useState({ status: 'loading', items: [], meta: null, unread: 0 })
 
-  const load = useCallback(
-    (nextFilter, nextPage) =>
-      notificationsService
-        .list({ page: nextPage, per_page: PER_PAGE, unread: nextFilter === 'unread' ? 1 : undefined })
-        .then((data) => setState({ status: 'ready', items: data.data, meta: data.meta, unread: data.unread_count }))
-        .catch(() => setState((previous) => ({ ...previous, status: 'failed' }))),
-    [],
-  )
+  // Only the newest request may update the screen, so a slow old answer cannot overwrite a newer one.
+  const latestRequest = useRef(0)
+
+  const load = useCallback((nextFilter, nextPage) => {
+    const request = ++latestRequest.current
+    return notificationsService
+      .list({ page: nextPage, per_page: PER_PAGE, unread: nextFilter === 'unread' ? 1 : undefined })
+      .then((data) => {
+        if (request === latestRequest.current) {
+          setState({ status: 'ready', items: data.data, meta: data.meta, unread: data.unread_count })
+        }
+      })
+      .catch(() => {
+        if (request === latestRequest.current) setState((previous) => ({ ...previous, status: 'failed' }))
+      })
+  }, [])
 
   useEffect(() => {
     load(filter, page)

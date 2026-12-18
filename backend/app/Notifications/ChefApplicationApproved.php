@@ -19,11 +19,11 @@ class ChefApplicationApproved extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your BeChef chef application was approved')
-            ->greeting('Hello '.$notifiable->name.',')
-            ->line('Great news: your chef application was approved. You can now create and publish courses on BeChef.')
-            ->action('Open my chef dashboard', rtrim(config('app.frontend_url'), '/').'/chef')
-            ->line('Welcome to the team!');
+            ->subject('Welcome to BeChef: your chef application was approved')
+            ->markdown('mail.chef-approved', [
+                'name' => $notifiable->name,
+                'url' => rtrim(config('app.frontend_url'), '/').'/chef',
+            ]);
     }
 
     /** Stored in notifications.data; the API returns it as title, body and url. */

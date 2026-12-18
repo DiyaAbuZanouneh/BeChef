@@ -164,12 +164,16 @@ class NotificationsTest extends TestCase
         $user = User::factory()->student()->create(['name' => 'Layla']);
 
         $approved = (new \App\Notifications\ChefApplicationApproved())->toMail($user);
-        $this->assertSame('https://bechef.test/chef', $approved->actionUrl);
         $this->assertStringContainsString('approved', $approved->subject);
+        $html = (string) $approved->render();
+        $this->assertStringContainsString('Layla', $html);
+        $this->assertStringContainsString('https://bechef.test/chef', $html);
+        $this->assertStringContainsString('Open my chef dashboard', $html);
 
         $rejected = (new \App\Notifications\ChefApplicationRejected('Blurry certificate'))->toMail($user);
-        $this->assertSame('https://bechef.test/student', $rejected->actionUrl);
-        $this->assertContains('Reason: Blurry certificate', $rejected->introLines);
+        $html = (string) $rejected->render();
+        $this->assertStringContainsString('Blurry certificate', $html);
+        $this->assertStringContainsString('https://bechef.test/student', $html);
     }
 
     public function test_a_broken_mail_server_does_not_break_the_decision(): void
@@ -217,6 +221,14 @@ class NotificationsTest extends TestCase
         $this->artisan('notifications:prune', ['--days' => 1])->assertSuccessful();
         $this->assertDatabaseMissing('notifications', ['id' => $recentRead]);
         $this->assertDatabaseHas('notifications', ['id' => $oldUnread]);
+    }
+
+    public function test_the_mail_test_command_sends_and_reports_missing_smtp_credentials(): void
+    {
+        $this->artisan('mail:test', ['to' => 'someone@example.com'])->assertSuccessful();
+
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.username' => null, 'mail.mailers.smtp.password' => null]);
+        $this->artisan('mail:test')->assertFailed();
     }
 
     public function test_the_api_lists_counts_and_marks_only_my_notifications(): void

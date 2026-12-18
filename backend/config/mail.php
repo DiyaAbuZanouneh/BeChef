@@ -115,4 +115,17 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Markdown mail theme
+    |--------------------------------------------------------------------------
+    | BeChef-branded theme: resources/views/vendor/mail/html/themes/bechef.css
+    */
+
+    'markdown' => [
+        'theme' => 'bechef',
+        'paths' => [resource_path('views/vendor/mail')],
+    ],
+
 ];

@@ -19,12 +19,12 @@ class ChefApplicationRejected extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('About your BeChef chef application')
-            ->greeting('Hello '.$notifiable->name.',')
-            ->line('Thank you for applying. Unfortunately your chef application was not approved this time.')
-            ->line('Reason: '.$this->reason)
-            ->line('You can fix the issue and apply again from your student account.')
-            ->action('Open my account', rtrim(config('app.frontend_url'), '/').'/student');
+            ->subject('An update on your BeChef chef application')
+            ->markdown('mail.chef-rejected', [
+                'name' => $notifiable->name,
+                'reason' => $this->reason,
+                'url' => rtrim(config('app.frontend_url'), '/').'/student',
+            ]);
     }
 
     /** Stored in notifications.data; the API returns it as title, body and url. */
