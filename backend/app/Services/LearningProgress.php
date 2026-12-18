@@ -43,9 +43,11 @@ class LearningProgress
             ->groupBy('course_id');
 
         $completions = LessonCompletion::where('user_id', $student->id)->get(['lesson_id', 'created_at'])->keyBy('lesson_id');
-        $attempts = QuizAttempt::where('user_id', $student->id)->get(['lesson_id', 'score', 'created_at'])->groupBy('lesson_id');
+        $allAttempts = QuizAttempt::where('user_id', $student->id)->get(['lesson_id', 'course_id', 'score', 'created_at']);
+        $attempts = $allAttempts->whereNotNull('lesson_id')->groupBy('lesson_id');
+        $finalAttempts = $allAttempts->whereNotNull('course_id')->keyBy('course_id');
 
-        return $enrollments->map(function (Enrollment $enrollment) use ($lessons, $completions, $attempts) {
+        return $enrollments->map(function (Enrollment $enrollment) use ($lessons, $completions, $attempts, $finalAttempts) {
             $course = $enrollment->course;
             $courseLessons = $lessons->get($course->id, collect());
 
@@ -60,6 +62,9 @@ class LearningProgress
 
             $total = $courseLessons->count();
             $doneCount = $done->count();
+            $finalAttempt = $finalAttempts->get($course->id);
+            $progress = CourseQuizProgress::calculate($total, $doneCount, $course->final_quiz !== null,
+                $finalAttempt !== null && $finalAttempt->score >= CourseQuizProgress::FINAL_PASS);
 
             // The newest thing the student did in this course.
             $lastActivity = $courseLessons
@@ -68,6 +73,7 @@ class LearningProgress
                     ->filter()
                     ->pluck('created_at'))
                 ->push($enrollment->created_at)
+                ->push($finalAttempt?->created_at)
                 ->max();
 
             return [
@@ -78,9 +84,9 @@ class LearningProgress
                 'available' => (bool) $course->is_published,
                 'lessons_count' => $total,
                 'completed_lessons' => $doneCount,
-                'percentage' => $total ? (int) floor($doneCount * 100 / $total) : 0,
+                'percentage' => $progress['percentage'],
                 'status' => match (true) {
-                    $total > 0 && $doneCount === $total => 'completed',
+                    $progress['completed'] => 'completed',
                     $doneCount > 0 => 'in_progress',
                     default => 'not_started',
                 },
