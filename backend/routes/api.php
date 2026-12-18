@@ -30,6 +30,7 @@ use App\Http\Controllers\PublicChefProfileController;
 use App\Http\Controllers\Chef\CoverImageController;
 use App\Http\Controllers\PublicCourseController;
 use App\Http\Controllers\PublicCourseDetailsController;
+use App\Http\Controllers\StripeCheckoutController;
 use App\Http\Controllers\PublicStatsController;
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 
@@ -50,6 +51,7 @@ Route::get('/courses', [PublicCourseController::class, 'index']);
 Route::get('/courses/chefs', [PublicCourseController::class, 'chefs']);
 Route::get('/courses/{id}', [PublicCourseDetailsController::class, 'show'])->whereNumber('id');
 Route::get('/courses/{id}/reviews', [PublicCourseDetailsController::class, 'reviews'])->whereNumber('id');
+Route::post('/stripe/webhook', [StripeCheckoutController::class, 'webhook']);
 Route::get('/chefs/featured', [FeaturedChefController::class, 'index']);
 Route::get('/chefs', [PublicChefController::class, 'index']);
 Route::get('/chefs/{id}', [PublicChefProfileController::class, 'show'])->whereNumber('id');
@@ -160,6 +162,9 @@ Route::prefix('student')
         Route::get('/profile', [StudentProfileController::class, 'show']);
         Route::post('/chef-application', [ChefApplicationController::class, 'store']);
         Route::put('/courses/{id}/review', [PublicCourseDetailsController::class, 'saveReview'])->whereNumber('id');
+        Route::post('/courses/{id}/enroll', [PublicCourseDetailsController::class, 'enroll'])->whereNumber('id');
+        Route::post('/courses/{id}/checkout', [StripeCheckoutController::class, 'checkout'])->whereNumber('id');
+        Route::get('/checkout/{sessionId}', [StripeCheckoutController::class, 'status']);
     });
 
 /*
