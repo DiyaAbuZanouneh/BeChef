@@ -39,6 +39,8 @@ class StudentQuizController extends Controller
     public function submit(Request $request, int $id, ?int $lesson = null): JsonResponse
     {
         $data = $request->validate([
+            'lesson_id' => ['prohibited'],
+            'course_id' => ['prohibited'],
             'version' => ['required', 'string', 'size:64'],
             'answers' => ['present', 'array', 'list'],
             'answers.*' => ['required', 'array:question_id,option_id'],
@@ -112,6 +114,7 @@ class StudentQuizController extends Controller
             // Legacy attempts used question indexes and selected option indexes directly.
             $selected = $saved;
             foreach ($selected as $questionId => $optionId) {
+                if ($optionId === null) continue;
                 abort_unless(is_int($optionId) && isset($questions[$questionId]['options'][$optionId]), 409, 'Saved answer review is unavailable.');
             }
         }
@@ -178,7 +181,9 @@ class StudentQuizController extends Controller
     {
         $correct = 0;
         foreach ($questions as $index => $question) {
-            if (($selected[$index] ?? null) === $question['correct_index']) $correct++;
+            if (($selected[$index] ?? null) === $question['correct_index']) {
+                $correct++;
+            }
         }
         $total = count($questions);
         $passed = $correct * 100 >= $threshold * $total;
@@ -192,7 +197,9 @@ class StudentQuizController extends Controller
                 'selected_id' => $answer,
                 'status' => $answer === null ? 'unanswered' : ($answer === $question['correct_index'] ? 'correct' : 'incorrect'),
             ];
-            if ($passed) $row['correct_id'] = $question['correct_index'];
+            if ($passed) {
+                $row['correct_id'] = $question['correct_index'];
+            }
             $review[] = $row;
         }
 

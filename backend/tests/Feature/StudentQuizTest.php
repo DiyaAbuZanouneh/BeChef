@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Course;
-use App\Models\QuizAttempt;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -157,5 +156,27 @@ class StudentQuizTest extends TestCase
             ->assertOk()->assertJsonPath('result.score', 59)->assertJsonPath('result.passed', false);
         $this->assertDatabaseHas('quiz_attempts', ['lesson_id' => $lesson->id, 'score' => 59]);
         $this->assertDatabaseCount('lesson_completions', 0);
+    }
+
+    public function test_final_threshold_and_more_precise_best_attempt_comparison(): void
+    {
+        $course = $this->course($this->questions(201));
+        $manual = $this->lesson($course);
+        $student = $this->enrolled($course);
+        $base = "/api/student/courses/{$course->id}";
+        $this->postJson("$base/lessons/{$manual->id}/complete")->assertOk();
+        $url = "$base/final-quiz";
+        $version = $this->getJson($url)->assertOk()->json('version');
+        // 139/201 and 140/201 both display 69%, but the second attempt is better.
+        $this->postJson($url, ['version' => $version, 'answers' => $this->answers(139)])
+            ->assertOk()->assertJsonPath('result.score', 69)->assertJsonPath('result.passed', false);
+        $this->postJson($url, ['version' => $version, 'answers' => $this->answers(140)])
+            ->assertOk()->assertJsonPath('result.score', 69)->assertJsonPath('result.passed', false);
+        $this->assertSame(140, $student->quizAttempts()->first()->answers['correct_count']);
+        $this->postJson($url, ['version' => $version, 'answers' => $this->answers(139)])->assertOk();
+        $this->assertSame(140, $student->quizAttempts()->first()->answers['correct_count']);
+        $this->postJson($url, ['version' => $version, 'answers' => $this->answers(141)])
+            ->assertOk()->assertJsonPath('result.score', 70)->assertJsonPath('result.passed', true);
+        $this->assertDatabaseCount('quiz_attempts', 1);
     }
 }

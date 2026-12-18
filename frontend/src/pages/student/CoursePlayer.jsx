@@ -27,7 +27,7 @@ function CourseImage({ src, alt = "" }) {
   }} />;
 }
 
-function CompletionModal({ data, open, onClose }) {
+function CompletionModal({ data, open, onClose, onReview }) {
   const { course, progress } = data;
   return <Modal open={open} onClose={onClose} title="Congratulations!">
     <div className="learning-completion">
@@ -41,7 +41,7 @@ function CompletionModal({ data, open, onClose }) {
         <div><strong>{progress.passed_quizzes}/{progress.total_quizzes}</strong><span>Quizzes passed</span></div>
       </div>
       <Link className="btn btn--primary btn--block" to={`/courses/${course.id}?tab=reviews`}>Rate This Course</Link>
-      <Button variant="secondary" block onClick={onClose}>Review Course Content</Button>
+      <Button variant="secondary" block onClick={onReview}>Review Course Content</Button>
       <Link to="/courses">Back to Courses</Link>
     </div>
   </Modal>;
@@ -152,14 +152,14 @@ function Workspace({ data, user, completionOpen, closeCompletion, onLearning }) 
         </section>}
       </aside>
       <main className="learning-main">
-        {lesson ? <LessonWorkspace key={lesson.id} lesson={lesson} index={index} lessons={lessons} course={course} recipes={recipes} chooseLesson={chooseLesson} startQuiz={startQuiz} onLearning={onLearning} /> : <div className="learning-tab-panel"><h1>No lessons yet</h1><p>This course has no published learning content available yet.</p><Link to={`/courses/${course.id}`}>Back to Course</Link></div>}
+        {lesson ? <LessonWorkspace key={lesson.id} lesson={lesson} index={index} lessons={lessons} course={course} recipes={recipes} assessment={assessment} chooseLesson={chooseLesson} startQuiz={startQuiz} onLearning={onLearning} /> : <div className="learning-tab-panel"><h1>No lessons yet</h1><p>This course has no published learning content available yet.</p><Link to={`/courses/${course.id}`}>Back to Course</Link></div>}
       </main>
     </div>}
-    <CompletionModal data={data} open={completionOpen} onClose={closeCompletion} />
+    <CompletionModal data={data} open={completionOpen} onClose={closeCompletion} onReview={() => { closeCompletion(); setQuiz(null); setExitRequest(null); }} />
   </div>;
 }
 
-function LessonWorkspace({ lesson, index, lessons, course, recipes, chooseLesson, startQuiz, onLearning }) {
+function LessonWorkspace({ lesson, index, lessons, course, recipes, assessment, chooseLesson, startQuiz, onLearning }) {
   const [tab, setTab] = useState("Overview");
   const [completing, setCompleting] = useState(false);
   const [completionError, setCompletionError] = useState("");
@@ -168,7 +168,7 @@ function LessonWorkspace({ lesson, index, lessons, course, recipes, chooseLesson
   const next = lessons[index + 1];
   const embed = youtubeEmbed(lesson.youtube_url);
   const needsQuiz = lesson.has_quiz && !lesson.quiz_passed;
-  const action = lesson.completed ? "Next Lesson" : needsQuiz ? "Take Quiz" : next ? "Complete & Next" : "Complete Course";
+  const action = lesson.completed ? "Next Lesson" : needsQuiz ? "Take Quiz" : next ? "Complete & Next" : assessment ? "Complete Lesson" : "Complete Course";
   async function complete() {
     if (lesson.has_quiz) {
       startQuiz(lesson.id);
@@ -205,7 +205,7 @@ function LessonWorkspace({ lesson, index, lessons, course, recipes, chooseLesson
     <div className="learning-lesson-meta"><span>{lessonDuration(lesson.duration_seconds)}</span><span className={lesson.completed ? "learning-done" : ""}>{lesson.completed ? "Completed" : "Incomplete"}</span></div>
     <div className="learning-actions">
       <Button variant="secondary" disabled={index === 0} onClick={() => chooseLesson(lessons[index - 1])}>Previous Lesson</Button>
-      {lesson.completed ? (next ? <Button className="learning-next" onClick={() => chooseLesson(next)}>{action} →</Button> : <span className="learning-done">Lesson completed</span>) :
+      {lesson.completed ? (next ? <Button className="learning-next" onClick={() => chooseLesson(next)}>{action} →</Button> : assessment?.unlocked && !assessment.passed ? <Button onClick={() => startQuiz()}>Start Final Quiz →</Button> : <span className="learning-done">Lesson completed</span>) :
         <Button loading={completing} onClick={complete}>{action}</Button>}
     </div>
     {completionError && <p role="alert" className="learning-unavailable">{completionError}</p>}

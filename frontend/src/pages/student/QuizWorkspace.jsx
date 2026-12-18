@@ -22,7 +22,7 @@ function QuizResult({ result, title, onRetry, onExit, onNext, onFinal, review, s
         <div><strong>{result.incorrect_count}</strong><span>Incorrect or unanswered</span></div>
         <div><strong>{result.passing_score}%</strong><span>Passing score</span></div>
       </div>
-      <p>{result.passed ? "Well done! Your passing result has been saved." : "Keep practicing. You can try again whenever you're ready."}</p>
+      <p>{result.passed ? (title === "Lesson Quiz" ? "Well done! This lesson has been marked as completed." : "Well done! Your passing result has been saved.") : "Keep practicing. You can try again whenever you're ready."}</p>
       <div className="quiz-result__actions">
         {result.passed && onNext && <Button block onClick={onNext}>Continue to Next Lesson →</Button>}
         {result.passed && onFinal && <Button block onClick={onFinal}>Start Final Assessment →</Button>}
@@ -57,6 +57,7 @@ export default function QuizWorkspace({ courseId, quiz, exitRequest, cancelExit,
   const [result, setResult] = useState(null);
   const [review, setReview] = useState(quiz.review);
   const submission = useRef(null);
+  const sidebarRef = useRef(null);
   const activeLoad = load?.attempt === attempt ? load : null;
   const questions = activeLoad?.data?.questions ?? [];
   const answered = quizAnsweredCount(answers);
@@ -87,6 +88,41 @@ export default function QuizWorkspace({ courseId, quiz, exitRequest, cancelExit,
 
   useEffect(() => () => submission.current?.abort(), []);
 
+  useEffect(() => {
+    if (!questionsOpen) return;
+    const previous = document.activeElement;
+    const sidebar = sidebarRef.current;
+    const mobile = window.matchMedia("(max-width: 767px)");
+    const first = sidebar?.querySelector("button");
+    first?.focus();
+    function handleKey(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setQuestionsOpen(false);
+      }
+      if (event.key === "Tab" && sidebar) {
+        const buttons = [...sidebar.querySelectorAll("button:not([disabled])")];
+        if (event.shiftKey && document.activeElement === buttons[0]) {
+          event.preventDefault();
+          buttons.at(-1)?.focus();
+        } else if (!event.shiftKey && document.activeElement === buttons.at(-1)) {
+          event.preventDefault();
+          buttons[0]?.focus();
+        }
+      }
+    }
+    function onResize(event) {
+      if (!event.matches) setQuestionsOpen(false);
+    }
+    document.addEventListener("keydown", handleKey);
+    mobile.addEventListener("change", onResize);
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      mobile.removeEventListener("change", onResize);
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
+    };
+  }, [questionsOpen]);
+
   function retry() {
     setAnswers({});
     setCurrent(0);
@@ -115,7 +151,10 @@ export default function QuizWorkspace({ courseId, quiz, exitRequest, cancelExit,
     } catch (error) {
       if (!controller.signal.aborted) {
         setConfirmSubmit(false);
-        setSubmitError(error.response?.data?.message || "Submission failed. Your answers are still here. Please try again.");
+        setSubmitError({
+          message: error.response?.data?.message || "Submission failed. Your answers are still here. Please try again.",
+          changed: error.response?.status === 409,
+        });
       }
     } finally {
       if (!controller.signal.aborted) {
@@ -148,7 +187,7 @@ export default function QuizWorkspace({ courseId, quiz, exitRequest, cancelExit,
     </header>
     <div className="quiz-workspace__layout">
       {questionsOpen && <button className="quiz-mobile-backdrop" type="button" aria-label="Close questions" onClick={() => setQuestionsOpen(false)} />}
-      <aside id="quiz-questions" className={`quiz-questions${questionsOpen ? " quiz-questions--open" : ""}`}>
+      <aside ref={sidebarRef} id="quiz-questions" className={`quiz-questions${questionsOpen ? " quiz-questions--open" : ""}`} aria-label="Quiz questions">
         <header><h2>Questions</h2><p>{answered}/{questions.length} answered</p><button className="quiz-mobile-close" type="button" onClick={() => setQuestionsOpen(false)} aria-label="Close questions">×</button></header>
         <ol>{questions.map((item, index) => <li key={item.id}>
           <button type="button" aria-current={index === current ? "step" : undefined} onClick={() => selectQuestion(index)}>
@@ -157,7 +196,7 @@ export default function QuizWorkspace({ courseId, quiz, exitRequest, cancelExit,
             {answers[item.id] != null ? <CheckCircle2 size={17} className="quiz-answered" aria-hidden="true" /> : <Circle size={17} aria-hidden="true" />}
           </button>
         </li>)}</ol>
-        <footer><Button block loading={submitting} onClick={() => setConfirmSubmit(true)}>Submit Quiz</Button></footer>
+        <footer><Button block loading={submitting} onClick={() => { setQuestionsOpen(false); setConfirmSubmit(true); }}>Submit Quiz</Button></footer>
       </aside>
       <main className="quiz-question">
         <p className="quiz-question__position">Question {current + 1} of {questions.length}</p>
@@ -171,7 +210,7 @@ export default function QuizWorkspace({ courseId, quiz, exitRequest, cancelExit,
             <input type="radio" name={`quiz-question-${question.id}`} checked={answers[question.id] === option.id} onChange={() => setAnswers((previous) => ({ ...previous, [question.id]: option.id }))} />
           </label>)}
         </fieldset>
-        {submitError && <div role="alert" className="quiz-error"><p>{submitError}</p><Button variant="secondary" onClick={retry}>Start a New Attempt</Button></div>}
+        {submitError && <div role="alert" className="quiz-error"><p>{submitError.message}</p>{submitError.changed && <Button variant="secondary" onClick={retry}>Start a New Attempt</Button>}</div>}
         <footer className="quiz-question__navigation">
           <Button variant="secondary" disabled={current === 0 || submitting} onClick={() => selectQuestion(current - 1)}>← Previous</Button>
           {current === questions.length - 1
