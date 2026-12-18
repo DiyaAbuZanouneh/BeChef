@@ -107,6 +107,7 @@ export default function CourseCard({ course }) {
           <p>{course.category?.name} · {published ? 'Published' : 'Draft'}</p>
           <p>{course.description || 'No description yet.'}</p>
           {error && <p role="alert">{error}</p>}
+          <Link to={`/chef/courses/${course.id}/recipes`}>Manage recipes</Link>
           {!published && course.lessons_count === 0 ? (
             <>
               <p>Add your first lesson to make this draft ready to publish.</p>
