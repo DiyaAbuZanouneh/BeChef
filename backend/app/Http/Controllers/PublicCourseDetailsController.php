@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use App\Models\CheckoutSession;
 use App\Models\Enrollment;
 use App\Models\Review;
 use App\Models\User;
@@ -24,6 +25,8 @@ class PublicCourseDetailsController extends Controller
 
             if (! $enrollment) {
                 abort_unless((float) $course->price === 0.0, 422, 'This course requires payment.');
+                abort_if(CheckoutSession::where('user_id', $user->id)->where('course_id', $id)
+                    ->whereIn('status', ['pending', 'paid'])->exists(), 409, 'A checkout needs to be verified before enrollment.');
                 $enrollment = $course->enrollments()->firstOrCreate(
                     ['user_id' => $user->id],
                     ['amount_paid' => 0, 'stripe_session_id' => null],

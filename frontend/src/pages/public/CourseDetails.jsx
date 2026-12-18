@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import axiosClient from "../../api/axiosClient";
 import { useAppSelector } from "../../app/hooks";
 import { selectUser } from "../../features/auth/authSelectors";
@@ -8,6 +8,9 @@ import Button from "../../components/ui/Button";
 import { notify } from "../../components/ui/toast";
 import CourseCard from "./CourseCard";
 import CourseReviews from "./CourseReviews";
+import PaymentResultModal from "./PaymentResultModal";
+import { readCheckoutReturn } from "./paymentResultState";
+import { rememberCheckoutReturn, takeCheckoutReturn } from "./checkoutReturnStorage";
 import placeholder from "../../assets/home/category-placeholder.svg";
 import "./Courses.css";
 import "./CourseDetails.css";
@@ -47,15 +50,16 @@ function Statistics({ items }) {
   ))}</dl>;
 }
 
-function Enrollment({ course, student, user, enrolling, newlyEnrolled, onEnroll }) {
+function Enrollment({ course, student, user, enrolling, newlyEnrolled, pendingPayment, onEnroll }) {
   let label = course.price === 0 ? "Enroll for Free" : "Enroll Now";
   let unavailable = "";
   if (user) {
     if (user.role !== "student") unavailable = "Enrollment is available to student accounts.";
+    else if (pendingPayment) label = "Check Payment Status";
     else if (student.enrolled) {
       label = student.completed ? "Review Course Content" : newlyEnrolled ? "Start Learning" : "Continue Learning";
       unavailable = "The course player is not available yet.";
-    } else if (course.price !== 0) unavailable = "Checkout is not available yet.";
+    }
   }
   return (
     <aside className="details-enrollment">
@@ -63,7 +67,7 @@ function Enrollment({ course, student, user, enrolling, newlyEnrolled, onEnroll 
         <div><p className="text-muted">Course price</p><strong>{course.price === 0 ? "Free" : money.format(course.price)}</strong></div>
         <div className="details-enrollment__button">
           {!user ? <Link className="btn btn--primary btn--block" to={`/login?returnTo=${encodeURIComponent(`/courses/${course.id}`)}`}>{label} →</Link>
-            : <Button block loading={enrolling} disabled={Boolean(unavailable)} onClick={onEnroll} aria-describedby={unavailable ? "enrollment-unavailable" : undefined}>{enrolling ? "Enrolling..." : label}</Button>}
+            : <Button block loading={enrolling} disabled={Boolean(unavailable)} onClick={onEnroll} aria-describedby={unavailable ? "enrollment-unavailable" : undefined}>{enrolling ? (course.price === 0 ? "Enrolling..." : "Opening checkout...") : label}</Button>}
           {unavailable && <p id="enrollment-unavailable" className="text-muted">{unavailable}</p>}
         </div>
       </div>
@@ -123,32 +127,100 @@ function CourseContent({ course, student, tab }) {
 }
 
 function Details({ id, user }) {
+  const [params, setParams] = useSearchParams();
+  const queryPayment = readCheckoutReturn(params);
+  const pendingPayment = Boolean(queryPayment);
+  const queryKey = queryPayment ? `${queryPayment.mode}:${queryPayment.sessionId ?? ""}` : "";
+  const [observedQuery, setObservedQuery] = useState(queryKey);
+  const [payment, setPayment] = useState(queryPayment);
+  if (observedQuery !== queryKey) {
+    setObservedQuery(queryKey);
+    if (queryPayment && (payment?.mode !== queryPayment.mode || (queryPayment.sessionId && payment?.sessionId !== queryPayment.sessionId))) {
+      setPayment(queryPayment);
+    }
+  }
   const [response, setResponse] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState("Overview");
   const [enrolling, setEnrolling] = useState(false);
   const [newlyEnrolled, setNewlyEnrolled] = useState(false);
   const enrollmentRequest = useRef(null);
+  const confirmed = useRef(null);
   const buttons = useRef([]);
   const key = `${id}:${user?.id ?? "guest"}:${attempt}`;
   const result = response?.key === key ? response : null;
 
+  const clearPaymentQuery = useCallback(() => {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.delete("checkout");
+      next.delete("session_id");
+      return next;
+    }, { replace: true });
+  }, [setParams]);
+
+  useEffect(() => {
+    if (user?.role !== "student") return;
+    let active = true;
+    function restore(isBack) {
+      if (!active) return;
+      const restored = takeCheckoutReturn(user.id, id, window.history.state?.key ?? "default", isBack, Boolean(queryKey));
+      if (restored) setPayment(restored);
+    }
+    function onPageShow(event) {
+      if (event.persisted) restore(true);
+    }
+    window.addEventListener("pageshow", onPageShow);
+    queueMicrotask(() => restore(window.performance.getEntriesByType("navigation")[0]?.type === "back_forward"));
+    return () => {
+      active = false;
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, [id, user?.id, user?.role, queryKey]);
+
+  const confirmedPayment = useCallback((checkout) => {
+    if (!checkout.enrolled) return;
+    confirmed.current = checkout;
+    setResponse((previous) => previous?.course ? ({ ...previous, student: checkout.student, course: { ...previous.course, enrollment_count: checkout.enrollment_count } }) : previous);
+    setNewlyEnrolled(checkout.fulfilled);
+  }, []);
+
   useEffect(() => {
     const controller = new AbortController();
     axiosClient.get(`/courses/${id}`, { signal: controller.signal })
-      .then(({ data }) => { if (!controller.signal.aborted) setResponse({ key, ...data }); })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) {
+          const checkout = confirmed.current;
+          setResponse({ key, ...data, ...(checkout ? { student: checkout.student, course: { ...data.course, enrollment_count: checkout.enrollment_count } } : {}) });
+        }
+      })
       .catch((error) => { if (!controller.signal.aborted) setResponse({ key, error: error.response?.status || true }); });
     return () => controller.abort();
   }, [id, key]);
 
   useEffect(() => () => enrollmentRequest.current?.abort(), []);
 
-  async function enroll() {
-    if (enrollmentRequest.current || user?.role !== "student" || result?.student.enrolled || result?.course.price !== 0) return;
+  async function enroll(forcePaid = false) {
+    if (enrollmentRequest.current || user?.role !== "student" || result?.student?.enrolled || (!forcePaid && !result?.course)) return;
+    const paidCheckout = forcePaid || result.course.price !== 0;
     const controller = new AbortController();
     enrollmentRequest.current = controller;
     setEnrolling(true);
     try {
+      if (paidCheckout) {
+        const { data } = await axiosClient.post(`/student/courses/${id}/checkout`, undefined, { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        if (data.checkout_url) {
+          const url = new URL(data.checkout_url);
+          if (url.protocol !== "https:" || url.hostname !== "checkout.stripe.com") throw new Error("Invalid checkout URL.");
+          rememberCheckoutReturn(user.id, id, data.checkout?.stripe_session_id, window.history.state?.key ?? "default");
+          window.location.assign(url.href);
+        } else {
+          setParams((previous) => { const next = new URLSearchParams(previous); next.set("checkout", "pending"); return next; }, { replace: true });
+          setPayment({ mode: "pending", sessionId: data.checkout?.stripe_session_id, initialCheckout: data.checkout });
+        }
+        return;
+      }
       const { data, status } = await axiosClient.post(`/student/courses/${id}/enroll`, undefined, { signal: controller.signal });
       if (controller.signal.aborted) return;
       setResponse((previous) => ({
@@ -161,13 +233,18 @@ function Details({ id, user }) {
     } catch (error) {
       if (controller.signal.aborted) return;
       const status = error.response?.status;
+      if (status === 409 && !paidCheckout) {
+        setParams((previous) => { const next = new URLSearchParams(previous); next.set("checkout", "pending"); return next; }, { replace: true });
+        setPayment({ mode: "pending" });
+        return;
+      }
       const message = {
         401: "Your session has expired. Please log in again.",
         403: "Enrollment is available to student accounts only.",
         404: "This course is no longer available.",
         422: "This course requires payment.",
       }[status] || "Could not enroll. Please try again.";
-      notify.error(message);
+      notify.error(paidCheckout ? (error.response?.data?.message || "Could not open checkout. Please try again.") : message);
     } finally {
       if (!controller.signal.aborted) {
         enrollmentRequest.current = null;
@@ -175,6 +252,10 @@ function Details({ id, user }) {
       }
     }
   }
+
+  const paymentModal = payment && <PaymentResultModal key={`${payment.mode}:${payment.sessionId ?? ""}`} course={result?.course} courseId={id} user={user} {...payment}
+    onClose={() => { setPayment(null); if (payment.mode === "cancelled") clearPaymentQuery(); }} onConfirmed={confirmedPayment} onTerminal={payment.mode === "back" ? undefined : clearPaymentQuery}
+    onRetry={() => { setPayment(null); if (queryKey) clearPaymentQuery(); enroll(true); }} />;
 
   function selectTab(event, index) {
     let next;
@@ -188,16 +269,16 @@ function Details({ id, user }) {
     buttons.current[next]?.focus();
   }
 
-  if (!result) return <div className="page page-message" role="status">Loading course details…</div>;
-  if (result.error) return <div className="page page-message stack" role="alert">
+  if (!result) return <><div className="page page-message" role="status">Loading course details…</div>{paymentModal}</>;
+  if (result.error) return <><div className="page page-message stack" role="alert">
     <h1>{result.error === 404 ? "Course not found" : "Could not load course details"}</h1>
     {result.error !== 404 && <Button variant="secondary" onClick={() => setAttempt((value) => value + 1)}>Retry</Button>}
     <Link to="/courses">Browse courses</Link>
-  </div>;
+  </div>{paymentModal}</>;
   const { course, student, related } = result;
   const chef = course.instructor;
   const excerpt = course.description?.length > 180 ? `${course.description.slice(0, 177).trimEnd()}…` : course.description;
-  return <div className="page course-details">
+  return <><div className="page course-details">
     <header className="details-hero">
       <nav aria-label="Breadcrumb"><Link to="/">Home</Link><span>/</span><Link to="/courses">Courses</Link><span>/</span><span aria-current="page">{course.title}</span></nav>
       <div className="details-hero__grid">
@@ -220,11 +301,11 @@ function Details({ id, user }) {
         <section className="details-panel" id={`details-panel-${tab}`} role="tabpanel" aria-labelledby={`details-tab-${tab}`} tabIndex={0}>
           {tab === "Reviews" ? <CourseReviews course={course} student={student} onSaved={(summary) => setResponse((previous) => ({ ...previous, ...summary }))} /> : <CourseContent course={course} student={student} tab={tab} />}
         </section>
-        <Enrollment course={course} student={student} user={user} enrolling={enrolling} newlyEnrolled={newlyEnrolled} onEnroll={enroll} />
+        <Enrollment course={course} student={student} user={user} enrolling={enrolling} newlyEnrolled={newlyEnrolled} pendingPayment={pendingPayment} onEnroll={() => pendingPayment ? setPayment({ mode: params.get("checkout"), sessionId: params.get("session_id") }) : enroll()} />
       </div>
     </div>
     {related.length > 0 && <section className="details-related"><h2>You May Also Like</h2><div className="catalog__grid">{related.map((item) => <CourseCard key={item.id} course={item} />)}</div></section>}
-  </div>;
+  </div>{paymentModal}</>;
 }
 
 export default function CourseDetails() {

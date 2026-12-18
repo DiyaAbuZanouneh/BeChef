@@ -1,0 +1,80 @@
+.modal:has(.payment-result) {
+  align-items: center;
+  padding: var(--space-3);
+}
+
+.modal:has(.payment-result) .modal__dialog {
+  width: min(100%, 27rem);
+  border-radius: var(--radius-lg);
+  animation: payment-result-enter 180ms ease both;
+}
+
+.modal:has(.payment-result) .modal__header {
+  border: 0;
+  padding-bottom: 0;
+}
+
+.payment-result {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.payment-result > p {
+  color: var(--color-text-muted);
+}
+
+.payment-result__success,
+.payment-result__paid strong {
+  color: var(--color-success);
+}
+
+.payment-result__cancel,
+.payment-result__amount {
+  color: var(--color-brand-700);
+}
+
+.payment-result__course {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  text-align: start;
+}
+
+.payment-result__course img {
+  width: 5rem;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  flex: none;
+}
+
+.payment-result__course div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.payment-result__course p {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.payment-result__paid {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+@keyframes payment-result-enter {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal:has(.payment-result) .modal__dialog { animation: none; }
+}
