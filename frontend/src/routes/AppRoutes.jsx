@@ -10,6 +10,7 @@ import Contact from '../pages/public/Contact'
 import CourseDetails from '../pages/public/CourseDetails'
 import Courses from '../pages/public/Courses'
 import ChefProfile from '../pages/public/ChefProfile'
+import Chefs from '../pages/public/Chefs'
 import Home from '../pages/public/Home'
 import AdminLogin from '../pages/public/AdminLogin'
 import Login from '../pages/public/Login'
@@ -45,7 +46,7 @@ export default function AppRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/courses" element={<Courses />} />
         <Route path="/courses/:id" element={<CourseDetails />} />
-        <Route path="/chefs" element={<ComingSoon />} />
+        <Route path="/chefs" element={<Chefs />} />
         <Route path="/chefs/:id" element={<ChefProfile />} />
         <Route path="/about" element={<ComingSoon />} />
         <Route path="/contact" element={<Contact />} />
