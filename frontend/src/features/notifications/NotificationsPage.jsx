@@ -6,6 +6,7 @@ import Button from '../../components/ui/Button'
 import Loader from '../../components/ui/Loader'
 import { notificationsService } from './notificationsService'
 import { fetchUnreadCount } from './notificationsSlice'
+import NotificationIcon from './NotificationIcon'
 import { timeAgo } from './timeAgo'
 import './NotificationsPage.css'
 
@@ -114,12 +115,15 @@ export default function NotificationsPage() {
                 className={`notif-page__item${item.read_at ? '' : ' notif-page__item--unread'}`}
                 onClick={() => open(item)}
               >
-                <span className="notif-page__dot" aria-hidden="true" />
+                <NotificationIcon type={item.key} />
                 <span className="notif-page__text">
                   <strong>{item.title}</strong>
                   <span>{item.body}</span>
                 </span>
-                <time dateTime={item.created_at}>{timeAgo(item.created_at)}</time>
+                <span className="notif-page__meta">
+                  <time dateTime={item.created_at}>{timeAgo(item.created_at)}</time>
+                  {!item.read_at && <span className="notif-page__dot" role="img" aria-label="Unread" />}
+                </span>
               </button>
             </li>
           ))}

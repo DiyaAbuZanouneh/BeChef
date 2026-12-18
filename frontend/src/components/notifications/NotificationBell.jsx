@@ -13,6 +13,7 @@ import {
   selectNotificationsStatus,
   selectUnreadCount,
 } from "../../features/notifications/notificationsSelectors";
+import NotificationIcon from "../../features/notifications/NotificationIcon";
 import { timeAgo } from "../../features/notifications/timeAgo";
 import { selectUserRole } from "../../features/auth/authSelectors";
 import { dashboardPath } from "../../features/auth/roles";
@@ -123,7 +124,7 @@ export default function NotificationBell() {
                     className={`notif__item${item.read_at ? "" : " notif__item--unread"}`}
                     onClick={() => openItem(item)}
                   >
-                    <span className="notif__dot" aria-hidden="true" />
+                    <NotificationIcon type={item.key} />
                     <span className="notif__text">
                       <strong>{item.title}</strong>
                       <span>{item.body}</span>

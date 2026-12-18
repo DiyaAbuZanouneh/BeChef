@@ -11,7 +11,7 @@ export default function CourseProgressCard({ course }) {
   return (
     <article className="sl-card">
       <div className="sl-card__media">
-        {course.image_url ? <img src={course.image_url} alt="" loading="lazy" /> : <span aria-hidden="true">🍳</span>}
+        {course.image_url ? <img src={course.image_url} alt="" loading="lazy" /> : <span className="sl-card__initial" aria-hidden="true">{course.title.charAt(0).toUpperCase()}</span>}
         <span className={`sl-pill sl-pill--${course.status}`}>{BADGE[course.status]}</span>
       </div>
       <div className="sl-card__body">

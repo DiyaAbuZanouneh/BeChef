@@ -98,3 +98,27 @@
 @media (prefers-reduced-motion: reduce) {
   .faq *, .faq *::before, .faq *::after { animation: none !important; transition: none !important; }
 }
+
+.faq-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  width: min(100%, 48rem);
+  margin: var(--space-5) auto 0;
+  padding-inline: var(--space-4);
+}
+.faq-nav a {
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.faq-nav a:hover { color: var(--color-brand-700); border-color: var(--color-brand-500); background: var(--color-brand-50); }
+.faq-group { scroll-margin-block-start: 5.5rem; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

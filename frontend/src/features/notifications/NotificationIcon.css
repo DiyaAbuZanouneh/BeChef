@@ -1,0 +1,15 @@
+.notif-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: var(--color-brand-600);
+  background: var(--color-brand-50);
+}
+.notif-icon--gold { color: #b45309; background: #fef3c7; }
+.notif-icon--green { color: #15803d; background: #dcfce7; }
+.notif-icon--red { color: #b91c1c; background: #fee2e2; }
+.notif-icon--blue { color: #1d4ed8; background: #dbeafe; }
+.notif-icon--slate { color: #475569; background: #e2e8f0; }

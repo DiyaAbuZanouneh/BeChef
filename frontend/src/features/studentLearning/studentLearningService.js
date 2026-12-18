@@ -25,7 +25,7 @@ export function learnPath(course) {
 }
 
 export function minutesLabel(minutes) {
-  if (minutes < 60) return `${minutes} min`
+  if (minutes < 60) return `${minutes}m`
   const hours = Math.floor(minutes / 60)
-  return `${hours} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`
+  return minutes % 60 ? `${hours}h ${minutes % 60}m` : `${hours}h`
 }

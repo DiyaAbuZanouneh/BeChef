@@ -82,6 +82,8 @@ const groups = [
   },
 ];
 
+const slug = (title) => `faq-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+
 export default function Faq() {
   return (
     <div className="faq">
@@ -91,10 +93,16 @@ export default function Faq() {
         <p>Quick answers about learning, teaching and the AI Food Analyzer.</p>
       </header>
 
+      <nav className="faq-nav" aria-label="Question topics">
+        {groups.map((group) => (
+          <a key={group.title} href={`#${slug(group.title)}`}>{group.title}</a>
+        ))}
+      </nav>
+
       <div className="faq-body">
         {groups.map((group) => (
-          <section className="faq-group" key={group.title} aria-labelledby={`faq-${group.title}`}>
-            <h2 id={`faq-${group.title}`}>{group.title}</h2>
+          <section className="faq-group" key={group.title} id={slug(group.title)} aria-labelledby={`${slug(group.title)}-title`}>
+            <h2 id={`${slug(group.title)}-title`}>{group.title}</h2>
             {group.items.map(({ q, a }) => (
               <details className="faq-item" key={q}>
                 <summary>{q}</summary>

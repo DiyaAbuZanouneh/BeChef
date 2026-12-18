@@ -86,10 +86,14 @@ function Stats() {
   // No numbers are better than wrong numbers: hide the strip if the API fails.
   if (!stats) return null;
 
+  // A "0" on a public page looks like an empty platform, so only real numbers are shown.
+  const visible = statLabels.filter(([key]) => (stats[key] ?? 0) > 0);
+  if (visible.length < 2) return null;
+
   return (
     <section className="about-stats" aria-label="BeChef in numbers">
       <dl className="about-stats__grid">
-        {statLabels.map(([key, label]) => (
+        {visible.map(([key, label]) => (
           <div className="about-stats__item" key={key}>
             <dd><CountUp value={stats[key] ?? 0} /></dd>
             <dt>{label}</dt>

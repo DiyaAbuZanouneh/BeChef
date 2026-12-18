@@ -49,6 +49,11 @@ export default function MyBadges() {
       <header className="sl-head">
         <h1>My badges</h1>
         <p>{data ? `${data.earned_count} of ${data.total} earned` : 'Earn badges as you learn.'}</p>
+        {data && data.total > 0 && (
+          <div className="sl-progress sl-head__bar" role="img" aria-label={`${data.earned_count} of ${data.total} badges earned`}>
+            <span style={{ width: `${Math.round((data.earned_count / data.total) * 100)}%` }} />
+          </div>
+        )}
       </header>
 
       {state.status === 'loading' && <Loader label="Loading your badges…" />}
