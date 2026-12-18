@@ -114,3 +114,14 @@
   cursor: pointer;
 }
 .notif__all:hover { background: var(--color-bg); }
+
+/* Phones: the bell sits mid-bar, so an end-anchored panel runs off the left edge.
+   Pin it to the screen instead, just below the top bar. */
+@media (max-width: 479px) {
+  .notif__panel {
+    position: fixed;
+    inset-block-start: calc(var(--topbar-height) + 0.25rem);
+    inset-inline: 0.75rem;
+    width: auto;
+  }
+}

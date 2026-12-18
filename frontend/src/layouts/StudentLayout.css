@@ -55,3 +55,12 @@
   z-index: var(--z-modal);
   box-shadow: var(--shadow-md);
 }
+
+@media (max-width: 639px) {
+  .chef-shell--student .chef-top .btn { min-width: 2.5rem; min-height: 2.5rem; padding-inline: 0.6rem; }
+}
+
+/* The footer only holds the desktop "Collapse sidebar" button, so on phones and tablets it is an empty strip. */
+@media (max-width: 1023px) {
+  .chef-shell--student .chef-side__foot { display: none; }
+}

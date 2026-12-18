@@ -23,7 +23,8 @@ class PasswordResetController extends Controller
 
         $user = User::where('email', $email)->first();
         if ($user && ($code = $this->codes->issue($email))) {
-            $user->notifySafely(new PasswordResetCode($code));
+            // Send after the response, so the page does not wait on the mail server.
+            defer(fn () => $user->notifySafely(new PasswordResetCode($code)));
         }
 
         // Same answer whether or not the account exists, so the form never reveals who is registered.

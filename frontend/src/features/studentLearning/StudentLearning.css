@@ -142,3 +142,9 @@
   .sl-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .sl-stats .sl-stat { flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); }
 }
+
+/* Phones: bigger tap targets for the small text links and buttons. */
+@media (max-width: 639px) {
+  .sl-section__head a { display: inline-flex; align-items: center; min-height: 2.5rem; }
+  .sl-page .btn--sm { min-height: 2.5rem; }
+}
