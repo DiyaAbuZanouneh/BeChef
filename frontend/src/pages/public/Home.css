@@ -163,8 +163,18 @@
 }
 
 .home-hero__down {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: inherit;
   font-size: var(--text-2xl);
   line-height: 1;
+}
+
+.home-hero__down:hover {
+  color: var(--color-brand-500);
+  text-decoration: none;
 }
 
 .home-hero button.home-hero__playback {
