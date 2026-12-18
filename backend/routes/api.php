@@ -21,6 +21,7 @@ use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\PublicCategoryController;
 use App\Http\Controllers\FeaturedCourseController;
 use App\Http\Controllers\FeaturedChefController;
+use App\Http\Controllers\PublicChefController;
 use App\Http\Controllers\PublicCourseController;
 use App\Http\Controllers\PublicCourseDetailsController;
 
@@ -41,6 +42,7 @@ Route::get('/courses/chefs', [PublicCourseController::class, 'chefs']);
 Route::get('/courses/{id}', [PublicCourseDetailsController::class, 'show'])->whereNumber('id');
 Route::get('/courses/{id}/reviews', [PublicCourseDetailsController::class, 'reviews'])->whereNumber('id');
 Route::get('/chefs/featured', [FeaturedChefController::class, 'index']);
+Route::get('/chefs', [PublicChefController::class, 'index']);
 Route::post('/admin/login', [AuthController::class, 'adminLogin']);
 Route::post('/contact', [ContactMessageController::class, 'store'])->middleware('throttle:contact');
 
