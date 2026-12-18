@@ -32,7 +32,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(to top, rgb(15 10 6 / 0.92), rgb(15 10 6 / 0.55) 55%, rgb(15 10 6 / 0.35));
+  background: linear-gradient(to top, rgb(15 10 6 / 0.94), rgb(15 10 6 / 0.78) 55%, rgb(15 10 6 / 0.45));
 }
 .about-hero__content {
   display: grid;
