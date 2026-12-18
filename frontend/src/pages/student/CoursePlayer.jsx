@@ -217,27 +217,38 @@ function CoursePlayerContent({ id, user }) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState(null);
   const [completionOpen, setCompletionOpen] = useState(false);
-  const previousCompletion = useRef(null);
   useEffect(() => {
-    const controller = new AbortController();
-    axiosClient.get(`/student/courses/${id}/learn`, { signal: controller.signal })
-      .then(({ data }) => {
-        if (controller.signal.aborted) return;
-        if (previousCompletion.current === false && data.progress.completed) setCompletionOpen(true);
-        previousCompletion.current = data.progress.completed;
-        setResult({ data, attempt });
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) setResult({ error: error.response?.status ?? 500, attempt });
-      });
-    return () => controller.abort();
+    let controller;
+    function loadCourse() {
+      controller?.abort();
+      const request = new AbortController();
+      controller = request;
+      axiosClient.get(`/student/courses/${id}/learn`, { signal: request.signal })
+        .then(({ data }) => {
+          if (!request.signal.aborted) setResult({ data, attempt });
+        })
+        .catch((error) => {
+          if (!request.signal.aborted) {
+            setResult((previous) => previous?.data && previous.attempt === attempt
+              ? previous : { error: error.response?.status ?? 500, attempt });
+          }
+        });
+    }
+    function onPageShow(event) {
+      if (event.persisted) loadCourse();
+    }
+    loadCourse();
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      controller?.abort();
+      window.removeEventListener("pageshow", onPageShow);
+    };
   }, [id, attempt]);
 
   if (!result || result.attempt !== attempt) return <div className="page-message" role="status"><Loader /> Loading course…</div>;
   if (result.error === 403) return <Navigate to={`/courses/${id}`} replace />;
   if (result.error) return <div className="page-message stack" role="alert"><h1>{result.error === 404 ? "Course unavailable" : "Could not load course"}</h1>{result.error !== 404 && <Button onClick={() => setAttempt((value) => value + 1)}>Retry</Button>}<Link to="/courses">Browse courses</Link></div>;
   function onLearning(response) {
-    previousCompletion.current = response.learning.progress.completed;
     setResult((previous) => ({ ...previous, data: { ...previous.data, ...response.learning } }));
     if (response.became_complete) setCompletionOpen(true);
   }

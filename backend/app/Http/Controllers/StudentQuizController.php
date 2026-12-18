@@ -142,6 +142,7 @@ class StudentQuizController extends Controller
     {
         if ($lesson === null) {
             abort_if($course->final_quiz === null, 404, 'Final quiz unavailable.');
+            abort_unless(CourseQuizProgress::hasFinalAssessment($course->final_quiz), 422, 'Quiz has no valid questions.');
             $state = CourseQuizProgress::forStudent($course, $userId);
             abort_unless($state['final_assessment']['unlocked'], 403, 'Complete all lessons to unlock the final quiz.');
             $questions = $course->final_quiz;

@@ -151,6 +151,14 @@ function Details({ id, user }) {
   const key = `${id}:${user?.id ?? "guest"}:${attempt}`;
   const result = response?.key === key ? response : null;
 
+  useEffect(() => {
+    function onPageShow(event) {
+      if (event.persisted && user?.role === "student") setAttempt((value) => value + 1);
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [user?.role]);
+
   const clearPaymentQuery = useCallback(() => {
     setParams((previous) => {
       const next = new URLSearchParams(previous);
