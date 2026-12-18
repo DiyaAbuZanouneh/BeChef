@@ -308,7 +308,7 @@ function Details({ id, user }) {
       </div>
       <div className="details-content">
         <section className="details-panel" id={`details-panel-${tab}`} role="tabpanel" aria-labelledby={`details-tab-${tab}`} tabIndex={0}>
-          {tab === "Reviews" ? <CourseReviews course={course} student={student} onSaved={(summary) => setResponse((previous) => ({ ...previous, ...summary }))} /> : <CourseContent course={course} student={student} tab={tab} />}
+          {tab === "Reviews" ? <CourseReviews course={course} student={student} onSaved={() => setAttempt((value) => value + 1)} /> : <CourseContent course={course} student={student} tab={tab} />}
         </section>
         <Enrollment course={course} student={student} user={user} enrolling={enrolling} newlyEnrolled={newlyEnrolled} pendingPayment={pendingPayment} onEnroll={() => pendingPayment ? setPayment({ mode: params.get("checkout"), sessionId: params.get("session_id") }) : enroll()} />
       </div>

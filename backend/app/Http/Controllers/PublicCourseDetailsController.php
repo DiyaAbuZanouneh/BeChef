@@ -136,9 +136,16 @@ class PublicCourseDetailsController extends Controller
 
     public function reviews(Request $request, int $id): JsonResponse
     {
-        $request->validate(['page' => ['sometimes', 'integer', 'min:1', 'max:1000000']]);
+        $options = $request->validate([
+            'page' => ['sometimes', 'integer', 'min:1', 'max:1000000'],
+            'rating' => ['sometimes', 'integer', 'between:1,5'],
+            'sort' => ['sometimes', 'in:newest,oldest'],
+        ]);
         $course = $this->published()->findOrFail($id);
-        $page = $course->reviews()->with('user:id,name,avatar')->latest()->orderByDesc('id')->paginate(6);
+        $direction = ($options['sort'] ?? 'newest') === 'oldest' ? 'asc' : 'desc';
+        $page = $course->reviews()->with('user:id,name,avatar')
+            ->when(isset($options['rating']), fn ($query) => $query->where('rating', $options['rating']))
+            ->orderBy('created_at', $direction)->orderBy('id', $direction)->paginate(6);
 
         return response()->json([
             'reviews' => $page->getCollection()->map(fn (Review $review) => [
@@ -155,10 +162,17 @@ class PublicCourseDetailsController extends Controller
         $course = $this->published()->findOrFail($id);
         $user = $request->user();
         abort_unless($this->studentState($course, $user)['can_review'], 403, 'Complete all course lessons before reviewing.');
-        $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:5000']]);
-        $review = $course->reviews()->updateOrCreate(['user_id' => $user->id], [
-            'rating' => $data['rating'], 'comment' => $data['comment'] ?? null,
+        $existing = $course->reviews()->where('user_id', $user->id)->first();
+        $unchangedComment = $existing && $request->input('comment') === $existing->comment;
+        $data = $request->validate([
+            'rating' => ['required', 'integer', 'between:1,5'],
+            'comment' => ['nullable', 'string', ...($unchangedComment ? [] : ['max:1000'])],
         ]);
+        $values = ['rating' => $data['rating']];
+        if (array_key_exists('comment', $data)) {
+            $values['comment'] = $data['comment'];
+        }
+        $review = $course->reviews()->updateOrCreate(['user_id' => $user->id], $values);
 
         // Tell the chef about a new review only, not about every edit.
         if ($review->wasRecentlyCreated) {
@@ -166,5 +180,14 @@ class PublicCourseDetailsController extends Controller
         }
 
         return response()->json(['message' => 'Review saved.']);
+    }
+
+    public function deleteReview(Request $request, int $id): JsonResponse
+    {
+        $course = $this->published()->findOrFail($id);
+        $review = $course->reviews()->where('user_id', $request->user()->id)->firstOrFail();
+        $review->delete();
+
+        return response()->json(['message' => 'Review deleted.']);
     }
 }

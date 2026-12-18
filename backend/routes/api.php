@@ -168,6 +168,7 @@ Route::prefix('student')
         Route::get('/badges', [MyLearningController::class, 'badges']);
         Route::post('/chef-application', [ChefApplicationController::class, 'store']);
         Route::put('/courses/{id}/review', [PublicCourseDetailsController::class, 'saveReview'])->whereNumber('id');
+        Route::delete('/courses/{id}/review', [PublicCourseDetailsController::class, 'deleteReview'])->whereNumber('id');
         Route::get('/courses/{id}/learn', [StudentCoursePlayerController::class, 'show'])->whereNumber('id');
         Route::get('/courses/{id}/lessons/{lesson}/quiz', [StudentQuizController::class, 'show'])->whereNumber(['id', 'lesson']);
         Route::post('/courses/{id}/lessons/{lesson}/quiz', [StudentQuizController::class, 'submit'])->whereNumber(['id', 'lesson']);

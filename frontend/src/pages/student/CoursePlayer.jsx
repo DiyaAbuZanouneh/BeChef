@@ -7,6 +7,7 @@ import axiosClient from "../../api/axiosClient";
 import Avatar from "../../components/ui/Avatar";
 import Button from "../../components/ui/Button";
 import Modal from "../../components/ui/Modal";
+import ReviewModal from "../../components/reviews/ReviewModal";
 import Loader from "../../components/ui/Loader";
 import placeholder from "../../assets/home/category-placeholder.svg";
 import { lessonDuration, selectedLesson, youtubeEmbed } from "./coursePlayerState";
@@ -29,7 +30,23 @@ function CourseImage({ src, alt = "" }) {
 
 function CompletionModal({ data, open, onClose, onReview }) {
   const { course, progress } = data;
-  return <Modal open={open} onClose={onClose} title="Congratulations!">
+  const [review, setReview] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  async function rateCourse() {
+    setLoading(true);
+    setError("");
+    try {
+      const { data: details } = await axiosClient.get(`/courses/${course.id}`);
+      if (details.student.can_review) setReview(details.student);
+      else setError("Complete this course to leave a review.");
+    } catch {
+      setError("Could not load your review. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+  return <><Modal open={open && !review} onClose={onClose} title="Congratulations!">
     <div className="learning-completion">
       <Trophy size={48} aria-hidden="true" />
       <p>You've successfully completed your course.</p>
@@ -40,11 +57,15 @@ function CompletionModal({ data, open, onClose, onReview }) {
         <div><strong>{progress.completed_lessons}/{progress.total_lessons}</strong><span>Lessons completed</span></div>
         <div><strong>{progress.passed_quizzes}/{progress.total_quizzes}</strong><span>Quizzes passed</span></div>
       </div>
-      <Link className="btn btn--primary btn--block" to={`/courses/${course.id}?tab=reviews`}>Rate This Course</Link>
+      <Button block loading={loading} onClick={rateCourse}>Rate This Course</Button>
+      {error && <p role="alert">{error}</p>}
       <Button variant="secondary" block onClick={onReview}>Review Course Content</Button>
       <Link to="/courses">Back to Courses</Link>
     </div>
-  </Modal>;
+  </Modal>
+    {open && review && <ReviewModal courseId={course.id} title={course.title} review={review.own_review}
+      onClose={() => setReview(null)} onSaved={() => { setReview(null); onClose(); }} />}
+  </>;
 }
 
 function LessonTabs({ lesson, index, total, course, recipes, tab, setTab, startQuiz }) {

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { learnPath } from './studentLearningService'
+import ReviewAction from '../../components/reviews/ReviewAction'
 
 const ACTION = { not_started: 'Start course', in_progress: 'Continue', completed: 'Review course' }
 const BADGE = { not_started: 'Not started', in_progress: 'In progress', completed: 'Completed' }
@@ -30,6 +31,7 @@ export default function CourseProgressCard({ course }) {
         ) : (
           <p className="sl-card__note">{course.available ? 'Lessons are coming soon.' : 'This course is not available right now.'}</p>
         )}
+        {course.status === 'completed' && <ReviewAction courseId={course.id} title={course.title} size="sm" />}
       </div>
     </article>
   )
