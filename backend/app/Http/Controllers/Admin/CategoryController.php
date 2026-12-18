@@ -20,16 +20,23 @@ class CategoryController extends Controller
     public function __construct(private FileUploader $uploader) {}
 
     // Get all categories
-    public function index(): JsonResponse
-    {
-        $categories = Category::withCount('courses')
-            ->latest()
-            ->get();
+   public function index(): JsonResponse
+{
+    $categories = Category::withCount('courses')
+        ->latest()
+        ->paginate(5);
 
-        return response()->json([
-            'categories' => $categories->each->append('image_url'),
-        ]);
-    }
+    return response()->json([
+        'categories' => $categories->getCollection()
+            ->each->append('image_url'),
+        'pagination' => [
+            'current_page' => $categories->currentPage(),
+            'last_page' => $categories->lastPage(),
+            'per_page' => $categories->perPage(),
+            'total' => $categories->total(),
+        ],
+    ]);
+}
 
     // Get one category
     public function show(Category $category): JsonResponse

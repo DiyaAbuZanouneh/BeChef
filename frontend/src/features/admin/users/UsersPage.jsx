@@ -43,11 +43,6 @@ export default function UsersPage() {
     dispatch(fetchUsers(params))
   }, [dispatch, page, search, roleFilter])
 
-  // Reset to first page when filters change
-  useEffect(() => {
-    setPage(1)
-  }, [search, roleFilter])
-
   // Frontend pagination
   const totalUsers = pagination?.total ?? users.length
   const totalPages = Math.ceil(users.length / USERS_PER_PAGE)

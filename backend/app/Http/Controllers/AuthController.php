@@ -82,19 +82,38 @@ class AuthController extends Controller
         ], 201);
     }
 
+    /**
+     * Login for students and chefs only. Admins must use /admin/login.
+     */
     public function login(LoginRequest $request): JsonResponse
+    {
+        return $this->attemptLogin($request, adminOnly: false);
+    }
+
+    /**
+     * Login for admins only. Students and chefs cannot use it.
+     */
+    public function adminLogin(LoginRequest $request): JsonResponse
+    {
+        return $this->attemptLogin($request, adminOnly: true);
+    }
+
+    private function attemptLogin(LoginRequest $request, bool $adminOnly): JsonResponse
     {
         $user = User::where(
             'email',
             $request->validated('email')
         )->first();
 
+        // Same generic error for a wrong password and for the wrong portal,
+        // so the form never reveals that an account exists.
         if (
             ! $user ||
             ! Hash::check(
                 $request->validated('password'),
                 $user->password
-            )
+            ) ||
+            ($user->role === 'admin') !== $adminOnly
         ) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],

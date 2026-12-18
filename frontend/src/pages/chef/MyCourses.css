@@ -125,19 +125,33 @@
   background: var(--color-brand-50);
 }
 
-.chef-course__cover img, .chef-course__fallback {
+.chef-course__cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* Two columns and three rows of photos in a single square image. */
-.chef-course__fallback { background: url('./course-covers.jpg') 0 5% / 200% auto no-repeat; }
-.chef-course__fallback[data-cover="bread"] { background-position: 100% 5%; }
-.chef-course__fallback[data-cover="mezze"] { background-position: 0 50%; }
-.chef-course__fallback[data-cover="tarts"] { background-position: 100% 50%; }
-.chef-course__fallback[data-cover="sushi"] { background-position: 0 95%; }
-.chef-course__fallback[data-cover="salad"] { background-position: 100% 95%; }
+/* Shown until the chef uploads a cover. */
+.chef-course__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.chef-course__placeholder svg {
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 .chef-course__status {
   position: absolute;
@@ -233,13 +247,12 @@
   }
   .chef-course:nth-child(3n+2) { animation-delay: 40ms; }
   .chef-course:nth-child(3n) { animation-delay: 80ms; }
-  .chef-course__cover img, .chef-course__fallback { transition: transform 280ms; }
+  .chef-course__cover img { transition: transform 280ms; }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .chef-course:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-  .chef-course:hover .chef-course__cover img,
-  .chef-course:hover .chef-course__fallback { transform: scale(1.045); }
+  .chef-course:hover .chef-course__cover img { transform: scale(1.045); }
 }
 
 @keyframes courses-pulse { to { opacity: 0.45; } }
