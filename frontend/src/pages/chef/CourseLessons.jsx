@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import axios from '../../api/axiosClient'
 import { Button, FormInput, Loader, Modal, notify } from '../../components/ui'
+import { CheckCircle2, Sparkles } from 'lucide-react'
+import LessonQuizModal from './LessonQuizModal'
 
 function videoId(value) {
   try {
@@ -83,6 +85,7 @@ function LessonList({ courseId }) {
   const [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState(null)
   const [lessonToDelete, setLessonToDelete] = useState(null)
+  const [quizLesson, setQuizLesson] = useState(null)
   const [drag, setDrag] = useState(null)
   const [reload, setReload] = useState(0)
 
@@ -171,10 +174,12 @@ function LessonList({ courseId }) {
         onDragStart={() => setDrag(i)} onDragEnd={() => setDrag(null)} onDragOver={e => e.preventDefault()}
         onDrop={e => { e.preventDefault(); move(drag, i); setDrag(null) }}>
         <div className="card__body"><h2>{i + 1}. {item.title}</h2>
+          {item.has_quiz && <span className="lesson-quiz__badge"><CheckCircle2 size={14} aria-hidden="true" />Quiz ready</span>}
           {i === 0 && <p>Introductory lesson</p>}
           {item.duration_seconds > 0 && <p>{durationText(item.duration_seconds)}</p>}
           <div className="row">
             <Button variant="secondary" disabled={busy} onClick={() => edit(item)}>Edit lesson</Button>
+            <Button variant="secondary" className="lesson-quiz__button" disabled={busy} onClick={() => setQuizLesson(item)}><Sparkles size={16} aria-hidden="true" />{item.has_quiz ? 'View / edit quiz' : 'Generate quiz'}</Button>
             <Button variant="ghost" disabled={busy || !i} onClick={() => move(i,i-1)}>Move up</Button>
             <Button variant="ghost" disabled={busy || i === data.lessons.length-1} onClick={() => move(i,i+1)}>Move down</Button>
             <Button variant="danger" disabled={busy} onClick={() => { setError(''); setLessonToDelete(item) }}>Delete</Button>
@@ -182,6 +187,8 @@ function LessonList({ courseId }) {
         </div>
       </article>)}
     </>}
+    {quizLesson && <LessonQuizModal key={quizLesson.id} courseId={courseId} lesson={quizLesson}
+      onClose={() => setQuizLesson(null)} onSaved={() => { setQuizLesson(null); setReload((value) => value + 1) }} />}
     <Modal open={!!lessonToDelete} onClose={() => { if (!busy) setLessonToDelete(null) }} title="Delete this lesson?">
       <div className="stack">
         <p>“{lessonToDelete?.title}” will be permanently deleted. This cannot be undone.</p>

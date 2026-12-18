@@ -17,6 +17,7 @@ use App\Http\Controllers\Chef\ChefApplicationController;
 use App\Http\Controllers\Chef\CourseController as ChefCourseController;
 use App\Http\Controllers\Chef\DashboardController as ChefDashboardController;
 use App\Http\Controllers\Chef\LessonController;
+use App\Http\Controllers\Chef\LessonQuizController;
 use App\Http\Controllers\Chef\ProfileController as ChefProfileController;
 use App\Http\Controllers\Chef\RecipeController;
 use App\Http\Controllers\ContactMessageController;
@@ -179,6 +180,11 @@ Route::prefix('chef')
             Route::put('/{lesson}', 'save')->whereNumber('lesson');
             Route::patch('/reorder', 'reorder');
             Route::delete('/{lesson}', 'destroy')->whereNumber('lesson');
+        });
+        Route::prefix('courses/{course}/lessons/{lesson}/quiz')->controller(LessonQuizController::class)->group(function () {
+            Route::get('/', 'show')->whereNumber('lesson');
+            Route::post('/generate', 'generate')->whereNumber('lesson')->middleware('throttle:3,1');
+            Route::put('/', 'save')->whereNumber('lesson');
         });
         Route::prefix('courses/{course}/recipes')->controller(RecipeController::class)->group(function () {
             Route::get('/', 'index');
