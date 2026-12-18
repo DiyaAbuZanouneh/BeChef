@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Button, Modal } from '../../components/ui'
+import { Button, Modal, notify } from '../../components/ui'
 import { useAppDispatch } from '../../app/hooks'
 import { fetchChefCourses } from '../../features/chefCourses/chefCoursesSlice'
 import { chefCoursesService } from '../../features/chefCourses/chefCoursesService'
@@ -23,6 +23,7 @@ export default function CourseCard({ course }) {
     setError('')
     try {
       await chefCoursesService.remove(course.id)
+      notify.success('Course deleted.')
       dispatch(fetchChefCourses())
     } catch (reason) {
       setError(reason.response?.data?.message || 'Could not delete this course. Try again.')
@@ -36,6 +37,7 @@ export default function CourseCard({ course }) {
     setError('')
     try {
       await chefCoursesService.setPublication(course.id, !published)
+      notify.success(published ? 'Course unpublished.' : 'Course published.')
       setShowDetails(false)
       setShowUnpublish(false)
       dispatch(fetchChefCourses())

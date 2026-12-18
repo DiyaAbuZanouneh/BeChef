@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { ROLES } from '../features/auth/roles'
+import ChefLayout from '../layouts/ChefLayout'
 import DashboardLayout from '../layouts/DashboardLayout'
 import PublicLayout from '../layouts/PublicLayout'
 import ProtectedRoute from './ProtectedRoute'
@@ -9,7 +10,7 @@ import ComingSoon from '../pages/ComingSoon'
 import Contact from '../pages/public/Contact'
 import CourseDetails from '../pages/public/CourseDetails'
 import Courses from '../pages/public/Courses'
-import ChefProfile from '../pages/public/ChefProfile'
+import PublicChefProfile from '../pages/public/ChefProfile'
 import Chefs from '../pages/public/Chefs'
 import Home from '../pages/public/Home'
 import AdminLogin from '../pages/public/AdminLogin'
@@ -38,6 +39,9 @@ import CourseRecipes from '../pages/chef/CourseRecipes'
 // Student pages
 import StudentDashboard from '../pages/student/StudentDashboard'
 
+// Profile of the signed-in user, shared by all three roles
+import MyProfile from '../pages/profile/MyProfile'
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -47,7 +51,7 @@ export default function AppRoutes() {
         <Route path="/courses" element={<Courses />} />
         <Route path="/courses/:id" element={<CourseDetails />} />
         <Route path="/chefs" element={<Chefs />} />
-        <Route path="/chefs/:id" element={<ChefProfile />} />
+        <Route path="/chefs/:id" element={<PublicChefProfile />} />
         <Route path="/about" element={<ComingSoon />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/analyze" element={<ComingSoon />} />
@@ -69,19 +73,21 @@ export default function AppRoutes() {
           <Route path="messages" element={<AdminMessages />} />
           <Route path="reviews" element={<AdminReviews />} />
           <Route path="badges" element={<BadgesPage />} />
+          <Route path="profile" element={<MyProfile />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>
 
       {/* Chef pages */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.CHEF]} />}>
-        <Route path="/chef" element={<DashboardLayout />}>
+        <Route path="/chef" element={<ChefLayout />}>
           <Route index element={<ChefDashboard />} />
           <Route path="courses" element={<MyCourses />} />
           <Route path="courses/new" element={<CreateCourse />} />
           <Route path="courses/:courseId/edit" element={<CreateCourse />} />
           <Route path="courses/:courseId/lessons" element={<CourseLessons />} />
           <Route path="courses/:courseId/recipes" element={<CourseRecipes />} />
+          <Route path="profile" element={<MyProfile />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>
@@ -91,7 +97,7 @@ export default function AppRoutes() {
         <Route path="/student" element={<DashboardLayout />}>
           <Route index element={<StudentDashboard />} />
           <Route path="courses" element={<ComingSoon />} />
-          <Route path="profile" element={<ComingSoon />} />
+          <Route path="profile" element={<MyProfile />} />
           <Route path="analyze" element={<ComingSoon />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>

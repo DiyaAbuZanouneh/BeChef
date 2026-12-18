@@ -22,7 +22,14 @@ class LessonController extends Controller
         $this->authorizeCourse($request, $course);
         return response()->json([
             'title' => $course->title,
-            'lessons' => $course->lessons()->orderBy('id')->get(['id', 'title', 'youtube_url', 'duration_seconds']),
+            'lessons' => $course->lessons()->orderBy('id')->get(['id', 'title', 'youtube_url', 'duration_seconds', 'quiz'])
+                ->map(fn ($lesson) => [
+                    'id' => $lesson->id,
+                    'title' => $lesson->title,
+                    'youtube_url' => $lesson->youtube_url,
+                    'duration_seconds' => $lesson->duration_seconds,
+                    'has_quiz' => ! empty($lesson->quiz),
+                ]),
         ]);
     }
 
