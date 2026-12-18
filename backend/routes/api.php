@@ -144,6 +144,7 @@ Route::prefix('student')
 
         Route::post('/chef-application', [ChefApplicationController::class, 'store']);
         Route::put('/courses/{id}/review', [PublicCourseDetailsController::class, 'saveReview'])->whereNumber('id');
+        Route::post('/courses/{id}/enroll', [PublicCourseDetailsController::class, 'enroll'])->whereNumber('id');
     });
 
 /*

@@ -10,9 +10,34 @@ use App\Services\FileUploader;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PublicCourseDetailsController extends Controller
 {
+    public function enroll(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+
+        return DB::transaction(function () use ($user, $id) {
+            $course = $this->published()->lockForUpdate()->findOrFail($id);
+            $enrollment = $course->enrollments()->where('user_id', $user->id)->first();
+
+            if (! $enrollment) {
+                abort_unless((float) $course->price === 0.0, 422, 'This course requires payment.');
+                $enrollment = $course->enrollments()->firstOrCreate(
+                    ['user_id' => $user->id],
+                    ['amount_paid' => 0, 'stripe_session_id' => null],
+                );
+            }
+
+            return response()->json([
+                'enrollment' => ['id' => $enrollment->id, 'course_id' => $course->id],
+                'student' => $this->studentState($course, $user),
+                'enrollment_count' => $course->enrollments()->count(),
+            ], $enrollment->wasRecentlyCreated ? 201 : 200);
+        }, 3);
+    }
+
     private function published(): Builder
     {
         return Course::query()->where('is_published', true)

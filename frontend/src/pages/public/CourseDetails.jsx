@@ -5,6 +5,7 @@ import { useAppSelector } from "../../app/hooks";
 import { selectUser } from "../../features/auth/authSelectors";
 import Avatar from "../../components/ui/Avatar";
 import Button from "../../components/ui/Button";
+import { notify } from "../../components/ui/toast";
 import CourseCard from "./CourseCard";
 import CourseReviews from "./CourseReviews";
 import placeholder from "../../assets/home/category-placeholder.svg";
@@ -46,18 +47,15 @@ function Statistics({ items }) {
   ))}</dl>;
 }
 
-function Enrollment({ course, student, user }) {
-  let label = "Enroll Now";
+function Enrollment({ course, student, user, enrolling, newlyEnrolled, onEnroll }) {
+  let label = course.price === 0 ? "Enroll for Free" : "Enroll Now";
   let unavailable = "";
   if (user) {
     if (user.role !== "student") unavailable = "Enrollment is available to student accounts.";
     else if (student.enrolled) {
-      label = student.completed ? "Review Course Content" : "Continue Learning";
+      label = student.completed ? "Review Course Content" : newlyEnrolled ? "Start Learning" : "Continue Learning";
       unavailable = "The course player is not available yet.";
-    } else if (course.price === 0) {
-      label = "Enroll for Free";
-      unavailable = "Free enrollment is not available yet.";
-    } else unavailable = "Checkout is not available yet.";
+    } else if (course.price !== 0) unavailable = "Checkout is not available yet.";
   }
   return (
     <aside className="details-enrollment">
@@ -65,7 +63,7 @@ function Enrollment({ course, student, user }) {
         <div><p className="text-muted">Course price</p><strong>{course.price === 0 ? "Free" : money.format(course.price)}</strong></div>
         <div className="details-enrollment__button">
           {!user ? <Link className="btn btn--primary btn--block" to={`/login?returnTo=${encodeURIComponent(`/courses/${course.id}`)}`}>{label} →</Link>
-            : <Button block disabled aria-describedby="enrollment-unavailable">{label}</Button>}
+            : <Button block loading={enrolling} disabled={Boolean(unavailable)} onClick={onEnroll} aria-describedby={unavailable ? "enrollment-unavailable" : undefined}>{enrolling ? "Enrolling..." : label}</Button>}
           {unavailable && <p id="enrollment-unavailable" className="text-muted">{unavailable}</p>}
         </div>
       </div>
@@ -128,6 +126,9 @@ function Details({ id, user }) {
   const [response, setResponse] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState("Overview");
+  const [enrolling, setEnrolling] = useState(false);
+  const [newlyEnrolled, setNewlyEnrolled] = useState(false);
+  const enrollmentRequest = useRef(null);
   const buttons = useRef([]);
   const key = `${id}:${user?.id ?? "guest"}:${attempt}`;
   const result = response?.key === key ? response : null;
@@ -139,6 +140,41 @@ function Details({ id, user }) {
       .catch((error) => { if (!controller.signal.aborted) setResponse({ key, error: error.response?.status || true }); });
     return () => controller.abort();
   }, [id, key]);
+
+  useEffect(() => () => enrollmentRequest.current?.abort(), []);
+
+  async function enroll() {
+    if (enrollmentRequest.current || user?.role !== "student" || result?.student.enrolled || result?.course.price !== 0) return;
+    const controller = new AbortController();
+    enrollmentRequest.current = controller;
+    setEnrolling(true);
+    try {
+      const { data, status } = await axiosClient.post(`/student/courses/${id}/enroll`, undefined, { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      setResponse((previous) => ({
+        ...previous,
+        student: data.student,
+        course: { ...previous.course, enrollment_count: data.enrollment_count },
+      }));
+      setNewlyEnrolled(status === 201);
+      notify.success("Successfully enrolled!");
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      const status = error.response?.status;
+      const message = {
+        401: "Your session has expired. Please log in again.",
+        403: "Enrollment is available to student accounts only.",
+        404: "This course is no longer available.",
+        422: "This course requires payment.",
+      }[status] || "Could not enroll. Please try again.";
+      notify.error(message);
+    } finally {
+      if (!controller.signal.aborted) {
+        enrollmentRequest.current = null;
+        setEnrolling(false);
+      }
+    }
+  }
 
   function selectTab(event, index) {
     let next;
@@ -184,7 +220,7 @@ function Details({ id, user }) {
         <section className="details-panel" id={`details-panel-${tab}`} role="tabpanel" aria-labelledby={`details-tab-${tab}`} tabIndex={0}>
           {tab === "Reviews" ? <CourseReviews course={course} student={student} onSaved={(summary) => setResponse((previous) => ({ ...previous, ...summary }))} /> : <CourseContent course={course} student={student} tab={tab} />}
         </section>
-        <Enrollment course={course} student={student} user={user} />
+        <Enrollment course={course} student={student} user={user} enrolling={enrolling} newlyEnrolled={newlyEnrolled} onEnroll={enroll} />
       </div>
     </div>
     {related.length > 0 && <section className="details-related"><h2>You May Also Like</h2><div className="catalog__grid">{related.map((item) => <CourseCard key={item.id} course={item} />)}</div></section>}
