@@ -8,6 +8,7 @@ import {
   clearBadgesError,
 } from './badgesSlice'
 import AdminPageHeader from '../../../pages/admin/AdminPageHeader'
+import ConfirmDialog from '../../../components/ui/ConfirmDialog'
 import './BadgesPage.css'
 
 const emptyForm = {
@@ -35,6 +36,7 @@ export default function BadgesPage() {
   const [editingBadge, setEditingBadge] = useState(null)
   const [form, setForm] = useState(emptyForm)
   const [formError, setFormError] = useState('')
+  const [badgeToDelete, setBadgeToDelete] = useState(null)
 
   useEffect(() => {
     dispatch(fetchBadges())
@@ -126,17 +128,25 @@ export default function BadgesPage() {
     }
   }
 
-  const handleDelete = async (badge) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${badge.name}"?`
-    )
+  const handleDelete = (badge) => {
+    setBadgeToDelete(badge)
+  }
 
-    if (!confirmed) return
+  const cancelDelete = () => {
+    if (actionStatus === 'loading') return
+
+    setBadgeToDelete(null)
+  }
+
+  const confirmDelete = async () => {
+    const badge = badgeToDelete
 
     try {
       await dispatch(deleteBadge(badge.id)).unwrap()
     } catch {
       // The Redux error state displays the API error.
+    } finally {
+      setBadgeToDelete(null)
     }
   }
 
@@ -442,6 +452,16 @@ export default function BadgesPage() {
           </section>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(badgeToDelete)}
+        title="Delete badge?"
+        message={`"${badgeToDelete?.name ?? ''}" will be permanently deleted. Learners who earned it will no longer see it.`}
+        confirmLabel="Delete badge"
+        loading={actionStatus === 'loading'}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
+      />
     </div>
   )
 }

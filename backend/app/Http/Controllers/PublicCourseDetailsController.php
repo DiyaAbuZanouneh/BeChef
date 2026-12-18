@@ -7,6 +7,7 @@ use App\Models\CheckoutSession;
 use App\Models\Enrollment;
 use App\Models\Review;
 use App\Models\User;
+use App\Notifications\NewCourseReview;
 use App\Services\FileUploader;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -155,9 +156,14 @@ class PublicCourseDetailsController extends Controller
         $user = $request->user();
         abort_unless($this->studentState($course, $user)['can_review'], 403, 'Complete all course lessons before reviewing.');
         $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:5000']]);
-        $course->reviews()->updateOrCreate(['user_id' => $user->id], [
+        $review = $course->reviews()->updateOrCreate(['user_id' => $user->id], [
             'rating' => $data['rating'], 'comment' => $data['comment'] ?? null,
         ]);
+
+        // Tell the chef about a new review only, not about every edit.
+        if ($review->wasRecentlyCreated) {
+            $course->chef->notify(new NewCourseReview($user->name, $course->title, $course->id, $review->rating));
+        }
 
         return response()->json(['message' => 'Review saved.']);
     }

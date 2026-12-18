@@ -6,6 +6,7 @@ use App\Models\ChefProfile;
 use App\Models\ContactMessage;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Review;
 use App\Models\User;
 
 class AdminDashboardStats
@@ -36,6 +37,7 @@ class AdminDashboardStats
             'unread_contact_messages' => ContactMessage::where('is_read', false)->count(),
             'top_courses' => $this->topCourses(),
             'recent_enrollments' => $this->recentEnrollments(),
+            'recent_reviews' => $this->recentReviews(),
             ...$this->monthlyActivity(),
         ];
     }
@@ -72,6 +74,24 @@ class AdminDashboardStats
                 'course_title' => $enrollment->course?->title,
                 'amount_paid' => $enrollment->amount_paid,
                 'created_at' => $enrollment->created_at,
+            ])
+            ->all();
+    }
+
+    private function recentReviews(): array
+    {
+        return Review::query()
+            ->with(['user:id,name', 'course:id,title'])
+            ->latest()
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get()
+            ->map(fn (Review $review) => [
+                'id' => $review->id,
+                'student_name' => $review->user?->name,
+                'course_title' => $review->course?->title,
+                'rating' => $review->rating,
+                'comment' => $review->comment,
             ])
             ->all();
     }

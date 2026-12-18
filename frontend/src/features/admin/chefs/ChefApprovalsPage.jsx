@@ -12,6 +12,24 @@ import {
 } from './chefsSlice'
 import './ChefApprovalsPage.css'
 
+const submittedDateFormatter = new Intl.DateTimeFormat('en', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+})
+
+function formatSubmittedDate(value) {
+  if (!value) return 'Not available'
+
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) {
+    return 'Not available'
+  }
+
+  return submittedDateFormatter.format(date)
+}
+
 export default function ChefApprovalsPage() {
   const dispatch = useAppDispatch()
   const { items, status, error } = useAppSelector(selectChefApprovals)
@@ -88,6 +106,15 @@ export default function ChefApprovalsPage() {
       render: ({ specialty }) => (
         <span className="chef-specialty">
           {specialty || 'Not specified'}
+        </span>
+      ),
+    },
+    {
+      key: 'created_at',
+      header: 'Submitted Date',
+      render: ({ created_at }) => (
+        <span>
+          {formatSubmittedDate(created_at)}
         </span>
       ),
     },
