@@ -46,6 +46,14 @@ export default function StudentDashboard() {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    function onPageShow(event) {
+      if (event.persisted) setAttempt((n) => n + 1)
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => window.removeEventListener('pageshow', onPageShow)
+  }, [])
+
+  useEffect(() => {
     const controller = new AbortController()
     studentLearningService
       .dashboard(controller.signal)

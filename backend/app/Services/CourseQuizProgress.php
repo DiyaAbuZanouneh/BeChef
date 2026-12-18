@@ -47,10 +47,10 @@ class CourseQuizProgress
         });
         $total = $lessons->count();
         $completed = $lessons->where('completed', true)->count();
-        $hasFinal = $course->final_quiz !== null;
+        $hasFinal = self::hasFinalAssessment($course->final_quiz);
         $finalScore = $hasFinal ? QuizAttempt::where('user_id', $userId)->where('course_id', $course->id)->value('score') : null;
         $unlocked = $total > 0 && $completed === $total;
-        $finalPassed = $hasFinal && $finalScore !== null && $finalScore >= self::FINAL_PASS;
+        $finalPassed = $unlocked && $hasFinal && $finalScore !== null && $finalScore >= self::FINAL_PASS;
         $progress = self::calculate($total, $completed, $hasFinal, $finalPassed);
 
         return [
@@ -70,10 +70,36 @@ class CourseQuizProgress
         ];
     }
 
+    public static function hasFinalAssessment(mixed $questions): bool
+    {
+        if (! is_array($questions) || ! $questions || ! array_is_list($questions)) {
+            return false;
+        }
+
+        foreach ($questions as $question) {
+            if (! is_array($question) || ! is_string($question['question'] ?? null)
+                || trim($question['question']) === '' || ! is_array($question['options'] ?? null)
+                || ! array_is_list($question['options']) || count($question['options']) < 2
+                || ! is_int($question['correct_index'] ?? null) || ! isset($question['options'][$question['correct_index']])) {
+                return false;
+            }
+            foreach ($question['options'] as $option) {
+                if (! is_string($option) || trim($option) === '') {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     public static function calculate(int $total, int $completed, bool $hasFinal, bool $finalPassed): array
     {
+        $total = max(0, $total);
+        $completed = min($total, max(0, $completed));
+        $finalPassed = $hasFinal && $finalPassed && $total > 0 && $completed === $total;
         $units = $total + (int) $hasFinal;
-        $done = $completed + (int) ($hasFinal && $finalPassed);
+        $done = $completed + (int) $finalPassed;
         return [
             'completed_lessons' => $completed,
             'total_lessons' => $total,

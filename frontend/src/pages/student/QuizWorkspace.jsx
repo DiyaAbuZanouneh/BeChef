@@ -58,6 +58,7 @@ export default function QuizWorkspace({ courseId, quiz, exitRequest, cancelExit,
   const [review, setReview] = useState(quiz.review);
   const submission = useRef(null);
   const sidebarRef = useRef(null);
+  const questionListRef = useRef(null);
   const activeLoad = load?.attempt === attempt ? load : null;
   const questions = activeLoad?.data?.questions ?? [];
   const answered = quizAnsweredCount(answers);
@@ -87,6 +88,16 @@ export default function QuizWorkspace({ courseId, quiz, exitRequest, cancelExit,
   }, [question, result]);
 
   useEffect(() => () => submission.current?.abort(), []);
+
+  useEffect(() => {
+    const list = questionListRef.current;
+    const active = list?.children[current];
+    if (!list || !active || !list.clientHeight) return;
+    const listBounds = list.getBoundingClientRect();
+    const activeBounds = active.getBoundingClientRect();
+    if (activeBounds.top < listBounds.top) list.scrollTop += activeBounds.top - listBounds.top;
+    else if (activeBounds.bottom > listBounds.bottom) list.scrollTop += activeBounds.bottom - listBounds.bottom;
+  }, [current, questionsOpen, activeLoad]);
 
   useEffect(() => {
     if (!questionsOpen) return;
@@ -189,7 +200,7 @@ export default function QuizWorkspace({ courseId, quiz, exitRequest, cancelExit,
       {questionsOpen && <button className="quiz-mobile-backdrop" type="button" aria-label="Close questions" onClick={() => setQuestionsOpen(false)} />}
       <aside ref={sidebarRef} id="quiz-questions" className={`quiz-questions${questionsOpen ? " quiz-questions--open" : ""}`} aria-label="Quiz questions">
         <header><h2>Questions</h2><p>{answered}/{questions.length} answered</p><button className="quiz-mobile-close" type="button" onClick={() => setQuestionsOpen(false)} aria-label="Close questions">×</button></header>
-        <ol>{questions.map((item, index) => <li key={item.id}>
+        <ol ref={questionListRef}>{questions.map((item, index) => <li key={item.id}>
           <button type="button" aria-current={index === current ? "step" : undefined} onClick={() => selectQuestion(index)}>
             <span className="quiz-question-number">{String(index + 1).padStart(2, "0")}</span>
             <span><strong>Question {index + 1}</strong><small>{answers[item.id] != null ? "Answered" : "Unanswered"}</small></span>
@@ -213,6 +224,7 @@ export default function QuizWorkspace({ courseId, quiz, exitRequest, cancelExit,
         {submitError && <div role="alert" className="quiz-error"><p>{submitError.message}</p>{submitError.changed && <Button variant="secondary" onClick={retry}>Start a New Attempt</Button>}</div>}
         <footer className="quiz-question__navigation">
           <Button variant="secondary" disabled={current === 0 || submitting} onClick={() => selectQuestion(current - 1)}>← Previous</Button>
+          <span className="quiz-question__page">{current + 1} / {questions.length}</span>
           {current === questions.length - 1
             ? <Button loading={submitting} onClick={() => setConfirmSubmit(true)}>Finish Quiz</Button>
             : <Button disabled={submitting} onClick={() => selectQuestion(current + 1)}>Next →</Button>}

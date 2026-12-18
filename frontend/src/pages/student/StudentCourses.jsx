@@ -20,6 +20,14 @@ export default function StudentCourses() {
   const [state, setState] = useState({ status: 'loading', courses: [] })
 
   useEffect(() => {
+    function onPageShow(event) {
+      if (event.persisted) setAttempt((n) => n + 1)
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => window.removeEventListener('pageshow', onPageShow)
+  }, [])
+
+  useEffect(() => {
     const controller = new AbortController()
     studentLearningService
       .courses(filter, controller.signal)
@@ -31,6 +39,7 @@ export default function StudentCourses() {
   }, [filter, attempt])
 
   function choose(value) {
+    if (value === filter) return
     setState({ status: 'loading', courses: [] })
     setFilter(value)
   }

@@ -38,8 +38,8 @@ class LearningProgress
 
         $lessons = Lesson::query()
             ->whereIn('course_id', $courseIds)
-            ->orderBy('id')
-            ->get(['id', 'course_id', 'duration_seconds', 'quiz'])
+            ->orderBy('sort_order')->orderBy('id')
+            ->get(['id', 'course_id', 'sort_order', 'duration_seconds', 'quiz'])
             ->groupBy('course_id');
 
         $completions = LessonCompletion::where('user_id', $student->id)->get(['lesson_id', 'created_at'])->keyBy('lesson_id');
@@ -63,7 +63,7 @@ class LearningProgress
             $total = $courseLessons->count();
             $doneCount = $done->count();
             $finalAttempt = $finalAttempts->get($course->id);
-            $progress = CourseQuizProgress::calculate($total, $doneCount, $course->final_quiz !== null,
+            $progress = CourseQuizProgress::calculate($total, $doneCount, CourseQuizProgress::hasFinalAssessment($course->final_quiz),
                 $finalAttempt !== null && $finalAttempt->score >= CourseQuizProgress::FINAL_PASS);
 
             // The newest thing the student did in this course.

@@ -37,7 +37,8 @@ class MyLearningController extends Controller
 
         // Pick up where the student stopped: an unfinished, still available course with the latest activity.
         $continue = $courses
-            ->filter(fn (array $item) => $item['available'] && $item['status'] !== 'completed' && $item['next_lesson_id'])
+            ->filter(fn (array $item) => $item['available'] && $item['status'] !== 'completed'
+                && ($item['next_lesson_id'] || $item['status'] === 'in_progress'))
             ->sortByDesc('last_activity_at')
             ->first();
 
