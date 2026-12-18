@@ -2,6 +2,7 @@ import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import { Card } from '../../components/ui'
+import styles from './AdminDashboard.module.css'
 
 const shortMonth = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' })
 const monthAndYear = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' })
@@ -31,7 +32,7 @@ export function MetricSparkline({ data, dataKey }) {
   const points = data.map((point) => ({ value: Number(point[dataKey]) }))
 
   return (
-    <div className="admin-dashboard__sparkline" aria-hidden="true">
+    <div className={styles.sparkline} aria-hidden="true">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={points} accessibilityLayer={false} margin={{ top: 2, left: 0, right: 0, bottom: 0 }}>
           <Area type="monotone" dataKey="value" stroke={brandColor} fill={brandColor} fillOpacity={0.12} strokeWidth={1.5} isAnimationActive={false} />
@@ -45,9 +46,9 @@ function RevenueChart({ data, currency, formatRevenue }) {
   const title = currency ? `Revenue by month (${currency})` : 'Revenue by month'
 
   return (
-    <Card className="admin-dashboard__panel" title={title}>
-      <p className="admin-dashboard__chart-period">{periodLabel(data)}</p>
-      <div className="admin-dashboard__chart">
+    <Card className={styles.panel} title={title}>
+      <p className={styles.chartPeriod}>{periodLabel(data)}</p>
+      <div className={styles.chart}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} title={title} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke={gridColor} strokeDasharray="3 4" />
@@ -81,9 +82,9 @@ function RevenueChart({ data, currency, formatRevenue }) {
 
 function MonthlyActivityChart({ data }) {
   return (
-    <Card className="admin-dashboard__panel" title="New users and enrollments">
-      <p className="admin-dashboard__chart-period">{periodLabel(data)}</p>
-      <div className="admin-dashboard__chart">
+    <Card className={styles.panel} title="New users and enrollments">
+      <p className={styles.chartPeriod}>{periodLabel(data)}</p>
+      <div className={styles.chart}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} title="New users and enrollments by month" margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke={gridColor} strokeDasharray="3 4" />
@@ -113,7 +114,7 @@ function TopCoursesChart({ courses }) {
   }
 
   return (
-    <div className="admin-dashboard__chart admin-dashboard__chart--ranking">
+    <div className={`${styles.chart} ${styles.chartRanking}`}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={courses} layout="vertical" title="Top courses by enrollments">
           <CartesianGrid horizontal={false} stroke={gridColor} strokeDasharray="3 4" />
@@ -129,8 +130,8 @@ function TopCoursesChart({ courses }) {
 
 export function TopCoursesCard({ courses }) {
   return (
-    <Card className="admin-dashboard__panel" title="Top courses by enrollments">
-      <p className="admin-dashboard__chart-period">All time</p>
+    <Card className={styles.panel} title="Top courses by enrollments">
+      <p className={styles.chartPeriod}>All time</p>
       <TopCoursesChart courses={courses} />
     </Card>
   )
@@ -142,7 +143,7 @@ export default function AdminDashboardCharts({ revenueByMonth, newUsersByMonth, 
   const activity = newUsersByMonth.map(({ month, count }) => ({ month, users: count, enrollments: enrollments.get(month) }))
 
   return (
-    <section className="admin-dashboard__charts" aria-label="Platform charts">
+    <section className={styles.charts} aria-label="Platform charts">
       <RevenueChart data={revenuePoints} currency={currency} formatRevenue={formatRevenue} />
       <MonthlyActivityChart data={activity} />
     </section>

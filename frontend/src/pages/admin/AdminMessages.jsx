@@ -7,10 +7,11 @@ import { deleteContactMessage, fetchContactMessages, markContactMessageRead } fr
 import useAdminCollection from '../../features/contactReviews/useAdminCollection'
 import AdminPageHeader from './AdminPageHeader'
 import ModerationTable, { RecordDate, RecordIdentity } from './ModerationTable'
+import styles from './ContactReviews.module.css'
 
 function ReadStatus({ isRead }) {
   return (
-    <span className={`moderation__badge${isRead ? '' : ' moderation__badge--unread'}`}>
+    <span className={isRead ? styles.badge : `${styles.badge} ${styles.badgeUnread}`}>
       {isRead ? 'Read' : 'Unread'}
     </span>
   )
@@ -78,10 +79,10 @@ export default function AdminMessages() {
     {
       key: 'subject', header: 'Message',
       render: (message) => (
-        <div className="moderation__record">
-          <strong className={message.is_read ? 'moderation__subject' : 'moderation__subject moderation__unread'}>{message.subject || '(No subject)'}</strong>
-          <span className="moderation__mobile-detail">{message.name}</span>
-          <p className="moderation__excerpt">{message.message}</p>
+        <div className={styles.record}>
+          <strong className={message.is_read ? styles.subject : `${styles.subject} ${styles.unread}`}>{message.subject || '(No subject)'}</strong>
+          <span className={styles.mobileDetail}>{message.name}</span>
+          <p className={styles.excerpt}>{message.message}</p>
         </div>
       ),
     },
@@ -93,20 +94,20 @@ export default function AdminMessages() {
     { key: 'created_at', header: 'Received', render: (message) => <RecordDate value={message.created_at} dateOnly /> },
     {
       key: 'actions', header: 'Actions',
-      render: (message) => <Button className="moderation__row-action" size="sm" variant="secondary" onClick={() => openMessage(message)}>Open</Button>,
+      render: (message) => <Button className={styles.rowAction} size="sm" variant="secondary" onClick={() => openMessage(message)}>Open</Button>,
     },
   ]
 
   return (
-    <div className="page moderation-page">
-      <AdminPageHeader title="Messages" description="Manage inquiries sent through BeChef’s contact form." />
+    <div className={`page ${styles.page}`}>
+      <AdminPageHeader variant="moderation" title="Messages" description="Manage inquiries sent through BeChef’s contact form." />
       <ModerationTable
         columns={columns}
         collection={messages}
         recordLabel="message"
         emptyMessage={unread ? 'No unread messages.' : 'No messages yet.'}
         filter={
-          <div className="moderation__filter" role="group" aria-label="Show messages">
+          <div className={styles.filter} role="group" aria-label="Show messages">
             <Button variant="ghost" size="sm" aria-pressed={!unread} onClick={() => changeFilter(false)}>All messages</Button>
             <Button variant="ghost" size="sm" aria-pressed={unread} onClick={() => changeFilter(true)}>Unread only</Button>
           </div>
@@ -122,21 +123,21 @@ export default function AdminMessages() {
             <Button variant="danger" disabled={reading} onClick={() => setConfirmingDelete(true)}>Delete message</Button>
           }
         >
-          <div className="stack moderation__details">
-            <div className="moderation__metadata">
+          <div className={`stack ${styles.details}`}>
+            <div className={styles.metadata}>
               <RecordIdentity name={selected.name} detail={selected.email} />
-              <div className="moderation__detail-aside">
+              <div className={styles.detailAside}>
                 <ReadStatus isRead={selected.is_read} />
                 <RecordDate value={selected.created_at} />
               </div>
             </div>
-            <div className="moderation__body-copy">
+            <div className={styles.bodyCopy}>
               <h3>Message</h3>
-              <p className="moderation__text">{selected.message}</p>
+              <p className={styles.text}>{selected.message}</p>
             </div>
             {reading && <p role="status">Marking as read…</p>}
             {readError && (
-              <div className="moderation__error row">
+              <div className={`${styles.error} row`}>
                 <p role="alert">{readError}</p>
                 <Button size="sm" variant="secondary" onClick={() => markRead(selected)}>Try again</Button>
               </div>

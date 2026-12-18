@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Lock, Mail } from "lucide-react";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import Button from "../../components/ui/Button";
-import Card from "../../components/ui/Card";
 import FormInput from "../../components/ui/FormInput";
 import {
   selectAuthError,
@@ -11,6 +11,8 @@ import {
 } from "../../features/auth/authSelectors";
 import { clearAuthError, login } from "../../features/auth/authSlice";
 import { dashboardPath } from "../../features/auth/roles";
+import AuthLayout from "../../layouts/AuthLayout";
+import loginImage from "../../assets/auth/login.jpg";
 
 export default function Login() {
   const dispatch = useAppDispatch();
@@ -18,6 +20,8 @@ export default function Login() {
   const status = useAppSelector(selectAuthStatus);
   const error = useAppSelector(selectAuthError);
   const [form, setForm] = useState({ email: "", password: "" });
+  const [params] = useSearchParams();
+  const returnTo = params.get("returnTo");
 
   // Don't show an old error when the page is opened again.
   useEffect(
@@ -27,7 +31,7 @@ export default function Login() {
     [dispatch],
   );
 
-  if (user) return <Navigate to={dashboardPath(user.role)} replace />;
+  if (user) return <Navigate to={user.role === "student" && /^\/courses\/[1-9]\d*$/.test(returnTo ?? "") ? returnTo : dashboardPath(user.role)} replace />;
 
   const handleChange = (e) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -37,11 +41,24 @@ export default function Login() {
   };
 
   return (
-    <div className="page page--narrow">
-      <Card title="Log in">
+    <AuthLayout
+      image={loginImage}
+      imageAlt="A chef tasting soup in a professional kitchen"
+      eyebrow="Welcome back"
+      quote="Pick up your next lesson where you left off."
+      points={["Video lessons from real chefs", "Earn badges as you learn", "Analyze your dishes with AI"]}
+      title="Log in"
+      subtitle="Sign in to continue learning."
+      footer={
+        <>
+          No account yet? <Link to="/register">Register</Link>
+        </>
+      }
+    >
         <form className="stack" onSubmit={handleSubmit} noValidate>
           <FormInput
             label="Email"
+            icon={<Mail size={18} />}
             type="email"
             name="email"
             value={form.email}
@@ -51,6 +68,8 @@ export default function Login() {
           />
           <FormInput
             label="Password"
+            icon={<Lock size={18} />}
+            revealable
             type="password"
             name="password"
             value={form.password}
@@ -65,10 +84,6 @@ export default function Login() {
             Log in
           </Button>
         </form>
-        <p className="text-muted">
-          No account yet? <Link to="/register">Register</Link>
-        </p>
-      </Card>
-    </div>
+    </AuthLayout>
   );
 }

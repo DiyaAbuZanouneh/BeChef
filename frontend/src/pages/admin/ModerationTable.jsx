@@ -1,5 +1,5 @@
 import { Avatar, Button, DataTable } from '../../components/ui'
-import './ContactReviews.css'
+import styles from './ContactReviews.module.css'
 
 const dateFormatter = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' })
 const dateOnlyFormatter = new Intl.DateTimeFormat('en', { dateStyle: 'medium' })
@@ -13,7 +13,7 @@ export function RecordDate({ value, dateOnly = false }) {
 
 export function RecordIdentity({ name, detail }) {
   return (
-    <div className="moderation__identity">
+    <div className={styles.identity}>
       <Avatar user={{ name }} />
       <div>
         <strong>{name}</strong>
@@ -27,15 +27,15 @@ export default function ModerationTable({ collection, columns, emptyMessage, rec
   const { items, total, loading, error, reload, pagination, perPage, setPerPage } = collection
 
   return (
-    <div className="moderation__table">
-      <div className="moderation__toolbar">
+    <div className={styles.table}>
+      <div className={styles.toolbar}>
         {filter}
-        <p className="moderation__count" aria-live="polite">
+        <p className={styles.count} aria-live="polite">
           {total !== null && `${total.toLocaleString('en')} ${recordLabel}${total === 1 ? '' : 's'}`}
         </p>
       </div>
       {error ? (
-        <div className="moderation__error row">
+        <div className={`${styles.error} row`}>
           <p role="alert">{error.message}</p>
           <Button size="sm" variant="secondary" onClick={reload}>Try again</Button>
         </div>
@@ -47,7 +47,7 @@ export default function ModerationTable({ collection, columns, emptyMessage, rec
           emptyMessage={emptyMessage}
           pagination={pagination}
           paginationControl={
-            <label className="moderation__page-size">
+            <label className={styles.pageSize}>
               Rows
               <select aria-label="Rows per page" value={perPage} onChange={(event) => setPerPage(Number(event.target.value))}>
                 {pageSizes.map((size) => <option key={size} value={size}>{size}</option>)}

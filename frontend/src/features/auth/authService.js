@@ -6,6 +6,9 @@ export const authService = {
   login: (credentials) =>
     axiosClient.post('/login', credentials).then((r) => r.data),
 
+  adminLogin: (credentials) =>
+    axiosClient.post('/admin/login', credentials).then((r) => r.data),
+
   register: (payload) =>
     axiosClient.post('/register', payload, {
       headers: {

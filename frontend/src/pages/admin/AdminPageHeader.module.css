@@ -1,0 +1,57 @@
+.header {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header h1 {
+  font-size: clamp(var(--text-xl), 3.6vw, var(--text-2xl));
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.header p {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 768px) {
+  .header {
+    margin-bottom: var(--space-6);
+    padding-bottom: var(--space-5);
+  }
+}
+
+.header.moderation {
+  padding: clamp(var(--space-4), 4cqi, var(--space-6));
+  border: 1px solid var(--color-brand-100);
+  border-inline-start: 3px solid var(--color-brand-600);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(110deg, var(--color-brand-50), var(--color-surface) 75%);
+}
+
+:global(.dash):has(.workspace) :global(.dash__sidebar) {
+  background: var(--color-brand-700);
+  border-right: 0;
+}
+
+:global(.dash):has(.workspace) :global(.dash__brand) {
+  border-color: color-mix(in srgb, var(--color-surface) 25%, transparent);
+  color: var(--color-surface);
+}
+
+:global(.dash):has(.workspace) :global(.dash__link) { color: var(--color-brand-50); }
+
+:global(.dash):has(.workspace) :global(.dash__link):hover {
+  background: color-mix(in srgb, var(--color-text) 15%, transparent);
+}
+
+:global(.dash):has(.workspace) :global(.dash__link):global(.active) {
+  background: var(--color-surface);
+  color: var(--color-brand-700);
+  font-weight: 650;
+}
+
+:global(.dash):has(.workspace) :global(.dash__sidebar) :focus-visible { outline-color: var(--color-surface); }

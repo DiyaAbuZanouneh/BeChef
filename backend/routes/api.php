@@ -19,6 +19,14 @@ use App\Http\Controllers\Chef\LessonController;
 use App\Http\Controllers\Chef\ProfileController as ChefProfileController;
 use App\Http\Controllers\Chef\RecipeController;
 use App\Http\Controllers\ContactMessageController;
+use App\Http\Controllers\PublicCategoryController;
+use App\Http\Controllers\FeaturedCourseController;
+use App\Http\Controllers\FeaturedChefController;
+use App\Http\Controllers\PublicChefController;
+use App\Http\Controllers\PublicChefProfileController;
+use App\Http\Controllers\Chef\CoverImageController;
+use App\Http\Controllers\PublicCourseController;
+use App\Http\Controllers\PublicCourseDetailsController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +38,18 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/categories', [PublicCategoryController::class, 'index']);
+Route::get('/courses/featured', [FeaturedCourseController::class, 'index']);
+Route::get('/courses', [PublicCourseController::class, 'index']);
+Route::get('/courses/chefs', [PublicCourseController::class, 'chefs']);
+Route::get('/courses/{id}', [PublicCourseDetailsController::class, 'show'])->whereNumber('id');
+Route::get('/courses/{id}/reviews', [PublicCourseDetailsController::class, 'reviews'])->whereNumber('id');
+Route::get('/chefs/featured', [FeaturedChefController::class, 'index']);
+Route::get('/chefs', [PublicChefController::class, 'index']);
+Route::get('/chefs/{id}', [PublicChefProfileController::class, 'show'])->whereNumber('id');
+Route::get('/chefs/{id}/courses', [PublicChefProfileController::class, 'courses'])->whereNumber('id');
+Route::get('/chefs/{id}/reviews', [PublicChefProfileController::class, 'reviews'])->whereNumber('id');
+Route::post('/admin/login', [AuthController::class, 'adminLogin']);
 Route::post('/contact', [ContactMessageController::class, 'store'])->middleware('throttle:contact');
 
 /*
@@ -124,6 +144,7 @@ Route::prefix('student')
         ]));
 
         Route::post('/chef-application', [ChefApplicationController::class, 'store']);
+        Route::put('/courses/{id}/review', [PublicCourseDetailsController::class, 'saveReview'])->whereNumber('id');
     });
 
 /*
@@ -138,6 +159,8 @@ Route::prefix('chef')
         Route::get('/ping', fn () => response()->json([
             'message' => 'chef ok',
         ]));
+        Route::post('/profile/cover', [CoverImageController::class, 'store']);
+        Route::delete('/profile/cover', [CoverImageController::class, 'destroy']);
 
         Route::get('/dashboard', [ChefDashboardController::class, 'show']);
 

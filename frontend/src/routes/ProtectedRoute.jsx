@@ -22,7 +22,11 @@ export default function ProtectedRoute({ allowedRoles }) {
   // After a page refresh we wait for /api/me before deciding anything.
   if (!sessionChecked) return <p className="page-message">Loading...</p>
 
-  if (!isAuthenticated) return <Navigate to="/login" state={{ from: location }} replace />
+  if (!isAuthenticated) {
+    // Admin pages send visitors to the separate admin login.
+    const loginPath = allowedRoles?.includes('admin') ? '/admin/login' : '/login'
+    return <Navigate to={loginPath} state={{ from: location }} replace />
+  }
 
   if (allowedRoles && !allowedRoles.includes(role)) {
     return <Navigate to={dashboardPath(role)} replace />

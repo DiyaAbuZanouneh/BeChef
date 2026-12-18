@@ -5,18 +5,21 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\User;
+use App\Services\FileUploader;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\File;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class ChefSeeder extends Seeder
 {
     public function run(): void
     {
-        $categories = Category::pluck('id', 'name');
-
         $chefs = [
             [
                 'name' => 'Chef Layla',
                 'email' => 'layla@bechef.test',
+                'avatar' => 'layla.jpg', // Anna Shvets, Pexels 5964621
                 'specialty' => 'Desserts',
                 'bio' => 'Pastry chef with 10 years of experience in classic and modern desserts.',
                 'courses' => [
@@ -27,6 +30,7 @@ class ChefSeeder extends Seeder
             [
                 'name' => 'Chef Omar',
                 'email' => 'omar@bechef.test',
+                'avatar' => 'omar.jpg', // cottonbro studio, Pexels 7219631
                 'specialty' => 'Middle Eastern cuisine',
                 'bio' => 'Home-style Levantine cooking, from everyday meals to festive tables.',
                 'courses' => [
@@ -34,13 +38,38 @@ class ChefSeeder extends Seeder
                     ['title' => 'Healthy Weeknight Dinners', 'category' => 'Healthy', 'price' => 19.99],
                 ],
             ],
+            [
+                'name' => 'Chef Ahmad',
+                'email' => 'Ahmad@bechef.test',
+                'avatar' => 'Ahmad.jpg', // Ali Soheil, Pexels 40863548
+                'specialty' => 'Middle Eastern cuisine',
+                'bio' => 'Home-style Levantine cooking, from everyday meals to festive tables.',
+                'courses' => [
+                    ['title' => 'Levantine Home Cooking', 'category' => 'Middle Eastern', 'price' => 32.99],
+                    ['title' => 'Healthy Weeknight Dinners', 'category' => 'Healthy', 'price' => 18.99],
+                ],
+            ],
         ];
 
+        if (getenv('BECHEF_CHEF_AVATARS_ONLY') === '1') {
+            foreach ($chefs as $data) {
+                $chef = User::query()->where('role', 'chef')->where('email', $data['email'])->first();
+                if ($chef) {
+                    $this->seedAvatar($chef, $data['avatar']);
+                }
+            }
+
+            return;
+        }
+
+        $categories = Category::pluck('id', 'name');
         foreach ($chefs as $data) {
             $chef = User::updateOrCreate(
                 ['email' => $data['email']],
                 ['name' => $data['name'], 'password' => 'password', 'role' => 'chef'],
             );
+
+            $this->seedAvatar($chef, $data['avatar']);
 
             $chef->chefProfile()->updateOrCreate([], [
                 'specialty' => $data['specialty'],
@@ -65,6 +94,28 @@ class ChefSeeder extends Seeder
                 $this->seedRecipes($course);
             }
         }
+    }
+
+    private function seedAvatar(User $chef, string $filename): void
+    {
+        $folder = 'avatars/seed';
+        $path = $folder.'/'.$filename;
+        if ($chef->avatar && $chef->avatar !== $path) {
+            return;
+        }
+
+        $disk = Storage::disk(FileUploader::DISK);
+        if (! $disk->exists($path)) {
+            $source = __DIR__.'/assets/chefs/'.$filename;
+            if (! is_readable($source) || ! $disk->putFileAs($folder, new File($source), $filename)) {
+                throw new RuntimeException("Unable to copy the chef seed portrait: {$filename}");
+            }
+        }
+
+        // Guard against overwriting a concurrent upload and update only the avatar column.
+        User::query()->whereKey($chef->id)->where(function ($query) {
+            $query->whereNull('avatar')->orWhere('avatar', '');
+        })->toBase()->update(['avatar' => $path]);
     }
 
     private function seedLessons(Course $course): void

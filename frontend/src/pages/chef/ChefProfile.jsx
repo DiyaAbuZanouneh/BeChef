@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Award, BadgeCheck, BookOpen, CalendarDays, ChefHat, ExternalLink, FileText, Info, ListVideo, Mail, Pencil, Plus, Users, UtensilsCrossed } from 'lucide-react'
 import { useAppDispatch } from '../../app/hooks'
-import { Button, FormInput, ImageUpload } from '../../components/ui'
+import { Button, FormInput, ImageUpload, notify } from '../../components/ui'
 import coverPhoto from '../../assets/home/preparation.jpg'
 import { fetchMe } from '../../features/auth/authSlice'
 import { chefProfileService } from '../../features/chefCourses/chefProfileService'
@@ -64,6 +64,7 @@ export default function ChefProfile() {
 
     try {
       await chefProfileService.update(payload)
+      notify.success('Profile updated.')
       dispatch(fetchMe()) // refresh the name and avatar shown in the top bar
       setEditing(false)
       setReload((count) => count + 1)
@@ -91,7 +92,7 @@ export default function ChefProfile() {
 
   if (status === 'loading') {
     return (
-      <div className="page chef-profile" aria-busy="true">
+      <div className="page chef-account" aria-busy="true">
         <div className="dash-skeleton" style={{ height: '22rem' }} />
         <div className="dash-skeleton" style={{ height: '4rem' }} />
         <div className="dash-skeleton" style={{ height: '12rem' }} />
@@ -101,7 +102,7 @@ export default function ChefProfile() {
 
   if (status === 'failed') {
     return (
-      <div className="page chef-profile">
+      <div className="page chef-account">
         <div className="profile-message" role="alert">
           <h2>Could not load your profile</h2>
           <p>Check your connection and try again.</p>
@@ -113,7 +114,7 @@ export default function ChefProfile() {
 
   if (editing) {
     return (
-      <div className="page chef-profile">
+      <div className="page chef-account">
         <form className="profile-edit fade-in" onSubmit={save} noValidate>
           <h2><Pencil size={20} aria-hidden="true" />Edit profile</h2>
           <ImageUpload label="Profile photo" value={profile.avatar_url} onChange={(file) => setForm({ ...form, avatar: file })} error={fieldError('avatar')} />
@@ -139,7 +140,7 @@ export default function ChefProfile() {
   ]
 
   return (
-    <div className="page chef-profile">
+    <div className="page chef-account">
       <header className="profile-hero fade-in">
         <div className="profile-hero__cover" style={{ backgroundImage: `url(${coverPhoto})` }}>
           <div className="profile-hero__edit">
