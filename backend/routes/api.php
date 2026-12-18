@@ -29,6 +29,7 @@ use App\Http\Controllers\PublicChefProfileController;
 use App\Http\Controllers\Chef\CoverImageController;
 use App\Http\Controllers\PublicCourseController;
 use App\Http\Controllers\PublicCourseDetailsController;
+use App\Http\Controllers\PublicStatsController;
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 
 use Illuminate\Support\Facades\Route;
@@ -42,6 +43,7 @@ use Illuminate\Support\Facades\Route;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::get('/categories', [PublicCategoryController::class, 'index']);
+Route::get('/stats', [PublicStatsController::class, 'show']);
 Route::get('/courses/featured', [FeaturedCourseController::class, 'index']);
 Route::get('/courses', [PublicCourseController::class, 'index']);
 Route::get('/courses/chefs', [PublicCourseController::class, 'chefs']);

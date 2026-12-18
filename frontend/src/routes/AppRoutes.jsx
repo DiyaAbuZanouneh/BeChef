@@ -7,6 +7,7 @@ import ProtectedRoute from './ProtectedRoute'
 import ComingSoon from '../pages/ComingSoon'
 
 // Public pages
+import About from "../pages/public/About";
 import Contact from '../pages/public/Contact'
 import CourseDetails from '../pages/public/CourseDetails'
 import Courses from '../pages/public/Courses'
@@ -52,7 +53,7 @@ export default function AppRoutes() {
         <Route path="/courses/:id" element={<CourseDetails />} />
         <Route path="/chefs" element={<Chefs />} />
         <Route path="/chefs/:id" element={<PublicChefProfile />} />
-        <Route path="/about" element={<ComingSoon />} />
+        <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/analyze" element={<ComingSoon />} />
         <Route path="/login" element={<Login />} />
