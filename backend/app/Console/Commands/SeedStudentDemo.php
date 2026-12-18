@@ -56,11 +56,10 @@ class SeedStudentDemo extends Command
                 ['amount_paid' => $course->price ?? 0],
             );
 
-            // First course: finished. Second: started. Third: not started.
+            // First two courses: finished (enough lessons for a badge). Third: started with one lesson.
             $lessons = match ($index) {
-                0 => $course->lessons,
-                1 => $course->lessons->take(1),
-                default => collect(),
+                0, 1 => $course->lessons,
+                default => $course->lessons->take(1),
             };
 
             foreach ($lessons as $lesson) {
