@@ -42,3 +42,16 @@
 @media (max-width: 639px) {
   .student-top__logout-text { display: none; }
 }
+
+/* Collapsed rail tooltip. A global [data-tip] rule also sets `bottom`, which together with the rail's
+   `top: 50%` squashed the tooltip to a text-less bar, so reset the leftovers here. */
+.chef-shell--student .chef-side [data-tip]::after {
+  bottom: auto;
+  height: auto;
+  line-height: 1.4;
+  font-weight: 600;
+  opacity: 1;
+  visibility: visible;
+  z-index: var(--z-modal);
+  box-shadow: var(--shadow-md);
+}

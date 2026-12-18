@@ -19,8 +19,8 @@
 
 .notif__badge {
   position: absolute;
-  inset-block-start: 0.1rem;
-  inset-inline-end: 0.05rem;
+  inset-block-start: -0.35rem;
+  inset-inline-end: -0.6rem;
   min-width: 1.15rem;
   height: 1.15rem;
   padding-inline: 0.28rem;
