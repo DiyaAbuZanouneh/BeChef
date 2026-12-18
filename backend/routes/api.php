@@ -164,6 +164,7 @@ Route::prefix('student')
         Route::get('/profile', [StudentProfileController::class, 'show']);
         Route::get('/dashboard', [MyLearningController::class, 'dashboard']);
         Route::get('/courses', [MyLearningController::class, 'courses']);
+        Route::get('/badges', [MyLearningController::class, 'badges']);
         Route::post('/chef-application', [ChefApplicationController::class, 'store']);
         Route::put('/courses/{id}/review', [PublicCourseDetailsController::class, 'saveReview'])->whereNumber('id');
         Route::get('/courses/{id}/learn', [StudentCoursePlayerController::class, 'show'])->whereNumber('id');

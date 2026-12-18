@@ -44,6 +44,7 @@ import CourseRecipes from '../pages/chef/CourseRecipes'
 import StudentDashboard from '../pages/student/StudentDashboard'
 import CoursePlayer from '../pages/student/CoursePlayer'
 import StudentCourses from '../pages/student/StudentCourses'
+import MyBadges from '../pages/student/MyBadges'
 
 // Profile of the signed-in user, shared by all three roles
 import MyProfile from '../pages/profile/MyProfile'
@@ -107,6 +108,7 @@ export default function AppRoutes() {
         <Route path="/student" element={<DashboardLayout />}>
           <Route index element={<StudentDashboard />} />
           <Route path="courses" element={<StudentCourses />} />
+          <Route path="badges" element={<MyBadges />} />
           <Route path="profile" element={<MyProfile />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="analyze" element={<ComingSoon />} />

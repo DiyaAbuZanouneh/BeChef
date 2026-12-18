@@ -155,4 +155,46 @@ class MyLearningTest extends TestCase
         $this->assertNull($data['continue']);
         $this->assertSame([], $data['recent_badges']);
     }
+
+    public function test_badges_list_earned_first_and_show_progress_for_the_rest(): void
+    {
+        $student = User::factory()->student()->create();
+        $course = $this->course('Pasta');
+        $lessons = collect([600, 600, 600])->map(fn ($seconds) => $this->lesson($course, $seconds));
+        Enrollment::create(['user_id' => $student->id, 'course_id' => $course->id, 'amount_paid' => 0]);
+        foreach ($lessons->take(2) as $lesson) {
+            LessonCompletion::create(['user_id' => $student->id, 'lesson_id' => $lesson->id]);
+        }
+
+        $first = Badge::create(['name' => 'First steps', 'description' => 'Finish 1 lesson', 'icon' => '🥇', 'type' => 'lessons_count', 'threshold' => 1]);
+        Badge::create(['name' => 'Five lessons', 'description' => 'Finish 5 lessons', 'icon' => '🔥', 'type' => 'lessons_count', 'threshold' => 5]);
+        Badge::create(['name' => 'One hour', 'description' => '60 minutes', 'icon' => '⏱', 'type' => 'watch_minutes', 'threshold' => 60]);
+        UserBadge::create(['user_id' => $student->id, 'badge_id' => $first->id]);
+
+        $data = $this->actingAs($student, 'sanctum')->getJson('/api/student/badges')->assertOk()->json('data');
+
+        $this->assertSame(1, $data['earned_count']);
+        $this->assertSame(3, $data['total']);
+        $byName = collect($data['badges'])->keyBy('name');
+
+        $this->assertTrue($byName['First steps']['earned']);
+        $this->assertSame(100, $byName['First steps']['percentage']);
+        $this->assertSame('First steps', $data['badges'][0]['name']);   // earned comes first
+        $this->assertFalse($byName['Five lessons']['earned']);
+        $this->assertSame(2, $byName['Five lessons']['progress']);       // 2 of 5 lessons
+        $this->assertSame(40, $byName['Five lessons']['percentage']);
+        $this->assertSame(20, $byName['One hour']['progress']);          // 2 lessons x 10 min
+        $this->assertSame(33, $byName['One hour']['percentage']);
+        $this->assertSame('Five lessons', $data['badges'][1]['name']);   // closest locked badge next
+    }
+
+    public function test_badges_endpoint_is_for_students_only_and_works_without_badges(): void
+    {
+        $this->getJson('/api/student/badges')->assertUnauthorized();
+        $this->actingAs(User::factory()->chef()->create(), 'sanctum')->getJson('/api/student/badges')->assertForbidden();
+
+        $student = User::factory()->student()->create();
+        $this->actingAs($student, 'sanctum')->getJson('/api/student/badges')
+            ->assertOk()->assertJsonPath('data.total', 0)->assertJsonPath('data.badges', []);
+    }
 }

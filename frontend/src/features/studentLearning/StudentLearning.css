@@ -77,3 +77,22 @@
 @media (max-width: 640px) {
   .sl-continue .sl-card { grid-template-columns: 1fr; }
 }
+
+.sl-hint { color: var(--color-text-muted); }
+.sl-hint a { color: var(--color-brand-600); font-weight: 600; }
+
+.sl-medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--space-4); }
+.sl-medal {
+  display: grid; justify-items: center; align-content: start; gap: var(--space-2); padding: var(--space-5) var(--space-4);
+  text-align: center; background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+}
+.sl-medal .sl-progress { width: 100%; }
+.sl-medal__icon {
+  display: grid; place-items: center; width: 4rem; height: 4rem; font-size: 2rem; border-radius: 50%;
+  background: var(--color-bg); filter: grayscale(1); opacity: 0.55;
+}
+.sl-medal__desc, .sl-medal__state { color: var(--color-text-muted); font-size: var(--text-sm); }
+.sl-medal--earned { border-color: var(--color-brand-500); background: var(--color-brand-50); }
+.sl-medal--earned .sl-medal__icon { filter: none; opacity: 1; background: var(--color-surface); box-shadow: var(--shadow-sm); }
+.sl-medal--earned .sl-medal__state { color: var(--color-brand-700); font-weight: 600; }

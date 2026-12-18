@@ -11,6 +11,11 @@ export const studentLearningService = {
     const { data } = await axiosClient.get('/student/courses', { signal, params: { status: status || undefined } })
     return data.data
   },
+  // Every badge with earned state and progress toward it.
+  async badges(signal) {
+    const { data } = await axiosClient.get('/student/badges', { signal })
+    return data.data
+  },
 }
 
 /** Where the "Continue" button goes: the player, on the next unfinished lesson. */
