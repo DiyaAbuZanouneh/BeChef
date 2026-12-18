@@ -22,6 +22,8 @@ use App\Http\Controllers\PublicCategoryController;
 use App\Http\Controllers\FeaturedCourseController;
 use App\Http\Controllers\FeaturedChefController;
 use App\Http\Controllers\PublicChefController;
+use App\Http\Controllers\PublicChefProfileController;
+use App\Http\Controllers\Chef\CoverImageController;
 use App\Http\Controllers\PublicCourseController;
 use App\Http\Controllers\PublicCourseDetailsController;
 
@@ -43,6 +45,9 @@ Route::get('/courses/{id}', [PublicCourseDetailsController::class, 'show'])->whe
 Route::get('/courses/{id}/reviews', [PublicCourseDetailsController::class, 'reviews'])->whereNumber('id');
 Route::get('/chefs/featured', [FeaturedChefController::class, 'index']);
 Route::get('/chefs', [PublicChefController::class, 'index']);
+Route::get('/chefs/{id}', [PublicChefProfileController::class, 'show'])->whereNumber('id');
+Route::get('/chefs/{id}/courses', [PublicChefProfileController::class, 'courses'])->whereNumber('id');
+Route::get('/chefs/{id}/reviews', [PublicChefProfileController::class, 'reviews'])->whereNumber('id');
 Route::post('/admin/login', [AuthController::class, 'adminLogin']);
 Route::post('/contact', [ContactMessageController::class, 'store'])->middleware('throttle:contact');
 
@@ -153,6 +158,8 @@ Route::prefix('chef')
         Route::get('/ping', fn () => response()->json([
             'message' => 'chef ok',
         ]));
+        Route::post('/profile/cover', [CoverImageController::class, 'store']);
+        Route::delete('/profile/cover', [CoverImageController::class, 'destroy']);
 
         Route::prefix('courses/{course}/lessons')->controller(LessonController::class)->group(function () {
             Route::get('/', 'index');
