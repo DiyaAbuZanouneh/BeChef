@@ -1,36 +1,37 @@
 import { useState } from 'react'
-import { useAppDispatch } from '../../app/hooks'
-import { Button, Card, FormInput } from '../../components/ui'
+import { Link } from 'react-router-dom'
+import { CheckCircle2, Send } from 'lucide-react'
+import { useAppDispatch, useAppSelector } from '../../app/hooks'
+import { Button, FormInput } from '../../components/ui'
+import { selectUser } from '../../features/auth/authSelectors'
 import { sendContactMessage } from '../../features/contactReviews/contactReviewsSlice'
+import AuthLayout from '../../layouts/AuthLayout'
+import kitchen from '../../assets/home/cooking.jpg'
 import styles from './Contact.module.css'
 
-const fields = [
-  { name: 'name', label: 'Name', autoComplete: 'name', required: true, maxLength: 150 },
-  { name: 'email', label: 'Email', type: 'email', autoComplete: 'email', required: true, maxLength: 190 },
-  { name: 'subject', label: 'Subject', hint: 'Optional', maxLength: 200 },
-  { name: 'message', label: 'Message', as: 'textarea', rows: 5, required: true, maxLength: 5000 },
-]
+const TOPICS = ['Course question', 'Account help', 'Payments', 'Become a chef', 'Something else']
+const MAX_MESSAGE = 5000
 
 export default function Contact() {
   const dispatch = useAppDispatch()
+  const user = useAppSelector(selectUser)
+  const [values, setValues] = useState({ name: user?.name ?? '', email: user?.email ?? '', subject: '', message: '' })
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
-  const [confirmation, setConfirmation] = useState('')
+  const [sent, setSent] = useState(false)
+
+  const change = (event) => setValues((previous) => ({ ...previous, [event.target.name]: event.target.value }))
+  const fieldError = (name) => error?.errors?.[name]?.[0]
 
   async function handleSubmit(event) {
     event.preventDefault()
     if (sending) return
-
-    const form = event.currentTarget
-    const payload = Object.fromEntries(new FormData(form))
     setSending(true)
     setError(null)
-    setConfirmation('')
 
     try {
-      const response = await dispatch(sendContactMessage(payload)).unwrap()
-      form.reset()
-      setConfirmation(response.message)
+      await dispatch(sendContactMessage(values)).unwrap()
+      setSent(true)
     } catch (failure) {
       setError(failure)
     } finally {
@@ -38,33 +39,73 @@ export default function Contact() {
     }
   }
 
-  return (
-    <div className={`page ${styles.page}`}>
-      <div className={styles.layout}>
-        <header className={styles.intro}>
-          <h1>Contact us</h1>
-          <p>Have a question about a course, your account, or applying to teach? Send a message to the BeChef team.</p>
-        </header>
+  function writeAnother() {
+    setValues((previous) => ({ ...previous, subject: '', message: '' }))
+    setSent(false)
+  }
 
-        <Card className={styles.card}>
-          <div className={styles.formHeading}>
-            <h2>Send a message</h2>
-            <p>Use an email address where we can reach you.</p>
+  const footer = (
+    <>
+      Looking for a quick answer? <Link to="/faq">Read the FAQ</Link> · Want to teach? <Link to="/register">Apply as a chef</Link>
+    </>
+  )
+
+  return (
+    <AuthLayout
+      wide
+      image={kitchen}
+      eyebrow="Contact us"
+      quote="Questions, ideas or feedback? Our team is here to help you cook with confidence."
+      points={['We read every message', 'Most replies within two business days', 'Help with courses, accounts and payments']}
+      title={sent ? 'Message sent' : 'Get in touch'}
+      subtitle={sent ? undefined : 'Fields marked with * are required.'}
+      footer={footer}
+    >
+      {sent ? (
+        <div className={styles.sent} role="status">
+          <CheckCircle2 size={48} aria-hidden="true" />
+          <p>Thank you, {values.name.split(' ')[0] || 'friend'}. We will reply to <strong>{values.email}</strong> as soon as we can.</p>
+          <div className={styles.sentActions}>
+            <Link className="btn btn--primary" to="/courses">Browse courses</Link>
+            <Button variant="secondary" onClick={writeAnother}>Send another message</Button>
           </div>
-          <form className={styles.form} onSubmit={handleSubmit}>
-            {fields.map(({ name, ...field }) => (
-              <div className={name === 'name' || name === 'email' ? undefined : styles.wide} key={name}>
-                <FormInput name={name} {...field} disabled={sending} error={error?.errors?.[name]?.[0]} />
-              </div>
-            ))}
-            <div className={`${styles.wide} ${styles.actions}`}>
-              {error && <p role="alert" className={`${styles.feedback} ${styles.feedbackError}`}>{error.message}</p>}
-              {confirmation && <p role="status" className={`${styles.feedback} ${styles.feedbackSuccess}`}>{confirmation}</p>}
-              <Button type="submit" loading={sending}>Send message</Button>
+        </div>
+      ) : (
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <div className={styles.wide}>
+            <p className={styles.topicLabel} id="topic-label">What is this about?</p>
+            <div className={styles.topics} role="group" aria-labelledby="topic-label">
+              {TOPICS.map((topic) => (
+                <button
+                  key={topic}
+                  type="button"
+                  aria-pressed={values.subject === topic}
+                  className={`${styles.topic}${values.subject === topic ? ` ${styles.topicActive}` : ''}`}
+                  onClick={() => setValues((previous) => ({ ...previous, subject: previous.subject === topic ? '' : topic }))}
+                  disabled={sending}
+                >
+                  {topic}
+                </button>
+              ))}
             </div>
-          </form>
-        </Card>
-      </div>
-    </div>
+          </div>
+
+          <FormInput label="Name *" name="name" autoComplete="name" required maxLength={150} value={values.name} onChange={change} disabled={sending} error={fieldError('name')} />
+          <FormInput label="Email *" name="email" type="email" autoComplete="email" required maxLength={190} value={values.email} onChange={change} disabled={sending} error={fieldError('email')} />
+          <div className={styles.wide}>
+            <FormInput label="Subject" name="subject" maxLength={200} placeholder="Optional" value={values.subject} onChange={change} disabled={sending} error={fieldError('subject')} />
+          </div>
+          <div className={styles.wide}>
+            <FormInput label="Message *" name="message" as="textarea" rows={5} required maxLength={MAX_MESSAGE} placeholder="Tell us how we can help" value={values.message} onChange={change} disabled={sending} error={fieldError('message')} />
+            <p className={styles.counter} aria-live="polite">{values.message.length} / {MAX_MESSAGE}</p>
+          </div>
+
+          <div className={`${styles.wide} ${styles.actions}`}>
+            {error && <p role="alert" className={styles.feedbackError}>{error.message}</p>}
+            <Button type="submit" loading={sending} block><Send size={16} aria-hidden="true" /> Send message</Button>
+          </div>
+        </form>
+      )}
+    </AuthLayout>
   )
 }
