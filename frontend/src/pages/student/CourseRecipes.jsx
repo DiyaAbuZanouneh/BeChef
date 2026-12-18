@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BookOpen, Clock3, ListOrdered, Printer, RotateCcw, ShoppingBasket, X } from "lucide-react";
 import axiosClient from "../../api/axiosClient";
 import Button from "../../components/ui/Button";
 import Loader from "../../components/ui/Loader";
 import placeholder from "../../assets/home/category-placeholder.svg";
+import { toggleChecklistItem } from "./recipeChecklistState";
 import "./CourseRecipes.css";
 
 function RecipeImage({ src, alt, print = false }) {
@@ -18,9 +19,7 @@ function RecipeChecklist({ items, checked, setChecked, instructions = false }) {
   const List = instructions ? "ol" : "ul";
 
   function toggle(index) {
-    setChecked((previous) => previous.includes(index)
-      ? previous.filter((item) => item !== index)
-      : [...previous, index]);
+    setChecked((previous) => toggleChecklistItem(previous, index));
   }
 
   return <section className="recipe-checklist">
@@ -176,7 +175,7 @@ function RecipeDrawer({ course, recipeId, onClose }) {
 
 export default function CourseRecipes({ course, recipes }) {
   const [selected, setSelected] = useState(null);
-  const closeDrawer = useRef(() => setSelected(null));
+  const closeDrawer = useCallback(() => setSelected(null), []);
 
   return <>
     <h2>Course Recipes</h2>
@@ -194,6 +193,6 @@ export default function CourseRecipes({ course, recipes }) {
         <Button size="sm" variant="ghost" onClick={() => setSelected(recipe.id)}>View Recipe →</Button>
       </li>)}
     </ul>
-    {selected != null && <RecipeDrawer key={selected} course={course} recipeId={selected} onClose={closeDrawer.current} />}
+    {selected != null && <RecipeDrawer key={selected} course={course} recipeId={selected} onClose={closeDrawer} />}
   </>;
 }
