@@ -4,7 +4,6 @@ import { ChefHat, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import NotificationBell from "../components/notifications/NotificationBell";
 import Avatar from "../components/ui/Avatar";
-import Button from "../components/ui/Button";
 import { selectUser } from "../features/auth/authSelectors";
 import { logout } from "../features/auth/authSlice";
 // Same sidebar and top bar styles as the chef shell, repainted orange in BrandShell.css.
@@ -135,10 +134,10 @@ export default function BrandShell({ rootPath, navGroups, accountPages, collapse
               <span className="chef-chip__hint">View profile</span>
             </span>
           </NavLink>
-          <Button size="sm" variant="secondary" className="brand-top__logout" onClick={handleLogout} aria-label="Log out">
-            <LogOut size={16} aria-hidden="true" />
-            <span className="brand-top__logout-text">Log out</span>
-          </Button>
+          <button type="button" className="brand-logout" onClick={handleLogout}>
+            <LogOut size={18} aria-hidden="true" />
+            <span className="brand-logout__text">Log out</span>
+          </button>
         </header>
         <div className="chef-content">
           <Outlet />
