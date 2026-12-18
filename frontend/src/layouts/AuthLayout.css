@@ -19,6 +19,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  overflow: clip; /* clip cannot be scrolled by autofocus, hidden can */
   padding: var(--space-4);
   background:
     radial-gradient(900px 500px at 90% -10%, rgb(249 115 22 / 0.12), transparent 70%),
@@ -296,3 +297,7 @@
   border-radius: 14px;
 }
 .auth-notice svg { flex: none; color: var(--color-brand-600); }
+
+/* "Forgot your password?" under the login password field */
+.auth-forgot { margin: calc(var(--space-2) * -1) 0 0; font-size: var(--text-sm); text-align: right; }
+.auth-forgot a { color: var(--color-brand-600); font-weight: 600; }

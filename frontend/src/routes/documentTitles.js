@@ -14,6 +14,7 @@ const TITLES = [
   [/^\/analyze$/, 'AI Food Analyzer'],
   [/^\/login$/, 'Log in'],
   [/^\/register$/, 'Create your account'],
+  [/^\/forgot-password$/, 'Reset your password'],
   [/^\/admin\/login$/, 'Admin log in'],
 
   [/^\/admin\/?$/, 'Admin dashboard'],

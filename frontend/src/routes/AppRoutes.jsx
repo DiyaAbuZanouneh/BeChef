@@ -19,6 +19,7 @@ import PublicChefProfile from '../pages/public/ChefProfile'
 import Chefs from '../pages/public/Chefs'
 import Home from '../pages/public/Home'
 import AdminLogin from '../pages/public/AdminLogin'
+import ForgotPassword from '../pages/public/ForgotPassword'
 import Login from '../pages/public/Login'
 import NotFound from '../pages/public/NotFound'
 import Register from '../pages/public/Register'
@@ -69,6 +70,7 @@ export default function AppRoutes() {
         <Route path="/analyze" element={<AnalyzerIntroduction />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/ui-demo" element={<UiDemo />} />
         <Route path="*" element={<NotFound />} />

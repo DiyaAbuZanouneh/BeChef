@@ -79,6 +79,7 @@ export default function Login() {
             autoComplete="current-password"
             error={error?.errors?.password?.[0]}
           />
+          <p className="auth-forgot"><Link to="/forgot-password">Forgot your password?</Link></p>
           {error && Object.keys(error.errors ?? {}).length === 0 && (
             <p className="field__error">{error.message}</p>
           )}

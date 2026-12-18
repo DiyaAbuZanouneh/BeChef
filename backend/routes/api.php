@@ -22,6 +22,7 @@ use App\Http\Controllers\Chef\ProfileController as ChefProfileController;
 use App\Http\Controllers\Chef\RecipeController;
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Student\MyLearningController;
 use App\Http\Controllers\PublicCategoryController;
 use App\Http\Controllers\FeaturedCourseController;
@@ -61,6 +62,9 @@ Route::get('/chefs/{id}', [PublicChefProfileController::class, 'show'])->whereNu
 Route::get('/chefs/{id}/courses', [PublicChefProfileController::class, 'courses'])->whereNumber('id');
 Route::get('/chefs/{id}/reviews', [PublicChefProfileController::class, 'reviews'])->whereNumber('id');
 Route::post('/admin/login', [AuthController::class, 'adminLogin']);
+Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:password-reset-request');
+Route::post('/forgot-password/verify', [PasswordResetController::class, 'verify'])->middleware('throttle:password-reset');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:password-reset');
 Route::post('/contact', [ContactMessageController::class, 'store'])->middleware('throttle:contact');
 
 /*
