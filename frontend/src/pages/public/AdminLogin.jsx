@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
+import { Lock, Mail, ShieldCheck } from "lucide-react";
 import { Navigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import Button from "../../components/ui/Button";
-import Card from "../../components/ui/Card";
 import FormInput from "../../components/ui/FormInput";
 import {
   selectAuthError,
@@ -11,6 +11,8 @@ import {
 } from "../../features/auth/authSelectors";
 import { adminLogin, clearAuthError } from "../../features/auth/authSlice";
 import { dashboardPath } from "../../features/auth/roles";
+import AuthLayout from "../../layouts/AuthLayout";
+import adminImage from "../../assets/auth/admin.jpg";
 
 export default function AdminLogin() {
   const dispatch = useAppDispatch();
@@ -36,11 +38,24 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="page page--narrow">
-      <Card title="Admin login">
+    <AuthLayout
+      variant="admin"
+      image={adminImage}
+      imageAlt="A chef checking orders at the kitchen pass"
+      eyebrow="Admin area"
+      quote="Keep every course, chef and student in order."
+      points={["Approve chefs and courses", "Moderate reviews and messages", "Manage users and badges"]}
+      title="Admin login"
+      subtitle="Restricted to BeChef administrators."
+    >
         <form className="stack" onSubmit={handleSubmit} noValidate>
+          <div className="auth-notice">
+            <ShieldCheck size={18} aria-hidden="true" />
+            <span>This area is for BeChef administrators only. Activity may be logged.</span>
+          </div>
           <FormInput
             label="Email"
+            icon={<Mail size={18} />}
             type="email"
             name="email"
             value={form.email}
@@ -50,6 +65,8 @@ export default function AdminLogin() {
           />
           <FormInput
             label="Password"
+            icon={<Lock size={18} />}
+            revealable
             type="password"
             name="password"
             value={form.password}
@@ -64,7 +81,6 @@ export default function AdminLogin() {
             Log in as admin
           </Button>
         </form>
-      </Card>
-    </div>
+    </AuthLayout>
   );
 }
