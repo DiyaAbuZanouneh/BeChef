@@ -14,6 +14,7 @@ import {
 
 import { useAppDispatch, useAppSelector } from '../../../app/hooks'
 import DataTable from '../../../components/ui/DataTable'
+import ConfirmDialog from '../../../components/ui/ConfirmDialog'
 
 import {
   fetchCategories,
@@ -43,6 +44,7 @@ export default function CategoriesPage() {
   const [editingCategory, setEditingCategory] = useState(null)
   const [categoryName, setCategoryName] = useState('')
   const [formError, setFormError] = useState('')
+  const [categoryToDelete, setCategoryToDelete] = useState(null)
 
   useEffect(() => {
     dispatch(fetchCategories(currentPage))
@@ -134,14 +136,22 @@ export default function CategoriesPage() {
     }
   }
 
-  const handleDelete = async (category) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${category.name}"?`
-    )
+  const handleDelete = (category) => {
+    setCategoryToDelete(category)
+  }
 
-    if (!confirmed) return
+  const cancelDelete = () => {
+    if (actionStatus === 'loading') return
+
+    setCategoryToDelete(null)
+  }
+
+  const confirmDelete = async () => {
+    const category = categoryToDelete
 
     const result = await dispatch(deleteCategory(category.id))
+
+    setCategoryToDelete(null)
 
     if (result.meta.requestStatus === 'fulfilled') {
       const nextPage =
@@ -431,6 +441,16 @@ export default function CategoriesPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(categoryToDelete)}
+        title="Delete category?"
+        message={`"${categoryToDelete?.name ?? ''}" will be permanently deleted. This action cannot be undone.`}
+        confirmLabel="Delete category"
+        loading={actionStatus === 'loading'}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
+      />
     </div>
   )
 }
