@@ -275,3 +275,21 @@
     transition: none;
   }
 }
+
+/* The bell sits on the hero video as well as on white, so give it its own solid white button
+   (a bare dark icon vanished against the dark hero). */
+.public-navbar__bell .notif__toggle {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.2);
+}
+.public-navbar__bell .notif__toggle:hover,
+.public-navbar__bell .notif__toggle[aria-expanded="true"] {
+  color: var(--color-brand-600);
+  background: var(--color-brand-50);
+  border-color: var(--color-brand-100);
+}
+.public-navbar__bell .notif__toggle:focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
