@@ -9,6 +9,7 @@ import { selectUser } from "../features/auth/authSelectors";
 import { logout } from "../features/auth/authSlice";
 // The student shell uses the same sidebar and top bar styles as the chef shell.
 import "./ChefLayout.css";
+import "./StudentLayout.css";
 
 const COLLAPSED_KEY = "student-sidebar-collapsed";
 
@@ -28,16 +29,15 @@ const NAV_GROUPS = [
       { to: "/student/history", label: "Analysis history", icon: History },
     ],
   },
-  {
-    label: "Account",
-    links: [
-      { to: "/student/notifications", label: "Notifications", icon: Bell },
-      { to: "/student/profile", label: "My profile", icon: UserRound },
-    ],
-  },
 ];
 
-const PAGES = Object.fromEntries(NAV_GROUPS.flatMap((group) => group.links).map((link) => [link.to, link]));
+// Account pages are reached from the top bar (bell, profile chip), not the sidebar, but still need a breadcrumb.
+const ACCOUNT_PAGES = [
+  { to: "/student/notifications", label: "Notifications", icon: Bell },
+  { to: "/student/profile", label: "My profile", icon: UserRound },
+];
+
+const PAGES = Object.fromEntries([...NAV_GROUPS.flatMap((group) => group.links), ...ACCOUNT_PAGES].map((link) => [link.to, link]));
 
 // Breadcrumb for the current route: one level, the page itself.
 const pageFor = (pathname) => PAGES[pathname.replace(/\/+$/, "")] ?? PAGES["/student"];
@@ -85,12 +85,12 @@ export default function StudentLayout() {
   const handleLogout = () => dispatch(logout());
 
   return (
-    <div className={`chef-shell${collapsed ? " chef-shell--collapsed" : ""}`}>
+    <div className={`chef-shell chef-shell--student${collapsed ? " chef-shell--collapsed" : ""}`}>
       <aside id="student-sidebar" className={`chef-side${drawerOpen ? " chef-side--open" : ""}`} aria-label="Main navigation">
         <div className="chef-side__head">
           <Link to="/" className="chef-brand" onClick={closeDrawer} aria-label="BeChef home">
             <span className="chef-brand__mark"><ChefHat size={20} aria-hidden="true" /></span>
-            <span className="chef-brand__name">Be<span style={{ color: "var(--color-brand-600)" }}>Chef</span></span>
+            <span className="chef-brand__name">Be<span className="chef-brand__accent">Chef</span></span>
           </Link>
           <button type="button" className="chef-icon-btn chef-side__close" onClick={closeDrawer} aria-label="Close menu">
             <X size={20} aria-hidden="true" />
@@ -121,10 +121,6 @@ export default function StudentLayout() {
           >
             {collapsed ? <PanelLeftOpen size={20} aria-hidden="true" /> : <PanelLeftClose size={20} aria-hidden="true" />}
             <span className="chef-side__text">Collapse sidebar</span>
-          </button>
-          <button type="button" className="chef-side__action chef-side__logout" onClick={handleLogout} data-tip="Log out">
-            <LogOut size={20} aria-hidden="true" />
-            <span className="chef-side__text">Log out</span>
           </button>
         </div>
       </aside>
@@ -160,9 +156,9 @@ export default function StudentLayout() {
               <span className="chef-chip__hint">View profile</span>
             </span>
           </NavLink>
-          <Button size="sm" variant="secondary" onClick={handleLogout}>
+          <Button size="sm" variant="secondary" className="student-top__logout" onClick={handleLogout} aria-label="Log out">
             <LogOut size={16} aria-hidden="true" />
-            Log out
+            <span className="student-top__logout-text">Log out</span>
           </Button>
         </header>
         <div className="chef-content">

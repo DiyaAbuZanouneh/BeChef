@@ -3,7 +3,6 @@ import { ROLES } from '../../features/auth/roles'
 import ChefEditFields from './ChefEditFields'
 import ChefHeroActions from './ChefHeroActions'
 import ChefSections from './ChefSections'
-import StudentSections from './StudentSections'
 
 /**
  * What each role sees on its profile. ProfilePage reads this, so the page itself has no "if role".
@@ -41,7 +40,6 @@ export const ROLE_CONFIG = {
       { icon: ListChecks, label: 'Lessons completed', value: profile.stats.lessons_completed },
       { icon: GraduationCap, label: 'Courses completed', value: profile.stats.courses_completed },
     ],
-    Sections: StudentSections,
   },
 
   [ROLES.ADMIN]: {

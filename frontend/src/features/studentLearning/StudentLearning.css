@@ -2,7 +2,7 @@
 .sl-head h1 { font-size: var(--text-xl); }
 .sl-head p { color: var(--color-text-muted); }
 
-.sl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: var(--space-3); }
+.sl-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .sl-stat {
   display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4);
   background: var(--color-surface); border: 1px solid var(--color-border);
@@ -119,3 +119,26 @@
 }
 
 .sl-head__bar { max-width: 22rem; margin-block-start: var(--space-3); }
+
+/* Dashboard layout: hero + badges side by side, then the stats across the full width. */
+.sl-top { display: grid; gap: var(--space-5); align-items: stretch; }
+.sl-top > .sl-hero, .sl-top > .sl-empty { min-width: 0; }
+
+.sl-panel {
+  display: grid; align-content: start; gap: var(--space-4); padding: var(--space-5);
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+}
+.sl-badge-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.sl-badge-list .sl-badge { padding: var(--space-3) 0; background: none; border: 0; border-radius: 0; }
+.sl-badge-list .sl-badge + .sl-badge { border-top: 1px solid var(--color-border); }
+.sl-panel__empty { padding: var(--space-4) 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+@media (min-width: 40rem) {
+  .sl-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 72rem) {
+  .sl-top { grid-template-columns: minmax(0, 1fr) 19rem; }
+  .sl-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .sl-stats .sl-stat { flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); }
+}
