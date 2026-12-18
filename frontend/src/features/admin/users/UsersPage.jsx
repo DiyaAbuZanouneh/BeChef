@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../app/hooks'
 import DataTable from '../../../components/ui/DataTable'
 import Button from '../../../components/ui/Button'
+import ConfirmDialog from '../../../components/ui/ConfirmDialog'
 import {
   fetchUsers,
   fetchUser,
@@ -32,6 +33,7 @@ export default function UsersPage() {
   const [roleFilter, setRoleFilter] = useState('')
   const [page, setPage] = useState(1)
   const [showDetails, setShowDetails] = useState(false)
+  const [userToDelete, setUserToDelete] = useState(null)
 
   // Fetch users from Laravel
   useEffect(() => {
@@ -82,14 +84,22 @@ export default function UsersPage() {
   }
 
   // Delete user
-  const handleDeleteUser = async (user) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete ${user.name}?`
-    )
+  const handleDeleteUser = (user) => {
+    setUserToDelete(user)
+  }
 
-    if (!confirmed) return
+  const cancelDeleteUser = () => {
+    if (actionStatus === 'loading') return
+
+    setUserToDelete(null)
+  }
+
+  const confirmDeleteUser = async () => {
+    const user = userToDelete
 
     const result = await dispatch(deleteUser(user.id))
+
+    setUserToDelete(null)
 
     if (result.meta.requestStatus === 'fulfilled') {
       if (users.length === 1 && page > 1) {
@@ -391,6 +401,15 @@ export default function UsersPage() {
         </div>
       )}
 
+      <ConfirmDialog
+        open={Boolean(userToDelete)}
+        title="Delete user?"
+        message={`${userToDelete?.name ?? 'This user'}'s account will be permanently deleted. This action cannot be undone.`}
+        confirmLabel="Delete user"
+        loading={actionStatus === 'loading'}
+        onConfirm={confirmDeleteUser}
+        onCancel={cancelDeleteUser}
+      />
     </div>
   )
 }
