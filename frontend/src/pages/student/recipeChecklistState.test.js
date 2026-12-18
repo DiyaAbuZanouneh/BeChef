@@ -17,6 +17,7 @@ test("ingredients and steps can be checked and reset independently", () => {
   let ingredients = toggleChecklistItem([], 1);
   let steps = toggleChecklistItem([], 2);
   ingredients = toggleChecklistItem(ingredients, 0);
+  assert.deepEqual(ingredients, [1, 0]);
   assert.deepEqual(steps, [2]);
   ingredients = [];
   assert.deepEqual(steps, [2]);
