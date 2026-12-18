@@ -22,6 +22,7 @@ use App\Http\Controllers\Chef\ProfileController as ChefProfileController;
 use App\Http\Controllers\Chef\RecipeController;
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Student\MyLearningController;
 use App\Http\Controllers\PublicCategoryController;
 use App\Http\Controllers\FeaturedCourseController;
 use App\Http\Controllers\FeaturedChefController;
@@ -161,6 +162,8 @@ Route::prefix('student')
         ]));
 
         Route::get('/profile', [StudentProfileController::class, 'show']);
+        Route::get('/dashboard', [MyLearningController::class, 'dashboard']);
+        Route::get('/courses', [MyLearningController::class, 'courses']);
         Route::post('/chef-application', [ChefApplicationController::class, 'store']);
         Route::put('/courses/{id}/review', [PublicCourseDetailsController::class, 'saveReview'])->whereNumber('id');
         Route::get('/courses/{id}/learn', [StudentCoursePlayerController::class, 'show'])->whereNumber('id');
