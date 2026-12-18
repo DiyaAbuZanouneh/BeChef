@@ -9,6 +9,7 @@ use App\Services\FileUploader;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\File;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class ChefSeeder extends Seeder
@@ -23,8 +24,14 @@ class ChefSeeder extends Seeder
                 'specialty' => 'Desserts',
                 'bio' => 'Pastry chef with 10 years of experience in classic and modern desserts.',
                 'courses' => [
-                    ['title' => 'Classic French Desserts', 'category' => 'Desserts', 'price' => 29.99],
-                    ['title' => 'Baking Basics', 'category' => 'Pastries', 'price' => 0],
+                    [
+                        'title' => 'Classic French Desserts', 'category' => 'Desserts', 'price' => 29.99,
+                        'videos' => [['lP3_KTuIlrU', 3064], ['fJZO_EA2cwU', 476], ['25NHHLXwGrU', 878]],
+                    ],
+                    [
+                        'title' => 'Baking Basics', 'category' => 'Pastries', 'price' => 0,
+                        'videos' => [['X3SqeWQC7uE', 685], ['Ln1BkIc0xsc', 282], ['yGb-hwg2OaU', 344]],
+                    ],
                 ],
             ],
             [
@@ -34,8 +41,14 @@ class ChefSeeder extends Seeder
                 'specialty' => 'Middle Eastern cuisine',
                 'bio' => 'Home-style Levantine cooking, from everyday meals to festive tables.',
                 'courses' => [
-                    ['title' => 'Levantine Home Cooking', 'category' => 'Middle Eastern', 'price' => 39.99],
-                    ['title' => 'Healthy Weeknight Dinners', 'category' => 'Healthy', 'price' => 19.99],
+                    [
+                        'title' => 'Levantine Home Cooking', 'category' => 'Middle Eastern', 'price' => 39.99,
+                        'videos' => [['mhmC0RJF3Co', 95], ['mUdAO_oOfVM', 306], ['JDtDh5PLSo4', 229]],
+                    ],
+                    [
+                        'title' => 'Healthy Weeknight Dinners', 'category' => 'Healthy', 'price' => 19.99,
+                        'videos' => [['_sVmBv8Pj4Q', 659], ['vmdITEguAnE', 861], ['f4nEgnszy0A', 395]],
+                    ],
                 ],
             ],
             [
@@ -45,11 +58,33 @@ class ChefSeeder extends Seeder
                 'specialty' => 'Middle Eastern cuisine',
                 'bio' => 'Home-style Levantine cooking, from everyday meals to festive tables.',
                 'courses' => [
-                    ['title' => 'Levantine Home Cooking', 'category' => 'Middle Eastern', 'price' => 32.99],
-                    ['title' => 'Healthy Weeknight Dinners', 'category' => 'Healthy', 'price' => 18.99],
+                    [
+                        'title' => 'Levantine Home Cooking', 'category' => 'Middle Eastern', 'price' => 32.99,
+                        'videos' => [['ZyOXoafZYT0', 425], ['WZtO06akLmc', 212], ['R6e7HItOVNA', 327]],
+                    ],
+                    [
+                        'title' => 'Healthy Weeknight Dinners', 'category' => 'Healthy', 'price' => 18.99,
+                        'videos' => [['ep2RQ_zKnVM', 514], ['d-HlXNgOSkM', 852], ['h6EaCv-lLQY', 490]],
+                    ],
                 ],
             ],
         ];
+
+        if (getenv('BECHEF_LESSON_VIDEOS_ONLY') === '1') {
+            foreach ($chefs as $data) {
+                $chef = User::query()->where('role', 'chef')->where('email', $data['email'])->first();
+                foreach ($data['courses'] as $courseData) {
+                    $courses = $chef?->courses()->where('title', $courseData['title'])->get();
+                    if ($courses?->count() !== 1) {
+                        $this->command?->warn("Skipped missing or ambiguous course: {$data['name']} / {$courseData['title']}");
+                        continue;
+                    }
+                    $this->seedLessons($courses->first(), $courseData['videos'], true);
+                }
+            }
+
+            return;
+        }
 
         if (getenv('BECHEF_CHEF_AVATARS_ONLY') === '1') {
             foreach ($chefs as $data) {
@@ -90,7 +125,7 @@ class ChefSeeder extends Seeder
                     ],
                 );
 
-                $this->seedLessons($course);
+                $this->seedLessons($course, $courseData['videos']);
                 $this->seedRecipes($course);
             }
         }
@@ -118,7 +153,7 @@ class ChefSeeder extends Seeder
         })->toBase()->update(['avatar' => $path]);
     }
 
-    private function seedLessons(Course $course): void
+    private function seedLessons(Course $course, array $videos, bool $updateOnly = false): void
     {
         $lessons = [
             ['title' => 'Introduction and tools', 'seconds' => 420],
@@ -126,17 +161,53 @@ class ChefSeeder extends Seeder
             ['title' => 'Cooking step by step', 'seconds' => 1260],
         ];
 
-        foreach ($lessons as $i => $lesson) {
-            $course->lessons()->updateOrCreate(
-                ['title' => $lesson['title']],
-                [
-                    'youtube_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-                    'duration_seconds' => $lesson['seconds'],
-                    'sort_order' => $i + 1,
-                    'quiz' => $this->sampleQuiz($lesson['title']),
-                ],
-            );
-        }
+        DB::transaction(function () use ($course, $videos, $updateOnly, $lessons) {
+            // The chef lesson editor also locks the parent course before editing.
+            $course = Course::query()->lockForUpdate()->findOrFail($course->id);
+
+            foreach ($lessons as $i => $lesson) {
+                [$videoId, $duration] = $videos[$i];
+                $url = 'https://www.youtube.com/watch?v='.$videoId;
+                $matches = $course->lessons()->where('title', $lesson['title'])->get();
+
+                if ($matches->isEmpty() && ! $updateOnly) {
+                    $course->lessons()->create([
+                        'title' => $lesson['title'],
+                        'youtube_url' => $url,
+                        'duration_seconds' => $duration,
+                        'sort_order' => $i + 1,
+                        'quiz' => $this->sampleQuiz($lesson['title']),
+                    ]);
+                    continue;
+                }
+
+                if ($matches->count() !== 1) {
+                    $this->command?->warn("Skipped missing or ambiguous lesson: {$course->title} / {$lesson['title']}");
+                    continue;
+                }
+
+                $existing = $matches->first();
+                if ($existing->youtube_url === $url && $existing->duration_seconds === $duration) {
+                    continue;
+                }
+
+                // Only replace the complete, unchanged legacy seed fingerprint.
+                if ($existing->youtube_url !== 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+                    || $existing->duration_seconds !== $lesson['seconds']
+                    || $existing->sort_order !== $i + 1
+                    || $existing->quiz != $this->sampleQuiz($lesson['title'])
+                    || ! $existing->created_at?->eq($existing->updated_at)) {
+                    $this->command?->warn("Skipped changed lesson: {$course->title} / {$lesson['title']}");
+                    continue;
+                }
+
+                $existing->update([
+                    'youtube_url' => $url,
+                    'duration_seconds' => $duration,
+                ]);
+                $this->command?->info("Updated lesson #{$existing->id}: {$course->title} / {$lesson['title']}");
+            }
+        });
     }
 
     private function seedRecipes(Course $course): void

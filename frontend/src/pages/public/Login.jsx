@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Lock, Mail } from "lucide-react";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import Button from "../../components/ui/Button";
 import FormInput from "../../components/ui/FormInput";
@@ -21,7 +21,9 @@ export default function Login() {
   const error = useAppSelector(selectAuthError);
   const [form, setForm] = useState({ email: "", password: "" });
   const [params] = useSearchParams();
-  const returnTo = params.get("returnTo");
+  const location = useLocation();
+  const learningPath = location.state?.from?.pathname;
+  const returnTo = params.get("returnTo") ?? (/^\/courses\/[1-9]\d*\/learn$/.test(learningPath ?? "") ? learningPath : null);
 
   // Don't show an old error when the page is opened again.
   useEffect(
@@ -31,7 +33,7 @@ export default function Login() {
     [dispatch],
   );
 
-  if (user) return <Navigate to={user.role === "student" && (returnTo === "/student/analyze" || /^\/courses\/[1-9]\d*$/.test(returnTo ?? "")) ? returnTo : dashboardPath(user.role)} replace />;
+  if (user) return <Navigate to={user.role === "student" && (returnTo === "/student/analyze" || /^\/courses\/[1-9]\d*(?:\/learn)?$/.test(returnTo ?? "")) ? returnTo : dashboardPath(user.role)} replace />;
 
   const handleChange = (e) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));

@@ -31,6 +31,7 @@ use App\Http\Controllers\Chef\CoverImageController;
 use App\Http\Controllers\PublicCourseController;
 use App\Http\Controllers\PublicCourseDetailsController;
 use App\Http\Controllers\StripeCheckoutController;
+use App\Http\Controllers\StudentCoursePlayerController;
 use App\Http\Controllers\PublicStatsController;
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 
@@ -162,6 +163,7 @@ Route::prefix('student')
         Route::get('/profile', [StudentProfileController::class, 'show']);
         Route::post('/chef-application', [ChefApplicationController::class, 'store']);
         Route::put('/courses/{id}/review', [PublicCourseDetailsController::class, 'saveReview'])->whereNumber('id');
+        Route::get('/courses/{id}/learn', [StudentCoursePlayerController::class, 'show'])->whereNumber('id');
         Route::post('/courses/{id}/enroll', [PublicCourseDetailsController::class, 'enroll'])->whereNumber('id');
         Route::post('/courses/{id}/checkout', [StripeCheckoutController::class, 'checkout'])->whereNumber('id');
         Route::get('/checkout/{sessionId}', [StripeCheckoutController::class, 'status']);

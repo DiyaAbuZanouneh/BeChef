@@ -42,6 +42,7 @@ import CourseRecipes from '../pages/chef/CourseRecipes'
 
 // Student pages
 import StudentDashboard from '../pages/student/StudentDashboard'
+import CoursePlayer from '../pages/student/CoursePlayer'
 
 // Profile of the signed-in user, shared by all three roles
 import MyProfile from '../pages/profile/MyProfile'
@@ -101,6 +102,7 @@ export default function AppRoutes() {
 
       {/* Student pages */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]} />}>
+        <Route path="/courses/:id/learn" element={<CoursePlayer />} />
         <Route path="/student" element={<DashboardLayout />}>
           <Route index element={<StudentDashboard />} />
           <Route path="courses" element={<ComingSoon />} />

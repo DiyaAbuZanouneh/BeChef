@@ -58,7 +58,7 @@ function Enrollment({ course, student, user, enrolling, newlyEnrolled, pendingPa
     else if (pendingPayment) label = "Check Payment Status";
     else if (student.enrolled) {
       label = student.completed ? "Review Course Content" : newlyEnrolled ? "Start Learning" : "Continue Learning";
-      unavailable = "The course player is not available yet.";
+
     }
   }
   return (
@@ -67,6 +67,7 @@ function Enrollment({ course, student, user, enrolling, newlyEnrolled, pendingPa
         <div><p className="text-muted">Course price</p><strong>{course.price === 0 ? "Free" : money.format(course.price)}</strong></div>
         <div className="details-enrollment__button">
           {!user ? <Link className="btn btn--primary btn--block" to={`/login?returnTo=${encodeURIComponent(`/courses/${course.id}`)}`}>{label} →</Link>
+            : user.role === "student" && student.enrolled && !pendingPayment ? <Link className="btn btn--primary btn--block" to={`/courses/${course.id}/learn`}>{label} →</Link>
             : <Button block loading={enrolling} disabled={Boolean(unavailable)} onClick={onEnroll} aria-describedby={unavailable ? "enrollment-unavailable" : undefined}>{enrolling ? (course.price === 0 ? "Enrolling..." : "Opening checkout...") : label}</Button>}
           {unavailable && <p id="enrollment-unavailable" className="text-muted">{unavailable}</p>}
         </div>
@@ -103,7 +104,7 @@ function CourseContent({ course, student, tab }) {
       <span className="details-list__title">{lesson.title}{lesson.has_quiz && <small><Icon name="quiz" /> Quiz</small>}</span>
       <span className="details-list__meta">{duration(lesson.duration_seconds)}{!student.enrolled && <span aria-label="Locked"><Icon name="lock" /></span>}</span>
     </li>)}</ol>
-    {student.enrolled && <p className="text-muted">The course player is not available yet.</p>}
+    {student.enrolled && <Link to={`/courses/${course.id}/learn`}>Open Course Player →</Link>}
   </>;
   if (tab === "Recipes") return <>
     <h2>Course recipes</h2>
@@ -141,7 +142,7 @@ function Details({ id, user }) {
   }
   const [response, setResponse] = useState(null);
   const [attempt, setAttempt] = useState(0);
-  const [tab, setTab] = useState("Overview");
+  const [tab, setTab] = useState(() => params.get("tab") === "reviews" ? "Reviews" : "Overview");
   const [enrolling, setEnrolling] = useState(false);
   const [newlyEnrolled, setNewlyEnrolled] = useState(false);
   const enrollmentRequest = useRef(null);
