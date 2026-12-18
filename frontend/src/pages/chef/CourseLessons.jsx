@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import axios from '../../api/axiosClient'
-import { Button, FormInput, Modal } from '../../components/ui'
+import { Button, FormInput, Loader, Modal, notify } from '../../components/ui'
 
 function videoId(value) {
   try {
@@ -110,7 +110,10 @@ function LessonList({ courseId }) {
   }
 
   async function deleteLesson() {
-    if (await change(() => axios.delete(path + '/' + lessonToDelete.id))) setLessonToDelete(null)
+    if (await change(() => axios.delete(path + '/' + lessonToDelete.id))) {
+      setLessonToDelete(null)
+      notify.success('Lesson deleted.')
+    }
   }
 
   function move(from, to) {
@@ -141,7 +144,10 @@ function LessonList({ courseId }) {
         return
       }
     }
-    change(() => draft.id ? axios.put(path + '/' + draft.id, body) : axios.post(path, body))
+    const wasEditing = !!draft.id
+    change(() => draft.id ? axios.put(path + '/' + draft.id, body) : axios.post(path, body)).then((saved) => {
+      if (saved) notify.success(wasEditing ? 'Lesson updated.' : 'Lesson added.')
+    })
   }
 
   function field(event) {
@@ -157,7 +163,7 @@ function LessonList({ courseId }) {
     <Link to="/chef/courses">← My courses</Link>
     <h1>{data?.title} · Lessons</h1>
     {error && !draft && !lessonToDelete && <div role="alert">{error} <Button onClick={() => {setError(''); setReload(reload + 1)}}>Reload</Button></div>}
-    {!data && !error && <p>Loading lessons…</p>}
+    {!data && !error && <Loader label="Loading lessons…" />}
     {data && <>
       <div><Button disabled={busy} onClick={() => edit()}>Add lesson</Button></div>
       {!data.lessons.length && <p>Add your introductory lesson first.</p>}
