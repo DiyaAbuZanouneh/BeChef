@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, BookOpen, CheckCircle2, ChefHat, Lightbulb, ListVideo, Pencil, Plus, Users, UtensilsCrossed } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, BookOpen, CheckCircle2, ChefHat, GraduationCap, Lightbulb, ListVideo, Pencil, Plus, Star, Users, UtensilsCrossed } from 'lucide-react'
 import { useAppSelector } from '../../app/hooks'
 import { Button } from '../../components/ui'
 import { selectUser } from '../../features/auth/authSelectors'
 import { chefDashboardService } from '../../features/chefCourses/chefDashboardService'
+import ChefAnalytics, { RecentReviews } from './ChefAnalytics'
 import './ChefDashboard.css'
 
 const ATTENTION_LIMIT = 3
 const UNPUBLISHED_LABEL = 'This course is not available to new students'
 
 // Counts up once. With reduced motion the final value shows straight away.
-function useCountUp(target) {
+function useCountUp(target, precision) {
   const [reduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [value, setValue] = useState(0)
 
@@ -21,24 +22,25 @@ function useCountUp(target) {
     const start = performance.now()
     const tick = (now) => {
       const progress = Math.min((now - start) / 900, 1)
-      setValue(Math.round(target * (1 - (1 - progress) ** 3)))
+      const factor = 10 ** precision
+      setValue(Math.round(target * (1 - (1 - progress) ** 3) * factor) / factor)
       if (progress < 1) frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [target, reduceMotion])
+  }, [target, reduceMotion, precision])
 
   return reduceMotion ? target : value
 }
 
-function StatCard({ icon: Icon, label, value, note, index }) {
-  const shown = useCountUp(value)
+function StatCard({ icon: Icon, label, value, note, index, suffix = '', precision = 0 }) {
+  const shown = useCountUp(value ?? 0, precision)
   return (
     <div className="stat-card fade-in" style={{ '--i': index }}>
       <span className="stat-card__icon"><Icon size={22} aria-hidden="true" /></span>
       <div>
         <p className="stat-card__label">{label}</p>
-        <p className="stat-card__value" aria-label={`${label}: ${value}`}>{shown}</p>
+        <p className="stat-card__value" aria-label={`${label}: ${value === null ? 'Not available' : value + suffix}`}>{value === null ? '—' : shown.toFixed(precision) + suffix}</p>
         {note && <p className="stat-card__note">{note}</p>}
       </div>
     </div>
@@ -98,19 +100,21 @@ export default function ChefDashboard() {
   const [reload, setReload] = useState(0)
   const [showAllAttention, setShowAllAttention] = useState(false)
   const [studentSort, setStudentSort] = useState(null) // null | 'desc' | 'asc'
+  const [courseId, setCourseId] = useState('')
+  const [days, setDays] = useState(7)
 
   useEffect(() => {
     const controller = new AbortController()
-    chefDashboardService.get(controller.signal)
-      .then((result) => { setData(result); setStatus('ready') })
-      .catch((error) => { if (error.code !== 'ERR_CANCELED') setStatus('failed') })
+    chefDashboardService.get(controller.signal, { courseId, days })
+      .then((result) => { if (!controller.signal.aborted) { setData(result); setStatus('ready') } })
+      .catch((error) => { if (!controller.signal.aborted && error.code !== 'ERR_CANCELED') setStatus('failed') })
     return () => controller.abort()
-  }, [reload])
+  }, [reload, courseId, days])
 
   const courses = data?.courses ?? []
   const isEmpty = status === 'ready' && courses.length === 0
-  const published = courses.filter((c) => c.is_published).length
-  const sum = (key) => courses.reduce((total, c) => total + c[key], 0)
+  const analytics = data?.analytics
+  const stats = analytics?.stats
 
   const attention = buildAttention(courses)
   const visibleAttention = showAllAttention ? attention : attention.slice(0, ATTENTION_LIMIT)
@@ -135,6 +139,27 @@ export default function ChefDashboard() {
         </div>
       </header>
 
+      {courses.length > 0 && (
+        <div className="chef-dash__filters">
+          <div><h2>Course analytics</h2><p>Explore enrollment, learning progress and feedback.</p></div>
+          <div className="chef-dash__filter-fields">
+            <label>Course
+              <select value={courseId} onChange={(event) => { setStatus('loading'); setCourseId(event.target.value) }}>
+                <option value="">All courses</option>
+                {courses.map((course) => <option value={course.id} key={course.id}>{course.title}</option>)}
+              </select>
+            </label>
+            <label>Activity period
+              <select value={days} onChange={(event) => { setStatus('loading'); setDays(Number(event.target.value)) }}>
+                <option value={7}>Last 7 days</option>
+                <option value={30}>Last 30 days</option>
+                <option value={90}>Last 90 days</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      )}
+
       {status === 'loading' && (
         <div aria-busy="true" className="chef-dash__stats">
           {[1, 2, 3, 4].map((n) => <div key={n} className="dash-skeleton" style={{ height: '7rem' }} />)}
@@ -158,15 +183,21 @@ export default function ChefDashboard() {
         </div>
       )}
 
-      {status === 'ready' && !isEmpty && (
+      {status === 'ready' && !isEmpty && stats && (
         <>
           <div className="chef-dash__stats">
-            <StatCard index={0} icon={BookOpen} label="Total courses" value={courses.length} note={`${published} published · ${courses.length - published} draft`} />
-            <StatCard index={1} icon={Users} label="Unique students" value={data.unique_students} note="Counted once, even if enrolled in several courses" />
-            <StatCard index={2} icon={ListVideo} label="Total lessons" value={sum('lessons_count')} />
-            <StatCard index={3} icon={UtensilsCrossed} label="Total recipes" value={sum('recipes_count')} />
+            <StatCard index={0} icon={BookOpen} label="Published courses" value={stats.published_courses} note={`${stats.draft_courses} draft`} />
+            <StatCard index={1} icon={Users} label="Unique students" value={stats.unique_students} note={`${stats.total_enrollments} total enrollments`} />
+            <StatCard index={2} icon={GraduationCap} label="Course completion" value={stats.completion_rate} suffix="%" note={stats.eligible_enrollments ? `${stats.completed_enrollments} of ${stats.eligible_enrollments} enrollments` : 'No eligible enrollments yet'} />
+            <StatCard index={3} icon={Star} label="Average rating" value={stats.average_rating} suffix=" / 5" precision={1} note={`Based on ${stats.review_count} reviews`} />
           </div>
+          <ChefAnalytics analytics={analytics} days={days} />
+          <RecentReviews reviews={analytics.recent_reviews} />
+        </>
+      )}
 
+      {courses.length > 0 && (
+        <>
           <section className="chef-dash__section fade-in" style={{ '--i': 4 }} aria-labelledby="attention-h">
             <h2 id="attention-h">Needs your attention</h2>
             <div className="chef-dash__panel">
