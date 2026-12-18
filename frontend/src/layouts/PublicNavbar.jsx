@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import Avatar from "../components/ui/Avatar";
+import NotificationBell from "../components/notifications/NotificationBell";
 import Button from "../components/ui/Button";
 import { PUBLIC_LINKS } from "../config/navigation";
 import { selectUser } from "../features/auth/authSelectors";
@@ -60,7 +61,7 @@ export default function PublicNavbar() {
 
   return (
     <header className="public-navbar" ref={header}>
-      <div className="public-navbar__bar">
+      <div className={`public-navbar__bar${user ? " public-navbar__bar--bell" : ""}`}>
         <Link to="/" className="public-navbar__brand" onClick={close}>
           Be<span>Chef</span>
         </Link>
@@ -74,6 +75,12 @@ export default function PublicNavbar() {
           <span className="public-navbar__full-label">AI Food Analyzer</span>
           <span className="public-navbar__short-label">AI Analyzer</span>
         </NavLink>
+
+        {user && (
+          <div className="public-navbar__bell">
+            <NotificationBell />
+          </div>
+        )}
 
         <button
           type="button"

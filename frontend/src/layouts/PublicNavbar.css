@@ -17,6 +17,11 @@
   padding-inline: var(--space-3);
 }
 
+/* Signed-in users get a bell between the analyzer button and the menu. */
+.public-navbar__bar--bell {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+}
+
 .public-navbar__brand {
   justify-self: start;
   color: var(--color-text);
@@ -202,6 +207,19 @@
   .public-navbar__links,
   .public-navbar__actions {
     display: flex;
+  }
+
+  .public-navbar__bar--bell {
+    grid-template-columns: auto 1fr auto auto auto;
+  }
+
+  .public-navbar__bell {
+    grid-column: 4;
+    grid-row: 1;
+  }
+
+  .public-navbar__bar--bell .public-navbar__actions {
+    grid-column: 5;
   }
 
   .public-navbar__actions {
