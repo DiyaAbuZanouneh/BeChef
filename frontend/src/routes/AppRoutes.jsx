@@ -3,6 +3,7 @@ import { ROLES } from '../features/auth/roles'
 import ChefLayout from '../layouts/ChefLayout'
 import DashboardLayout from '../layouts/DashboardLayout'
 import PublicLayout from '../layouts/PublicLayout'
+import StudentLayout from '../layouts/StudentLayout'
 import ProtectedRoute from './ProtectedRoute'
 import ComingSoon from '../pages/ComingSoon'
 
@@ -105,7 +106,7 @@ export default function AppRoutes() {
       {/* Student pages */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]} />}>
         <Route path="/courses/:id/learn" element={<CoursePlayer />} />
-        <Route path="/student" element={<DashboardLayout />}>
+        <Route path="/student" element={<StudentLayout />}>
           <Route index element={<StudentDashboard />} />
           <Route path="courses" element={<StudentCourses />} />
           <Route path="badges" element={<MyBadges />} />
