@@ -31,12 +31,9 @@ use App\Http\Controllers\Chef\CoverImageController;
 use App\Http\Controllers\PublicCourseController;
 use App\Http\Controllers\PublicCourseDetailsController;
 use App\Http\Controllers\StripeCheckoutController;
-<<<<<<< HEAD
 use App\Http\Controllers\StudentCoursePlayerController;
-=======
 use App\Http\Controllers\PublicStatsController;
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
->>>>>>> 6a78f9c98d14bc8a3c5909062d6c4a34102885d5
 
 use Illuminate\Support\Facades\Route;
 

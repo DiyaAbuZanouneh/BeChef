@@ -23,6 +23,7 @@ class StudentCoursePlayerController extends Controller
         $lessons = $course->lessons()->orderBy('id')
             ->withExists([
                 'completions as recorded_completion' => fn (Builder $query) => $query->where('user_id', $userId),
+                'quizAttempts as quiz_attempted' => fn (Builder $query) => $query->where('user_id', $userId),
                 'quizAttempts as quiz_passed' => fn (Builder $query) => $query->where('user_id', $userId)->where('score', '>=', 60),
             ])->get()->map(function ($lesson) {
                 $hasQuiz = ! empty($lesson->quiz);
@@ -34,6 +35,7 @@ class StudentCoursePlayerController extends Controller
                     'duration_seconds' => $lesson->duration_seconds,
                     'has_quiz' => $hasQuiz,
                     'question_count' => count($lesson->quiz ?? []),
+                    'quiz_attempted' => $hasQuiz && $lesson->quiz_attempted,
                     'quiz_passed' => $hasQuiz && $lesson->quiz_passed,
                     'completed' => $lesson->recorded_completion && (! $hasQuiz || $lesson->quiz_passed),
                 ];

@@ -83,8 +83,8 @@ function LessonTabs({ lesson, index, total, recipes, tab, setTab }) {
         <h2>Lesson Quiz</h2>
         <p>Test your understanding of this lesson.</p>
         <dl className="learning-quiz-stats"><div><dt>Questions</dt><dd>{lesson.question_count}</dd></div><div><dt>Passing score</dt><dd>60%</dd></div><div><dt>Attempts</dt><dd>Unlimited</dd></div></dl>
-        <p>{lesson.quiz_passed ? "Passed" : "Not passed yet"}</p>
-        <Button block disabled>{lesson.quiz_passed ? "Review Quiz" : "Start Quiz"}</Button>
+        <p>{lesson.quiz_passed ? "Passed" : lesson.quiz_attempted ? "Not passed" : "Not attempted"}</p>
+        <Button block disabled>{lesson.quiz_passed ? "Review Quiz" : lesson.quiz_attempted ? "Retry Quiz" : "Start Quiz"}</Button>
         <p className="text-muted">Quiz taking will be available in a later update.</p>
       </>}
     </div>
@@ -144,6 +144,7 @@ function LessonWorkspace({ lesson, index, lessons, recipes, chooseLesson }) {
     <div className="learning-video">
       {embed ? <iframe title={`Video: ${lesson.title}`} src={embed} allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : <p>Video unavailable for this lesson.</p>}
     </div>
+    {embed && <a className="learning-video-fallback" href={embed.replace("www.youtube-nocookie.com/embed/", "www.youtube.com/watch?v=")} target="_blank" rel="noreferrer">Open video on YouTube ↗</a>}
     <div className="learning-lesson-meta"><span>{lessonDuration(lesson.duration_seconds)}</span><span className={lesson.completed ? "learning-done" : ""}>{lesson.completed ? "Completed" : "Incomplete"}</span></div>
     <div className="learning-actions">
       <Button variant="secondary" disabled={index === 0} onClick={() => chooseLesson(lessons[index - 1])}>Previous Lesson</Button>
