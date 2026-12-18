@@ -2,7 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import DocumentTitle from './DocumentTitle'
 import { ROLES } from '../features/auth/roles'
 import ChefLayout from '../layouts/ChefLayout'
-import DashboardLayout from '../layouts/DashboardLayout'
+import AdminLayout from '../layouts/AdminLayout'
 import PublicLayout from '../layouts/PublicLayout'
 import StudentLayout from '../layouts/StudentLayout'
 import ProtectedRoute from './ProtectedRoute'
@@ -78,7 +78,7 @@ export default function AppRoutes() {
 
       {/* Admin pages */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
-        <Route path="/admin" element={<DashboardLayout />}>
+        <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
           <Route path="chefs" element={<ChefApprovalsPage />} />
           <Route path="users" element={<UsersPage />} />

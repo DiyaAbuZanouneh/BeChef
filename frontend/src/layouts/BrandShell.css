@@ -1,0 +1,66 @@
+/* Orange look for the student and admin shells, the same orange as the admin sidebar always had.
+   Layout and behaviour come from ChefLayout.css; this file only repaints the sidebar. */
+.chef-shell--brand .chef-side {
+  background: var(--color-brand-700);
+  border-right: 0;
+}
+.chef-shell--brand .chef-side__head,
+.chef-shell--brand .chef-side__foot {
+  border-color: color-mix(in srgb, var(--color-surface) 25%, transparent);
+}
+.chef-shell--brand .chef-brand { color: var(--color-surface); }
+.chef-shell--brand .chef-brand__mark {
+  color: var(--color-brand-700);
+  background: var(--color-surface);
+}
+.chef-shell--brand .chef-brand__accent { color: var(--color-brand-100); }
+.chef-shell--brand .chef-side__label { color: color-mix(in srgb, var(--color-brand-50) 75%, transparent); }
+
+.chef-shell--brand .chef-side__link,
+.chef-shell--brand .chef-side__action { color: var(--color-brand-50); }
+.chef-shell--brand .chef-side__link:hover,
+.chef-shell--brand .chef-side__action:hover {
+  background: color-mix(in srgb, var(--color-text) 15%, transparent);
+  color: var(--color-surface);
+}
+.chef-shell--brand .chef-side__link.active {
+  background: var(--color-surface);
+  color: var(--color-brand-700);
+  font-weight: 650;
+}
+.chef-shell--brand .chef-side__link.active svg { color: var(--color-brand-700); }
+.chef-shell--brand .chef-side__link.active::before { background: var(--color-surface); }
+.chef-shell--brand .chef-side__logout { color: var(--color-brand-50); }
+.chef-shell--brand .chef-side__logout:hover {
+  background: color-mix(in srgb, var(--color-text) 15%, transparent);
+  color: var(--color-surface);
+}
+.chef-shell--brand .chef-side :focus-visible { outline-color: var(--color-surface); }
+.chef-shell--brand .chef-side__close { color: var(--color-surface); }
+
+/* Small screens: the top bar keeps profile and log out as icons only. */
+@media (max-width: 639px) {
+  .brand-top__logout-text { display: none; }
+}
+
+/* Collapsed rail tooltip. A global [data-tip] rule also sets `bottom`, which together with the rail's
+   `top: 50%` squashed the tooltip to a text-less bar, so reset the leftovers here. */
+.chef-shell--brand .chef-side [data-tip]::after {
+  bottom: auto;
+  height: auto;
+  line-height: 1.4;
+  font-weight: 600;
+  opacity: 1;
+  visibility: visible;
+  z-index: var(--z-modal);
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 639px) {
+  .chef-shell--brand .chef-top .btn { min-width: 2.5rem; min-height: 2.5rem; padding-inline: 0.6rem; }
+}
+
+/* The footer only holds the desktop "Collapse sidebar" button, so on phones and tablets it is an empty strip. */
+@media (max-width: 1023px) {
+  .chef-shell--brand .chef-side__foot { display: none; }
+}
