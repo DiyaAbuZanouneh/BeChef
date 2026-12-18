@@ -29,16 +29,15 @@ const NAV_GROUPS = [
       { to: "/student/history", label: "Analysis history", icon: History },
     ],
   },
-  {
-    label: "Account",
-    links: [
-      { to: "/student/notifications", label: "Notifications", icon: Bell },
-      { to: "/student/profile", label: "My profile", icon: UserRound },
-    ],
-  },
 ];
 
-const PAGES = Object.fromEntries(NAV_GROUPS.flatMap((group) => group.links).map((link) => [link.to, link]));
+// Account pages are reached from the top bar (bell, profile chip), not the sidebar, but still need a breadcrumb.
+const ACCOUNT_PAGES = [
+  { to: "/student/notifications", label: "Notifications", icon: Bell },
+  { to: "/student/profile", label: "My profile", icon: UserRound },
+];
+
+const PAGES = Object.fromEntries([...NAV_GROUPS.flatMap((group) => group.links), ...ACCOUNT_PAGES].map((link) => [link.to, link]));
 
 // Breadcrumb for the current route: one level, the page itself.
 const pageFor = (pathname) => PAGES[pathname.replace(/\/+$/, "")] ?? PAGES["/student"];
@@ -123,10 +122,6 @@ export default function StudentLayout() {
             {collapsed ? <PanelLeftOpen size={20} aria-hidden="true" /> : <PanelLeftClose size={20} aria-hidden="true" />}
             <span className="chef-side__text">Collapse sidebar</span>
           </button>
-          <button type="button" className="chef-side__action chef-side__logout" onClick={handleLogout} data-tip="Log out">
-            <LogOut size={20} aria-hidden="true" />
-            <span className="chef-side__text">Log out</span>
-          </button>
         </div>
       </aside>
       <div className={`chef-scrim${drawerOpen ? " chef-scrim--open" : ""}`} onClick={closeDrawer} aria-hidden="true" />
@@ -161,9 +156,9 @@ export default function StudentLayout() {
               <span className="chef-chip__hint">View profile</span>
             </span>
           </NavLink>
-          <Button size="sm" variant="secondary" onClick={handleLogout}>
+          <Button size="sm" variant="secondary" className="student-top__logout" onClick={handleLogout} aria-label="Log out">
             <LogOut size={16} aria-hidden="true" />
-            Log out
+            <span className="student-top__logout-text">Log out</span>
           </Button>
         </header>
         <div className="chef-content">

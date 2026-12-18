@@ -75,18 +75,44 @@ export default function StudentDashboard() {
         <p>Here is where your learning stands today.</p>
       </header>
 
-      {stats.enrolled === 0 ? (
-        <div className="sl-empty">
-          <BookOpen size={32} aria-hidden="true" />
-          <p>You have not enrolled in any course yet.</p>
-          <Link className="btn btn--primary" to="/courses">Browse courses</Link>
-        </div>
-      ) : (
-        continueCourse && <ContinueHero course={continueCourse} />
-      )}
+      <div className="sl-top">
+        {stats.enrolled === 0 ? (
+          <div className="sl-empty">
+            <BookOpen size={32} aria-hidden="true" />
+            <p>You have not enrolled in any course yet.</p>
+            <Link className="btn btn--primary" to="/courses">Browse courses</Link>
+          </div>
+        ) : (
+          continueCourse && <ContinueHero course={continueCourse} />
+        )}
+        <aside className="sl-panel" aria-labelledby="badges-title">
+          <div className="sl-section__head">
+            <h2 id="badges-title">Latest badges</h2>
+            <Link to="/student/badges">View all</Link>
+          </div>
+          {badges.length > 0 ? (
+            <ul className="sl-badge-list">
+              {badges.map((badge) => (
+                <li className="sl-badge" key={badge.id}>
+                  <span className="sl-badge__icon"><Award size={20} aria-hidden="true" /></span>
+                  <span>
+                    <strong>{badge.name}</strong>
+                    <small>{badge.description}</small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="sl-panel__empty">No badges yet. Finish lessons to earn your first one.</p>
+          )}
+        </aside>
+      </div>
 
       <section className="sl-section" aria-labelledby="stats-title">
-        <h2 id="stats-title" className="sl-section__title">Your progress</h2>
+        <div className="sl-section__head">
+          <h2 id="stats-title">Your progress</h2>
+          {stats.enrolled > 0 && <Link to="/student/courses">All my courses</Link>}
+        </div>
         <div className="sl-stats">
           <Stat icon={BookOpen} label="Enrolled courses" value={stats.enrolled} />
           <Stat icon={Layers} label="In progress" value={stats.in_progress} />
@@ -96,25 +122,6 @@ export default function StudentDashboard() {
           <Stat icon={Award} label="Badges earned" value={stats.badges} />
         </div>
       </section>
-
-      {badges.length > 0 && (
-        <section className="sl-section" aria-labelledby="badges-title">
-          <div className="sl-section__head">
-            <h2 id="badges-title">Latest badges</h2>
-            <Link to="/student/badges">View all</Link>
-          </div>
-          <div className="sl-badges">
-            {badges.map((badge) => (
-              <div className="sl-badge" key={badge.id}>
-                <span className="sl-badge__icon"><Award size={20} aria-hidden="true" /></span>
-                <span><strong>{badge.name}</strong><small>{badge.description}</small></span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {stats.enrolled > 0 && <p><Link className="btn btn--secondary btn--sm" to="/student/courses">See all my courses</Link></p>}
     </div>
   )
 }

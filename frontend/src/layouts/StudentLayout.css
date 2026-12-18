@@ -37,3 +37,8 @@
 }
 .chef-shell--student .chef-side :focus-visible { outline-color: var(--color-surface); }
 .chef-shell--student .chef-side__close { color: var(--color-surface); }
+
+/* Small screens: the top bar keeps profile and log out as icons only. */
+@media (max-width: 639px) {
+  .student-top__logout-text { display: none; }
+}
