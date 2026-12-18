@@ -82,6 +82,7 @@ function LessonList({ courseId }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState(null)
+  const [lessonToDelete, setLessonToDelete] = useState(null)
   const [drag, setDrag] = useState(null)
   const [reload, setReload] = useState(0)
 
@@ -101,9 +102,15 @@ function LessonList({ courseId }) {
       await request()
       setDraft(null)
       setData((await axios.get(path)).data)
+      return true
     } catch (e) {
       setError(Object.values(e.response?.data?.errors || {}).flat().join(' ') || e.response?.data?.message || 'Could not refresh lessons. Please reload.')
+      return false
     } finally { setBusy(false) }
+  }
+
+  async function deleteLesson() {
+    if (await change(() => axios.delete(path + '/' + lessonToDelete.id))) setLessonToDelete(null)
   }
 
   function move(from, to) {
@@ -149,7 +156,7 @@ function LessonList({ courseId }) {
   return <section className="page stack">
     <Link to="/chef/courses">← My courses</Link>
     <h1>{data?.title} · Lessons</h1>
-    {error && !draft && <div role="alert">{error} <Button onClick={() => {setError(''); setReload(reload + 1)}}>Reload</Button></div>}
+    {error && !draft && !lessonToDelete && <div role="alert">{error} <Button onClick={() => {setError(''); setReload(reload + 1)}}>Reload</Button></div>}
     {!data && !error && <p>Loading lessons…</p>}
     {data && <>
       <div><Button disabled={busy} onClick={() => edit()}>Add lesson</Button></div>
@@ -164,11 +171,19 @@ function LessonList({ courseId }) {
             <Button variant="secondary" disabled={busy} onClick={() => edit(item)}>Edit lesson</Button>
             <Button variant="ghost" disabled={busy || !i} onClick={() => move(i,i-1)}>Move up</Button>
             <Button variant="ghost" disabled={busy || i === data.lessons.length-1} onClick={() => move(i,i+1)}>Move down</Button>
-            <Button variant="danger" disabled={busy} onClick={() => { if (window.confirm('Delete this lesson and its associated progress?')) change(() => axios.delete(path+'/'+item.id)) }}>Delete</Button>
+            <Button variant="danger" disabled={busy} onClick={() => { setError(''); setLessonToDelete(item) }}>Delete</Button>
           </div>
         </div>
       </article>)}
     </>}
+    <Modal open={!!lessonToDelete} onClose={() => { if (!busy) setLessonToDelete(null) }} title="Delete this lesson?">
+      <div className="stack">
+        <p>“{lessonToDelete?.title}” will be permanently deleted. This cannot be undone.</p>
+        {error && <p role="alert">{error}</p>}
+        <Button variant="danger" loading={busy} onClick={deleteLesson}>Yes, delete lesson</Button>
+        <Button variant="secondary" disabled={busy} onClick={() => setLessonToDelete(null)}>Cancel</Button>
+      </div>
+    </Modal>
     <Modal open={!!draft} title={draft?.id ? 'Edit lesson' : 'Add lesson'} onClose={() => !busy && setDraft(null)}>
       {draft && <form onSubmit={save} className="stack">
         <FormInput label="Lesson title" name="title" required maxLength={200} value={draft.title} onChange={field}/>

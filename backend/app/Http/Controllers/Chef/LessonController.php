@@ -92,6 +92,8 @@ class LessonController extends Controller
         DB::transaction(function () use ($course, $lesson) {
             $current = Course::whereKey($course->id)->lockForUpdate()->firstOrFail();
             $item = $current->lessons()->findOrFail($lesson);
+            // Deleting would also erase students' progress.
+            abort_if($item->completions()->exists() || $item->quizAttempts()->exists(), 422, 'Students have progress on this lesson, so it cannot be deleted.');
             abort_if($current->is_published && $current->lessons()->count() === 1, 422, 'Unpublish this course before removing its last lesson.');
             $item->delete();
         });
