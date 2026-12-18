@@ -19,6 +19,7 @@ use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\PublicCategoryController;
 use App\Http\Controllers\FeaturedCourseController;
 use App\Http\Controllers\FeaturedChefController;
+use App\Http\Controllers\PublicCourseController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +33,8 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::get('/categories', [PublicCategoryController::class, 'index']);
 Route::get('/courses/featured', [FeaturedCourseController::class, 'index']);
+Route::get('/courses', [PublicCourseController::class, 'index']);
+Route::get('/courses/chefs', [PublicCourseController::class, 'chefs']);
 Route::get('/chefs/featured', [FeaturedChefController::class, 'index']);
 Route::post('/contact', [ContactMessageController::class, 'store'])->middleware('throttle:contact');
 
