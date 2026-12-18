@@ -168,6 +168,7 @@ Route::prefix('student')
         Route::post('/chef-application', [ChefApplicationController::class, 'store']);
         Route::put('/courses/{id}/review', [PublicCourseDetailsController::class, 'saveReview'])->whereNumber('id');
         Route::get('/courses/{id}/learn', [StudentCoursePlayerController::class, 'show'])->whereNumber('id');
+        Route::get('/courses/{id}/recipes/{recipe}', [StudentCoursePlayerController::class, 'recipe'])->whereNumber(['id', 'recipe']);
         Route::post('/courses/{id}/enroll', [PublicCourseDetailsController::class, 'enroll'])->whereNumber('id');
         Route::post('/courses/{id}/checkout', [StripeCheckoutController::class, 'checkout'])->whereNumber('id');
         Route::get('/checkout/{sessionId}', [StripeCheckoutController::class, 'status']);

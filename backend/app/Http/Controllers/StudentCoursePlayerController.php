@@ -13,12 +13,7 @@ class StudentCoursePlayerController extends Controller
     public function show(Request $request, int $id): JsonResponse
     {
         $userId = $request->user()->id;
-        $course = Course::query()->where('is_published', true)
-            ->whereHas('chef', fn (Builder $chef) => $chef->where('role', 'chef')
-                ->whereHas('chefProfile', fn (Builder $profile) => $profile->where('status', 'approved')))
-            ->findOrFail($id);
-
-        abort_unless($course->enrollments()->where('user_id', $userId)->exists(), 403);
+        $course = $this->enrolledCourse($id, $userId);
 
         $lessons = $course->lessons()->orderBy('id')
             ->withExists([
@@ -43,7 +38,7 @@ class StudentCoursePlayerController extends Controller
 
         $completed = $lessons->where('completed', true)->count();
         $total = $lessons->count();
-        $recipes = $course->recipes()->orderBy('id')->get(['id', 'title', 'image', 'prep_time_minutes']);
+        $recipes = $course->recipes()->orderBy('id')->get(['id', 'title', 'image', 'prep_time_minutes', 'ingredients']);
 
         return response()->json([
             'course' => [
@@ -57,6 +52,7 @@ class StudentCoursePlayerController extends Controller
                 'title' => $recipe->title,
                 'image_url' => FileUploader::url($recipe->image),
                 'prep_time_minutes' => $recipe->prep_time_minutes,
+                'ingredient_count' => count($this->ingredientLines($recipe->ingredients)),
             ]),
             'progress' => [
                 'completed_lessons' => $completed,
@@ -67,5 +63,57 @@ class StudentCoursePlayerController extends Controller
                 'total_quizzes' => $lessons->where('has_quiz', true)->count(),
             ],
         ])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function recipe(Request $request, int $id, int $recipe): JsonResponse
+    {
+        $course = $this->enrolledCourse($id, $request->user()->id);
+        $item = $course->recipes()->findOrFail($recipe);
+
+        return response()->json([
+            'recipe' => [
+                'id' => $item->id,
+                'title' => $item->title,
+                'description' => $item->description,
+                'image_url' => FileUploader::url($item->image),
+                'prep_time_minutes' => $item->prep_time_minutes,
+                'ingredients' => $this->ingredientLines($item->ingredients),
+                'steps' => array_values(array_filter($item->steps ?? [], fn ($step) => is_string($step) && trim($step) !== '')),
+            ],
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
+    private function enrolledCourse(int $id, int $userId): Course
+    {
+        $course = Course::query()->where('is_published', true)
+            ->whereHas('chef', fn (Builder $chef) => $chef->where('role', 'chef')
+                ->whereHas('chefProfile', fn (Builder $profile) => $profile->where('status', 'approved')))
+            ->findOrFail($id);
+
+        abort_unless($course->enrollments()->where('user_id', $userId)->exists(), 403);
+
+        return $course;
+    }
+
+    private function ingredientLines(?array $ingredients): array
+    {
+        $lines = [];
+        foreach ($ingredients ?? [] as $ingredient) {
+            // Chef-created recipes use strings; older seeded recipes use name/quantity objects.
+            if (is_string($ingredient)) {
+                $line = trim($ingredient);
+            } elseif (is_array($ingredient) && is_string($ingredient['name'] ?? null)) {
+                $quantity = $ingredient['quantity'] ?? '';
+                $line = trim((is_string($quantity) || is_numeric($quantity) ? $quantity : '').' '.$ingredient['name']);
+            } else {
+                continue;
+            }
+
+            if ($line !== '') {
+                $lines[] = $line;
+            }
+        }
+
+        return $lines;
     }
 }
