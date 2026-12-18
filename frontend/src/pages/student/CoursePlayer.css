@@ -82,14 +82,9 @@
 .learning-tab-panel dd { font-weight: 600; margin: 0; }
 .learning-quiz-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
 .learning-tab-panel .learning-quiz-stats > div { display: grid; text-align: center; justify-content: center; }
-.learning-recipes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-4); }
-.learning-recipes article { border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
-.learning-recipes img, .learning-completion img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-.learning-recipes article > div { padding: var(--space-3); display: grid; gap: var(--space-1); }
-.learning-recipes small { color: var(--color-text-muted); }
 .learning-completion { display: grid; gap: var(--space-4); text-align: center; }
 .learning-completion > svg { color: var(--color-brand-600); background: var(--color-brand-50); border-radius: var(--radius-full); padding: var(--space-3); width: 72px; height: 72px; margin: auto; }
-.learning-completion img { border-radius: var(--radius-md); }
+.learning-completion img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); }
 .learning-completion progress::-webkit-progress-value { background: var(--color-success); }
 .learning-completion progress::-moz-progress-bar { background: var(--color-success); }
 .learning-completion__stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }

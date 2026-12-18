@@ -10,6 +10,7 @@ import Modal from "../../components/ui/Modal";
 import Loader from "../../components/ui/Loader";
 import placeholder from "../../assets/home/category-placeholder.svg";
 import { lessonDuration, selectedLesson, youtubeEmbed } from "./coursePlayerState";
+import CourseRecipes from "./CourseRecipes";
 import "./CoursePlayer.css";
 
 function Progress({ progress }) {
@@ -45,7 +46,7 @@ function CompletionModal({ data, open, onClose }) {
   </Modal>;
 }
 
-function LessonTabs({ lesson, index, total, recipes, tab, setTab }) {
+function LessonTabs({ lesson, index, total, course, recipes, tab, setTab }) {
   const tabs = lesson.has_quiz ? ["Overview", "Recipes", "Quiz"] : ["Overview", "Recipes"];
   const tabButtons = useRef([]);
   function onTabKey(event, index) {
@@ -70,15 +71,7 @@ function LessonTabs({ lesson, index, total, recipes, tab, setTab }) {
         <p>Lesson {index + 1} of {total}</p>
         <dl><div><dt>Video duration</dt><dd>{lessonDuration(lesson.duration_seconds)}</dd></div><div><dt>Quiz</dt><dd>{lesson.has_quiz ? "Required" : "None"}</dd></div><div><dt>Completion status</dt><dd>{lesson.completed ? "Completed" : "Incomplete"}</dd></div></dl>
       </>}
-      {tab === "Recipes" && <>
-        <h2>Course Recipes</h2>
-        {!recipes.length && <p>No recipes are available yet.</p>}
-        <div className="learning-recipes">{recipes.map((recipe) => <article key={recipe.id}>
-          <CourseImage src={recipe.image_url} alt={recipe.title} />
-          <div><h3>{recipe.title}</h3>{recipe.prep_time_minutes != null && <p>{recipe.prep_time_minutes} min</p>}
-            <Button size="sm" variant="ghost" disabled>View Recipe →</Button><small>Recipe details coming soon.</small></div>
-        </article>)}</div>
-      </>}
+      {tab === "Recipes" && <CourseRecipes course={course} recipes={recipes} />}
       {tab === "Quiz" && <>
         <h2>Lesson Quiz</h2>
         <p>Test your understanding of this lesson.</p>
@@ -123,14 +116,14 @@ function Workspace({ data, user, completionOpen, closeCompletion }) {
         </button></li>)}</ol>
       </aside>
       <main className="learning-main">
-        {lesson ? <LessonWorkspace key={lesson.id} lesson={lesson} index={index} lessons={lessons} recipes={recipes} chooseLesson={chooseLesson} /> : <div className="learning-tab-panel"><h1>No lessons yet</h1><p>This course has no published learning content available yet.</p><Link to={`/courses/${course.id}`}>Back to Course</Link></div>}
+        {lesson ? <LessonWorkspace key={lesson.id} lesson={lesson} index={index} lessons={lessons} course={course} recipes={recipes} chooseLesson={chooseLesson} /> : <div className="learning-tab-panel"><h1>No lessons yet</h1><p>This course has no published learning content available yet.</p><Link to={`/courses/${course.id}`}>Back to Course</Link></div>}
       </main>
     </div>
     <CompletionModal data={data} open={completionOpen} onClose={closeCompletion} />
   </div>;
 }
 
-function LessonWorkspace({ lesson, index, lessons, recipes, chooseLesson }) {
+function LessonWorkspace({ lesson, index, lessons, course, recipes, chooseLesson }) {
   const [tab, setTab] = useState("Overview");
   const next = lessons[index + 1];
   const embed = youtubeEmbed(lesson.youtube_url);
@@ -152,7 +145,7 @@ function LessonWorkspace({ lesson, index, lessons, recipes, chooseLesson }) {
         <Button disabled={!needsQuiz} onClick={() => setTab("Quiz")}>{action}</Button>}
     </div>
     {!lesson.completed && !needsQuiz && <p className="learning-unavailable">Lesson completion is not available yet. You can open any lesson using Course Content.</p>}
-    <LessonTabs lesson={lesson} index={index} total={lessons.length} recipes={recipes} tab={tab} setTab={setTab} />
+    <LessonTabs lesson={lesson} index={index} total={lessons.length} course={course} recipes={recipes} tab={tab} setTab={setTab} />
   </>;
 }
 
