@@ -10,7 +10,7 @@ class QuizAttempt extends Model
     // The table only has created_at.
     const UPDATED_AT = null;
 
-    protected $fillable = ['user_id', 'lesson_id', 'answers', 'score'];
+    protected $fillable = ['user_id', 'lesson_id', 'course_id', 'answers', 'score'];
 
     protected function casts(): array
     {
@@ -28,5 +28,10 @@ class QuizAttempt extends Model
     public function lesson(): BelongsTo
     {
         return $this->belongsTo(Lesson::class);
+    }
+
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Course::class);
     }
 }

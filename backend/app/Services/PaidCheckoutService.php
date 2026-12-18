@@ -340,8 +340,7 @@ class PaidCheckoutService
         $course = $attempt->course()->with(['chef:id,name', 'category:id,name,image'])->firstOrFail();
         $enrollment = $course->enrollments()->where('user_id', $attempt->user_id)->first();
         $fulfilled = $attempt->status === 'paid' && $enrollment?->stripe_session_id === $attempt->stripe_session_id;
-        $completed = $enrollment && $course->lessons()->exists()
-            && ! $course->lessons()->whereDoesntHave('completions', fn ($query) => $query->where('user_id', $attempt->user_id))->exists();
+        $completed = $enrollment && CourseQuizProgress::forStudent($course, $attempt->user_id)['progress']['completed'];
         return [
             'status' => $attempt->status,
             'stripe_session_id' => $attempt->stripe_session_id,

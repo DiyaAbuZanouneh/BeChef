@@ -33,6 +33,7 @@ use App\Http\Controllers\PublicCourseController;
 use App\Http\Controllers\PublicCourseDetailsController;
 use App\Http\Controllers\StripeCheckoutController;
 use App\Http\Controllers\StudentCoursePlayerController;
+use App\Http\Controllers\StudentQuizController;
 use App\Http\Controllers\PublicStatsController;
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 
@@ -168,6 +169,13 @@ Route::prefix('student')
         Route::post('/chef-application', [ChefApplicationController::class, 'store']);
         Route::put('/courses/{id}/review', [PublicCourseDetailsController::class, 'saveReview'])->whereNumber('id');
         Route::get('/courses/{id}/learn', [StudentCoursePlayerController::class, 'show'])->whereNumber('id');
+        Route::get('/courses/{id}/lessons/{lesson}/quiz', [StudentQuizController::class, 'show'])->whereNumber(['id', 'lesson']);
+        Route::post('/courses/{id}/lessons/{lesson}/quiz', [StudentQuizController::class, 'submit'])->whereNumber(['id', 'lesson']);
+        Route::get('/courses/{id}/lessons/{lesson}/quiz/best', [StudentQuizController::class, 'best'])->whereNumber(['id', 'lesson']);
+        Route::post('/courses/{id}/lessons/{lesson}/complete', [StudentQuizController::class, 'completeLesson'])->whereNumber(['id', 'lesson']);
+        Route::get('/courses/{id}/final-quiz', [StudentQuizController::class, 'show'])->whereNumber('id');
+        Route::post('/courses/{id}/final-quiz', [StudentQuizController::class, 'submit'])->whereNumber('id');
+        Route::get('/courses/{id}/final-quiz/best', [StudentQuizController::class, 'best'])->whereNumber('id');
         Route::get('/courses/{id}/recipes/{recipe}', [StudentCoursePlayerController::class, 'recipe'])->whereNumber(['id', 'recipe']);
         Route::post('/courses/{id}/enroll', [PublicCourseDetailsController::class, 'enroll'])->whereNumber('id');
         Route::post('/courses/{id}/checkout', [StripeCheckoutController::class, 'checkout'])->whereNumber('id');

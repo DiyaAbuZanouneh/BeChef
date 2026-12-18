@@ -9,6 +9,7 @@ use App\Models\Review;
 use App\Models\User;
 use App\Notifications\NewCourseReview;
 use App\Services\FileUploader;
+use App\Services\CourseQuizProgress;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -52,8 +53,7 @@ class PublicCourseDetailsController extends Controller
     private function studentState(Course $course, ?User $user): array
     {
         $enrolled = $user?->isStudent() && $course->enrollments()->where('user_id', $user->id)->exists();
-        $completed = $enrolled && $course->lessons()->exists()
-            && ! $course->lessons()->whereDoesntHave('completions', fn (Builder $query) => $query->where('user_id', $user->id))->exists();
+        $completed = $enrolled && CourseQuizProgress::forStudent($course, $user->id)['progress']['completed'];
 
         return [
             'enrolled' => $enrolled,

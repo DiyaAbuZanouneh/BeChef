@@ -9,13 +9,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends Model
 {
-    protected $fillable = ['chef_id', 'category_id', 'title', 'description', 'image', 'price', 'is_published'];
+    protected $fillable = ['chef_id', 'category_id', 'title', 'description', 'image', 'price', 'is_published', 'final_quiz'];
+
+    protected $hidden = ['final_quiz'];
 
     protected function casts(): array
     {
         return [
             'price' => 'decimal:2',
             'is_published' => 'boolean',
+            'final_quiz' => 'array',
         ];
     }
 
