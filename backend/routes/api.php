@@ -148,6 +148,7 @@ Route::prefix('chef')
         Route::get('/courses/{course}', [ChefCourseController::class, 'show'])->whereNumber('course');
         Route::patch('/courses/{course}/publication', [ChefCourseController::class, 'setPublication'])->whereNumber('course');
         Route::put('/courses/{course}', [ChefCourseController::class, 'update'])->whereNumber('course');
+        Route::delete('/courses/{course}', [ChefCourseController::class, 'destroy'])->whereNumber('course');
         Route::get('/categories', [ChefCourseController::class, 'categories']);
         Route::post('/courses', [ChefCourseController::class, 'store']);
     });

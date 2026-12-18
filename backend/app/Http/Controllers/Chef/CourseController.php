@@ -101,6 +101,31 @@ class CourseController extends Controller
         return response()->json(['is_published' => $request->boolean('is_published')]);
     }
 
+    public function destroy(Request $request, Course $course, FileUploader $uploader): JsonResponse
+    {
+        Gate::authorize('delete', $course);
+        abort_unless($request->user()->chefProfile?->status === 'approved', 403);
+
+        // Deleting a course cascades in the database, so refuse while anything is attached to it.
+        DB::transaction(function () use ($course) {
+            $current = Course::whereKey($course->id)->lockForUpdate()->firstOrFail();
+            $hasRelatedData = $current->lessons()->exists()
+                || $current->recipes()->exists()
+                || $current->enrollments()->exists()
+                || $current->reviews()->exists();
+
+            abort_if(
+                $hasRelatedData,
+                422,
+                'This course has lessons, recipes, students or reviews, so it cannot be deleted. Remove its lessons and unpublish it instead.'
+            );
+            $current->delete();
+        });
+        $uploader->delete($course->image);
+
+        return response()->json(['message' => 'Course deleted.']);
+    }
+
     public function index(Request $request): AnonymousResourceCollection
     {
         $chef = $request->user();

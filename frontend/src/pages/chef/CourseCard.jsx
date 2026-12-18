@@ -5,25 +5,30 @@ import { useAppDispatch } from '../../app/hooks'
 import { fetchChefCourses } from '../../features/chefCourses/chefCoursesSlice'
 import { chefCoursesService } from '../../features/chefCourses/chefCoursesService'
 
-const covers = {
-  Italian: 'pasta',
-  Pastries: 'bread',
-  'Middle Eastern': 'mezze',
-  Desserts: 'tarts',
-  Japanese: 'sushi',
-  Healthy: 'salad',
-}
-
 export default function CourseCard({ course }) {
   const dispatch = useAppDispatch()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [showDetails, setShowDetails] = useState(false)
+  const [showDelete, setShowDelete] = useState(false)
+  const [showUnpublish, setShowUnpublish] = useState(false)
   const [failedImage, setFailedImage] = useState(null)
   const image = course.image_url !== failedImage && course.image_url
   const published = course.is_published
-  const cover = covers[course.category?.name] || 'mezze'
   const price = Number.isInteger(course.price) ? course.price : course.price.toFixed(2)
+
+  async function deleteCourse() {
+    if (saving) return
+    setSaving(true)
+    setError('')
+    try {
+      await chefCoursesService.remove(course.id)
+      dispatch(fetchChefCourses())
+    } catch (reason) {
+      setError(reason.response?.data?.message || 'Could not delete this course. Try again.')
+      setSaving(false)
+    }
+  }
 
   async function changePublication() {
     if (saving) return
@@ -32,6 +37,7 @@ export default function CourseCard({ course }) {
     try {
       await chefCoursesService.setPublication(course.id, !published)
       setShowDetails(false)
+      setShowUnpublish(false)
       dispatch(fetchChefCourses())
     } catch (reason) {
       setError(reason.response?.data?.message || 'Could not update this course. Try again.')
@@ -46,7 +52,14 @@ export default function CourseCard({ course }) {
         {image ? (
           <img src={image} alt="" loading="lazy" onError={() => setFailedImage(image)} />
         ) : (
-          <div className="chef-course__fallback" data-cover={cover} />
+          <div className="chef-course__placeholder">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <circle cx="9" cy="10" r="1.6" />
+              <path d="m4 18 5-5 4 4 3-3 4 4" />
+            </svg>
+            No cover yet
+          </div>
         )}
         <span className={published ? 'chef-course__status is-published' : 'chef-course__status'}>
           {published ? 'Published' : 'Draft'}
@@ -102,11 +115,34 @@ export default function CourseCard({ course }) {
           ) : (
             <>
               <Link to={`/chef/courses/${course.id}/lessons`}>Manage lessons</Link>
-              <Button loading={saving} onClick={changePublication}>
-                {published ? 'Move to drafts' : 'Publish course'}
-              </Button>
+              {published ? (
+                <Button disabled={saving} onClick={() => { setError(''); setShowDetails(false); setShowUnpublish(true) }}>
+                  Move to drafts
+                </Button>
+              ) : (
+                <Button loading={saving} onClick={changePublication}>Publish course</Button>
+              )}
             </>
           )}
+          <Button variant="danger" disabled={saving} onClick={() => { setError(''); setShowDetails(false); setShowDelete(true) }}>
+            Delete course
+          </Button>
+        </div>
+      </Modal>
+      <Modal open={showUnpublish} onClose={() => { if (!saving) setShowUnpublish(false) }} title="Move this course to drafts?">
+        <div className="stack">
+          <p>“{course.title}” will no longer be visible to new students until you publish it again. Students already enrolled keep their access.</p>
+          {error && <p role="alert">{error}</p>}
+          <Button loading={saving} onClick={changePublication}>Yes, move to drafts</Button>
+          <Button variant="secondary" disabled={saving} onClick={() => setShowUnpublish(false)}>Cancel</Button>
+        </div>
+      </Modal>
+      <Modal open={showDelete} onClose={() => { if (!saving) setShowDelete(false) }} title="Delete this course?">
+        <div className="stack">
+          <p>“{course.title}” will be permanently deleted. This cannot be undone.</p>
+          {error && <p role="alert">{error}</p>}
+          <Button variant="danger" loading={saving} onClick={deleteCourse}>Yes, delete course</Button>
+          <Button variant="secondary" disabled={saving} onClick={() => setShowDelete(false)}>Cancel</Button>
         </div>
       </Modal>
     </article>

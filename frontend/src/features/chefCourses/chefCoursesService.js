@@ -12,6 +12,9 @@ export const chefCoursesService = {
   async setPublication(id, published) {
     await axiosClient.patch(`/chef/courses/${id}/publication`, { is_published: published })
   },
+  async remove(id) {
+    await axiosClient.delete(`/chef/courses/${id}`)
+  },
   async get(id) {
     const { data } = await axiosClient.get(`/chef/courses/${id}`)
     return data.data
