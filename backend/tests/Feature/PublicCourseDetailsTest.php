@@ -82,6 +82,9 @@ class PublicCourseDetailsTest extends TestCase
         $course->enrollments()->create(['user_id' => $student->id, 'amount_paid' => 0]);
         $this->putJson($reviewUrl, ['rating' => 5])->assertForbidden();
         $student->lessonCompletions()->create(['lesson_id' => $lesson->id]);
+        $this->getJson($url)->assertOk()->assertJsonPath('student.can_review', false);
+        $this->putJson($reviewUrl, ['rating' => 5])->assertForbidden();
+        $student->quizAttempts()->create(['lesson_id' => $lesson->id, 'answers' => [1], 'score' => 100]);
         $this->getJson($url)->assertOk()->assertJsonPath('student.can_review', true);
         $this->putJson($reviewUrl, ['rating' => 6])->assertUnprocessable();
         $this->putJson($reviewUrl, ['rating' => 5, 'comment' => 'Great'])->assertOk();
