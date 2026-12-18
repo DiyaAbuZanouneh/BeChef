@@ -7,6 +7,8 @@ import { tokenStorage } from './tokenStorage'
 // ---- Thunks ----
 export const login = createApiThunk('auth/login', authService.login)
 
+export const adminLogin = createApiThunk('auth/adminLogin', authService.adminLogin)
+
 export const register = createApiThunk('auth/register', authService.register)
 
 export const fetchMe = createApiThunk('auth/fetchMe', authService.me, {
@@ -41,6 +43,14 @@ const clearSession = (state) => {
   state.error = null
   state.registrationMessage = null
   state.sessionChecked = true
+}
+
+const applyLogin = (state, action) => {
+  state.user = action.payload.user
+  state.token = action.payload.token
+  state.status = 'succeeded'
+  state.sessionChecked = true
+  state.error = null
 }
 
 // ---- Slice ----
@@ -83,13 +93,8 @@ const authSlice = createSlice({
       .addCase(logout.fulfilled, clearSession)
 
       // Successful login
-      .addCase(login.fulfilled, (state, action) => {
-        state.user = action.payload.user
-        state.token = action.payload.token
-        state.status = 'succeeded'
-        state.sessionChecked = true
-        state.error = null
-      })
+      .addCase(login.fulfilled, applyLogin)
+      .addCase(adminLogin.fulfilled, applyLogin)
 
       // Successful registration
       .addCase(register.fulfilled, (state, action) => {
@@ -113,7 +118,7 @@ const authSlice = createSlice({
 
       // Loading login and registration
       .addMatcher(
-        isAnyOf(login.pending, register.pending),
+        isAnyOf(login.pending, adminLogin.pending, register.pending),
         (state) => {
           state.status = 'loading'
           state.error = null
@@ -123,7 +128,7 @@ const authSlice = createSlice({
 
       // Failed login or registration
       .addMatcher(
-        isAnyOf(login.rejected, register.rejected),
+        isAnyOf(login.rejected, adminLogin.rejected, register.rejected),
         (state, action) => {
           state.status = 'failed'
           state.error = action.payload ?? {
