@@ -6,11 +6,13 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Notifications\NewChefApplication;
 use App\Services\FileUploader;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -68,6 +70,11 @@ class AuthController extends Controller
 
         // Chef applicants must wait for admin approval.
         if ($isChefApplication) {
+            Notification::send(
+                User::where('role', 'admin')->get(),
+                new NewChefApplication($user->name)
+            );
+
             return response()->json([
                 'message' => 'Your account has been created successfully. Please wait for admin approval.',
                 'application_status' => 'pending',

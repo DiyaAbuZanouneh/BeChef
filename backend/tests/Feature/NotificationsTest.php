@@ -1,0 +1,136 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\ChefProfile;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class NotificationsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function pendingChef(): ChefProfile
+    {
+        $user = User::factory()->student()->create(['name' => 'Layla']);
+
+        return $user->chefProfile()->create([
+            'specialty' => 'Pasta', 'certificate_file' => 'certificates/c.pdf', 'status' => 'pending',
+        ]);
+    }
+
+    public function test_approving_and_rejecting_a_chef_notifies_the_applicant(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $approved = $this->pendingChef();
+        $rejected = $this->pendingChef();
+
+        $this->actingAs($admin, 'sanctum');
+        $this->patchJson("/api/admin/chefs/{$approved->id}/approve")->assertOk();
+        $this->patchJson("/api/admin/chefs/{$rejected->id}/reject", ['reject_reason' => 'Certificate is unreadable'])->assertOk();
+
+        $first = $approved->user->notifications()->sole();
+        $this->assertSame('chef_application_approved', $first->data['key']);
+        $this->assertSame('/chef', $first->data['url']);
+
+        $second = $rejected->user->notifications()->sole();
+        $this->assertSame('chef_application_rejected', $second->data['key']);
+        $this->assertStringContainsString('Certificate is unreadable', $second->data['body']);
+
+        // Nobody else is notified.
+        $this->assertSame(0, $admin->notifications()->count());
+    }
+
+    public function test_a_chef_application_from_a_student_notifies_every_admin_but_nobody_else(): void
+    {
+        $admins = User::factory()->admin()->count(2)->create();
+        $student = User::factory()->student()->create(['name' => 'Omar']);
+        $other = User::factory()->student()->create();
+
+        $this->actingAs($student, 'sanctum')->postJson('/api/student/chef-application', [
+            'specialty' => 'Grill',
+            'certificate' => \Illuminate\Http\UploadedFile::fake()->create('cert.pdf', 100, 'application/pdf'),
+        ])->assertCreated();
+
+        foreach ($admins as $admin) {
+            $notification = $admin->notifications()->sole();
+            $this->assertSame('new_chef_application', $notification->data['key']);
+            $this->assertStringContainsString('Omar', $notification->data['body']);
+            $this->assertSame('/admin/chefs', $notification->data['url']);
+        }
+        $this->assertSame(0, $student->notifications()->count());
+        $this->assertSame(0, $other->notifications()->count());
+    }
+
+    public function test_a_contact_message_notifies_admins(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $student = User::factory()->student()->create();
+
+        $this->postJson('/api/contact', [
+            'name' => 'Sara', 'email' => 'sara@example.com', 'subject' => 'Question', 'message' => 'Hello there',
+        ])->assertCreated();
+
+        $notification = $admin->notifications()->sole();
+        $this->assertSame('new_contact_message', $notification->data['key']);
+        $this->assertSame('From Sara: Question', $notification->data['body']);
+        $this->assertSame(0, $student->notifications()->count());
+    }
+
+    public function test_a_new_review_notifies_the_chef_once_and_edits_do_not(): void
+    {
+        $chef = User::factory()->chef()->create();
+        $chef->chefProfile()->create(['specialty' => 'Pasta', 'certificate_file' => 'c.pdf', 'status' => 'approved']);
+        $student = User::factory()->student()->create(['name' => 'Huda']);
+        $category = Category::create(['name' => 'Italian']);
+        $course = $chef->courses()->create(['category_id' => $category->id, 'title' => 'Pasta 101', 'is_published' => true]);
+        $lesson = $course->lessons()->create(['title' => 'L1', 'youtube_url' => 'https://youtu.be/abc', 'duration_seconds' => 60]);
+        $course->enrollments()->create(['user_id' => $student->id, 'amount_paid' => 0]);
+        $student->lessonCompletions()->create(['lesson_id' => $lesson->id]);
+
+        $this->actingAs($student, 'sanctum');
+        $this->putJson("/api/student/courses/{$course->id}/review", ['rating' => 5])->assertOk();
+        $this->putJson("/api/student/courses/{$course->id}/review", ['rating' => 3])->assertOk();
+
+        $notification = $chef->notifications()->sole();
+        $this->assertSame('new_course_review', $notification->data['key']);
+        $this->assertStringContainsString('Huda', $notification->data['body']);
+        $this->assertStringContainsString('5/5', $notification->data['body']);
+        $this->assertSame("/courses/{$course->id}", $notification->data['url']);
+    }
+
+    public function test_the_api_lists_counts_and_marks_only_my_notifications(): void
+    {
+        $me = User::factory()->student()->create();
+        $other = User::factory()->student()->create();
+        $me->notify(new \App\Notifications\ChefApplicationApproved());
+        $me->notify(new \App\Notifications\ChefApplicationRejected('No certificate'));
+        $other->notify(new \App\Notifications\ChefApplicationApproved());
+
+        $this->getJson('/api/notifications')->assertUnauthorized();
+
+        $this->actingAs($me, 'sanctum');
+        $this->getJson('/api/notifications/unread-count')->assertOk()->assertExactJson(['unread_count' => 2]);
+
+        $list = $this->getJson('/api/notifications')->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('unread_count', 2)
+            ->assertJsonStructure(['data' => [['id', 'key', 'title', 'body', 'url', 'read_at', 'created_at']], 'meta']);
+
+        // Mark one as read.
+        $id = $list->json('data.0.id');
+        $this->patchJson("/api/notifications/{$id}/read")->assertOk()->assertJsonPath('unread_count', 1);
+        $this->getJson('/api/notifications?unread=1')->assertOk()->assertJsonCount(1, 'data');
+
+        // Another user's notification is not reachable.
+        $foreign = $other->notifications()->first()->id;
+        $this->patchJson("/api/notifications/{$foreign}/read")->assertNotFound();
+        $this->assertNull($other->notifications()->first()->read_at);
+
+        // Read all only touches mine.
+        $this->postJson('/api/notifications/read-all')->assertOk()->assertExactJson(['unread_count' => 0]);
+        $this->assertSame(1, $other->unreadNotifications()->count());
+    }
+}

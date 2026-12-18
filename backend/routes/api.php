@@ -21,6 +21,7 @@ use App\Http\Controllers\Chef\LessonQuizController;
 use App\Http\Controllers\Chef\ProfileController as ChefProfileController;
 use App\Http\Controllers\Chef\RecipeController;
 use App\Http\Controllers\ContactMessageController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicCategoryController;
 use App\Http\Controllers\FeaturedCourseController;
 use App\Http\Controllers\FeaturedChefController;
@@ -66,6 +67,12 @@ Route::post('/contact', [ContactMessageController::class, 'store'])->middleware(
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+
+    // The signed-in user's own notifications (any role).
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
     // Own name and avatar for every role. Files need a multipart POST, so the client sends _method=PUT.
     Route::put('/me/profile', [AccountProfileController::class, 'update']);
 

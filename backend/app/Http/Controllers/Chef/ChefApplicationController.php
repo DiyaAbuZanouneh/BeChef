@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Chef;
 
 use App\Http\Controllers\Controller;
 use App\Models\ChefProfile;
+use App\Models\User;
+use App\Notifications\NewChefApplication;
 use App\Services\FileUploader;
 use App\Support\FileRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 
 class ChefApplicationController extends Controller
 {
@@ -61,6 +64,11 @@ class ChefApplicationController extends Controller
                 'status' => 'pending',
             ]);
         }
+
+        Notification::send(
+            User::where('role', 'admin')->get(),
+            new NewChefApplication($user->name)
+        );
 
         return response()->json([
             'message' => 'Chef application submitted successfully.',
