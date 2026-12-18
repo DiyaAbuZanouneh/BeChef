@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Button, FormInput, ImageUpload } from '../../components/ui'
+import { Button, FormInput, ImageUpload, Loader, notify } from '../../components/ui'
 import { chefCoursesService } from '../../features/chefCourses/chefCoursesService'
 import { toErrorPayload } from '../../api/axiosClient'
 import './CreateCourse.css'
@@ -63,6 +63,7 @@ function CourseForm({ courseId }) {
     try {
       if (courseId) await chefCoursesService.update(courseId, payload)
       else await chefCoursesService.create(payload)
+      notify.success(courseId ? 'Course changes saved.' : 'Course saved as a draft.')
       navigate('/chef/courses')
     } catch (error) {
       const details = toErrorPayload(error)
@@ -80,14 +81,12 @@ function CourseForm({ courseId }) {
       </div>
       {!courseId && <p className="text-muted">Save your course as a draft, then add lessons before publishing.</p>}
       {message && <p role="alert">{message}</p>}
-      {!ready && !message && <p>Loading course details…</p>}
+      {!ready && !message && <Loader label="Loading course details…" />}
       {ready && <form className="create-course__panel" onSubmit={submit}>
         <div className="create-course__details">
           <h2>Course details</h2>
           <FormInput label="Course title" name="title" required maxLength={200} value={form.title} onChange={change} />
-          <label className="create-course__label">Description <small>(optional)</small>
-            <textarea name="description" rows="5" value={form.description} onChange={change} />
-          </label>
+          <FormInput label="Description (optional)" name="description" as="textarea" rows={5} value={form.description} onChange={change} />
           <div className="create-course__row">
             <FormInput label="Category" name="category_id" as="select" required value={form.category_id} onChange={change}>
               <option value="">Choose category</option>

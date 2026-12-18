@@ -1,409 +1,1000 @@
+/* ==========================================================================
+   Admin › Users
+   Matches the Messages / Reviews / Badges / Categories / Courses admin pages
+   and uses only design tokens from styles/tokens.css plus the UI Kit
+   patterns (DataTable, Button, Avatar, FormInput, Modal).
+   ========================================================================== */
 
+/* The page root has no .page class, so it carries the same width/padding. */
 .users-page {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--space-5);
   width: 100%;
-  color: var(--color-text, #263238);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4);
+  color: var(--color-text);
 }
+
+@media (min-width: 768px) {
+  .users-page {
+    padding: var(--space-6) var(--space-5);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Workspace chrome — orange sidebar while this page is open,
+   same as the other admin pages.
+   -------------------------------------------------------------------------- */
+
+.dash:has(.users-page) .dash__sidebar {
+  background: var(--color-brand-700);
+  border-right: 0;
+}
+
+.dash:has(.users-page) .dash__brand {
+  border-color: color-mix(in srgb, var(--color-surface) 25%, transparent);
+  color: var(--color-surface);
+}
+
+.dash:has(.users-page) .dash__link {
+  color: var(--color-brand-50);
+}
+
+.dash:has(.users-page) .dash__link:hover {
+  background: color-mix(in srgb, var(--color-text) 15%, transparent);
+}
+
+.dash:has(.users-page) .dash__link.active {
+  background: var(--color-surface);
+  color: var(--color-brand-700);
+  font-weight: 650;
+}
+
+.dash:has(.users-page) .dash__sidebar :focus-visible {
+  outline-color: var(--color-surface);
+}
+
+/* --------------------------------------------------------------------------
+   Page header (same look as AdminPageHeader "moderation")
+   -------------------------------------------------------------------------- */
 
 .users-page__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: clamp(var(--space-4), 4cqi, var(--space-6));
+  border: 1px solid var(--color-brand-100);
+  border-inline-start: 3px solid var(--color-brand-600);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(110deg, var(--color-brand-50), var(--color-surface) 75%);
+}
+
+.users-page__header > div {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .users-page__eyebrow {
   display: block;
-  margin-bottom: 8px;
-  color: #b18a50;
-  font-size: 11px;
+  color: var(--color-brand-700);
+  font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: 0.08em;
 }
 
 .users-page__header h1 {
   margin: 0;
-  font-size: clamp(24px, 3vw, 32px);
+  color: var(--color-text);
+  font-size: clamp(var(--text-xl), 3.6vw, var(--text-2xl));
   font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
 }
 
-.users-page__header p,
-.users-toolbar__heading p {
-  margin: 8px 0 0;
-  color: #78838d;
-  font-size: 14px;
+.users-page__header p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
-/* Statistics */
+/* --------------------------------------------------------------------------
+   Statistics (same as Categories / Courses)
+   -------------------------------------------------------------------------- */
 
 .users-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .users-stat-card {
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-height: 105px;
-  padding: 20px;
-  background: var(--color-surface, #fff);
-  border: 1px solid var(--color-border, #e8ebee);
-  border-radius: 14px;
-  box-shadow: 0 3px 12px rgba(30, 40, 50, 0.035);
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.users-stat-card:hover {
+  border-color: var(--color-brand-100);
+  box-shadow: var(--shadow-md);
 }
 
 .users-stat-card > div:last-child {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
 .users-stat-card span {
-  color: #78838d;
-  font-size: 13px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 
 .users-stat-card strong {
-  color: var(--color-text, #263238);
-  font-size: 25px;
-  font-weight: 750;
+  color: var(--color-text);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
 }
 
 .users-stat-card__icon {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 2.75rem;
+  height: 2.75rem;
   flex-shrink: 0;
-  border-radius: 12px;
-  font-size: 20px;
-  font-weight: 750;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1;
 }
 
+/* Class names kept; colours mapped to the token palette */
 .users-stat-card__icon--blue {
-  color: #3975b9;
-  background: #eaf2fb;
+  border-color: var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
 }
 
 .users-stat-card__icon--green {
-  color: #318765;
-  background: #e8f5ee;
+  border-color: color-mix(in srgb, var(--color-success) 20%, transparent);
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 .users-stat-card__icon--orange {
-  color: #bd8139;
-  background: #fff3e4;
+  border-color: var(--color-brand-100);
+  background: var(--color-brand-50);
+  color: var(--color-brand-700);
 }
 
-/* Toolbar */
+/* --------------------------------------------------------------------------
+   Toolbar + table — joined into one card (like ModerationTable).
+   If the error banner sits between them, they stay two separate cards.
+   -------------------------------------------------------------------------- */
 
 .users-toolbar {
   display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 22px;
-  background: var(--color-surface, #fff);
-  border: 1px solid var(--color-border, #e8ebee);
-  border-radius: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.users-toolbar:has(+ .users-table-card) {
+  border-bottom-color: var(--color-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: none;
+}
+
+.users-toolbar + .users-table-card {
+  margin-top: calc(-1 * var(--space-5) - 1px);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 
 .users-toolbar__heading h2 {
+  margin: 0 0 2px;
+  color: var(--color-text);
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+.users-toolbar__heading p {
   margin: 0;
-  font-size: 19px;
-  font-weight: 700;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
 }
 
 .users-filters {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  gap: var(--space-2);
 }
 
+/* Search (mirrors .field__control with a start icon) */
 .users-search {
   display: flex;
   align-items: center;
-  flex: 1 1 240px;
-  min-width: 180px;
-  height: 42px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border, #dfe4e8);
-  border-radius: 9px;
-  background: var(--color-background, #fff);
+  gap: var(--space-2);
+  width: 16rem;
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    color 0.15s;
+}
+
+.users-search:hover {
+  border-color: var(--color-text-muted);
+}
+
+.users-search:focus-within {
+  border-color: var(--color-brand-500);
+  box-shadow: 0 0 0 3px var(--color-brand-100);
+  color: var(--color-brand-600);
 }
 
 .users-search span {
-  margin-right: 9px;
-  color: #84909b;
-  font-size: 23px;
+  flex-shrink: 0;
+  font-size: var(--text-xl);
+  line-height: 1;
 }
 
 .users-search input {
   width: 100%;
   min-width: 0;
+  padding: 0;
   border: 0;
   outline: 0;
   background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 13px;
+  color: var(--color-text);
+  font-size: var(--text-sm);
 }
 
+.users-search input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Selects (filter + per-row role) */
 .users-filter-select,
 .users-role-select {
-  min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border, #dfe4e8);
-  border-radius: 9px;
-  background: var(--color-surface, #fff);
-  color: inherit;
-  font: inherit;
-  font-size: 13px;
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
-/* User table */
+.users-filter-select:hover,
+.users-role-select:hover:not(:disabled) {
+  border-color: var(--color-text-muted);
+}
 
+.users-filter-select:focus,
+.users-role-select:focus {
+  border-color: var(--color-brand-500);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-brand-100);
+}
+
+.users-role-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.users-filters .btn {
+  min-height: 2.5rem;
+}
+
+/* Table card */
 .users-table-card {
+  min-width: 0;
   overflow: hidden;
-  padding: 8px 18px 18px;
-  background: var(--color-surface, #fff);
-  border: 1px solid var(--color-border, #e8ebee);
-  border-radius: 14px;
-  box-shadow: 0 3px 12px rgba(30, 40, 50, 0.035);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
+/* DataTable inside the card (same overrides as ModerationTable) */
+.users-table-card .table {
+  border: 0;
+  border-radius: 0;
+}
+
+.users-table-card .table__grid {
+  min-width: 44rem;
+}
+
+.users-table-card .table__grid th,
+.users-table-card .table__grid td {
+  padding-inline: clamp(var(--space-3), 2.2cqi, var(--space-5));
+}
+
+.users-table-card .table__grid td {
+  padding-block: var(--space-3);
+  vertical-align: middle;
+}
+
+.users-table-card .table__grid th:nth-child(2) {
+  width: 7rem;
+}
+
+.users-table-card .table__grid th:nth-child(3) {
+  width: 10rem;
+}
+
+.users-table-card .table__grid th:last-child,
+.users-table-card .table__grid td:last-child {
+  width: 1%;
+  text-align: right;
+}
+
+/* Registration date */
+.users-table-card .table__grid td:nth-child(3) {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Loading / empty (rendered by DataTable) */
+.users-table-card .loader {
+  padding-block: var(--space-8);
+  font-size: var(--text-sm);
+}
+
+.users-table-card .table__state {
+  padding: var(--space-8) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+/* Pagination (same as Messages / Reviews) */
+.users-table-card .table__pagination {
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) clamp(var(--space-3), 2.2cqi, var(--space-5));
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+}
+
+.users-table-card .table__pagination > span {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.users-table-card .table__pages .btn {
+  min-height: 2rem;
+}
+
+/* User cell (avatar = components/ui/Avatar look) */
 .users-user {
   display: flex;
   align-items: center;
-  gap: 11px;
-  min-width: 180px;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
 .users-avatar {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 2.25rem;
+  height: 2.25rem;
   flex-shrink: 0;
-  border-radius: 50%;
-  background: #f0e9dc;
-  color: #947345;
-  font-weight: 750;
+  border-radius: var(--radius-full);
+  background: var(--color-brand-100);
+  color: var(--color-brand-700);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1;
 }
 
 .users-user__info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }
 
 .users-user__info strong {
-  color: var(--color-text, #263238);
-  font-size: 13px;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .users-user__info span {
-  color: #84909b;
-  font-size: 12px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
 }
 
+/* Role pills */
 .users-role {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-1);
   width: fit-content;
-  padding: 5px 11px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
   text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.users-role::before {
+  content: '';
+  width: 0.45em;
+  height: 0.45em;
+  border-radius: var(--radius-full);
+  background: currentColor;
 }
 
 .users-role--admin {
-  color: #7651a6;
-  background: #f1eafa;
+  background: var(--color-brand-50);
+  color: var(--color-brand-700);
 }
 
 .users-role--chef {
-  color: #28805d;
-  background: #e7f5ed;
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 .users-role--student {
-  color: #3975b9;
-  background: #eaf2fb;
+  background: var(--color-bg);
+  color: var(--color-text-muted);
 }
 
+/* Row actions */
 .users-actions {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.users-actions .btn {
+  min-height: 2.125rem;
+}
+
+/* View / Delete as icon buttons (same size as the Courses / Categories row
+   icons). The word stays in the button for screen readers; only the visible
+   text is hidden and a lucide icon (eye / trash-2) is drawn in its place. */
+.users-actions .btn--secondary,
+.users-actions .btn--danger {
+  width: 2.125rem;
+  height: 2.125rem;
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--radius-md);
+  font-size: 0;
+  line-height: 0;
+}
+
+.users-actions .btn--secondary::before,
+.users-actions .btn--danger::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  background-color: currentColor;
+}
+
+.users-actions .btn--secondary::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.users-actions .btn--danger::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6'/%3E%3Cpath d='M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2'/%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6'/%3E%3Cpath d='M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2'/%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* View — same as the Open / View row buttons on Messages / Reviews */
+.users-actions .btn--secondary {
+  color: var(--color-brand-700);
+}
+
+.users-actions .btn--secondary:hover:not(:disabled) {
+  border-color: var(--color-brand-500);
+  background: var(--color-brand-50);
+}
+
+/* Delete — outlined danger in the table, so the row isn't dominated by red */
+.users-actions .btn--danger {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-danger);
+}
+
+.users-actions .btn--danger:hover:not(:disabled) {
+  border-color: var(--color-danger);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-dark);
+}
+
+.users-actions .btn--danger:focus-visible {
+  outline-color: var(--color-danger);
 }
 
 .users-role-select {
-  min-height: 32px;
-  max-width: 105px;
-  padding: 0 7px;
-  font-size: 11px;
+  min-height: 2.125rem;
+  max-width: 7rem;
+  padding: 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
 }
 
-/* Error message */
+/* --------------------------------------------------------------------------
+   Error banner (same as Messages / Reviews)
+   -------------------------------------------------------------------------- */
 
 .users-error {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 13px 16px;
-  border: 1px solid #f0caca;
-  border-radius: 9px;
-  background: #fff1f1;
-  color: #a23e3e;
-  font-size: 13px;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-dark);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
 }
 
 .users-error button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  padding: 0;
   border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
+  font-size: var(--text-lg);
+  line-height: 1;
   cursor: pointer;
-  font-size: 20px;
 }
 
-/* User details modal */
+.users-error button:hover {
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+}
+
+.users-error button:focus-visible {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   User details modal (mirrors components/ui/Modal)
+   -------------------------------------------------------------------------- */
 
 .users-modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(20, 29, 37, 0.55);
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgb(15 23 42 / 0.5);
 }
 
 .users-modal {
-  width: min(100%, 440px);
-  padding: 25px;
-  border: 1px solid var(--color-border, #e8ebee);
-  border-radius: 16px;
-  background: var(--color-surface, #fff);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  width: min(100%, 28rem);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
 }
 
 .users-modal__header {
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--color-border, #e8ebee);
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-bottom: 1px solid var(--color-brand-100);
+  background: linear-gradient(110deg, var(--color-brand-50), var(--color-surface) 75%);
+}
+
+.users-modal__header .users-page__eyebrow {
+  margin-bottom: var(--space-1);
 }
 
 .users-modal__header h2 {
   margin: 0;
-  font-size: 21px;
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 650;
 }
 
 .users-modal__close {
-  width: 34px;
-  height: 34px;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  padding: 0;
   border: 0;
-  border-radius: 8px;
-  background: #f1f3f5;
-  color: #53606b;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.5rem;
+  line-height: 1;
   cursor: pointer;
-  font-size: 22px;
 }
 
+.users-modal__close:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.users-modal__close:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+/* Loading: spinner from the UI Kit Loader */
 .users-modal__loading {
-  padding: 25px 0;
-  color: #78838d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-8) var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
   text-align: center;
+}
+
+.users-modal__loading::before {
+  content: '';
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-brand-600);
+  border-radius: 50%;
+  animation: users-spin 0.7s linear infinite;
+}
+
+@keyframes users-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .users-details {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 24px;
+  padding: var(--space-5);
 }
 
 .users-details__avatar {
   display: grid;
   place-items: center;
-  width: 65px;
-  height: 65px;
-  border-radius: 50%;
-  background: #f0e9dc;
-  color: #947345;
-  font-size: 25px;
-  font-weight: 750;
+  width: 4rem;
+  height: 4rem;
+  border: 3px solid var(--color-surface);
+  border-radius: var(--radius-full);
+  background: var(--color-brand-100);
+  box-shadow: 0 0 0 1px var(--color-brand-100), var(--shadow-sm);
+  color: var(--color-brand-700);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1;
 }
 
 .users-details h3 {
-  margin: 12px 0;
-  font-size: 20px;
+  margin: var(--space-3) 0 var(--space-2);
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 650;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
+/* Details — one bordered block, rows split by dividers */
 .users-details__list {
   width: 100%;
-  margin-top: 24px;
+  margin-top: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 
 .users-details__list div {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 15px;
-  padding: 13px 0;
-  border-top: 1px solid var(--color-border, #e8ebee);
-  font-size: 13px;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.users-details__list div + div {
+  border-top: 1px solid var(--color-border);
 }
 
 .users-details__list span {
-  color: #84909b;
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .users-details__list strong {
-  overflow-wrap: anywhere;
+  color: var(--color-text);
+  font-weight: 600;
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
-/* Responsive */
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
 
-@media (max-width: 850px) {
+/* Narrower content: filters take their own full-width line */
+@container (max-width: 54rem) {
+  .users-filters {
+    width: 100%;
+  }
+
+  .users-search {
+    flex: 1 1 12rem;
+    width: auto;
+  }
+
+  /* Registration date hidden; it is in the user details modal */
+  .users-table-card .table__grid {
+    min-width: 0;
+  }
+
+  .users-table-card .table__grid :is(th, td):nth-child(3) {
+    display: none;
+  }
+}
+
+@container (max-width: 36rem) {
   .users-stats {
     grid-template-columns: 1fr;
+    gap: var(--space-3);
   }
 
   .users-stat-card {
-    min-height: 85px;
+    padding: var(--space-3) var(--space-4);
   }
-}
 
-@media (max-width: 560px) {
+  .users-stat-card__icon {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .users-stat-card > div:last-child {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
   .users-toolbar {
-    padding: 15px;
+    padding-inline: var(--space-3);
   }
 
-  .users-filters {
-    align-items: stretch;
-    flex-direction: column;
+  .users-search {
+    flex-basis: 100%;
   }
 
-  .users-search,
   .users-filter-select {
-    width: 100%;
-    flex-basis: auto;
+    flex: 1;
   }
 
-  .users-table-card {
-    padding: 5px 10px 12px;
+  /* Phones: Role is in the per-row select, so only User + Actions stay */
+  .users-table-card .table__grid :is(th, td):nth-child(2) {
+    display: none;
+  }
+
+  .users-table-card .table__grid th,
+  .users-table-card .table__grid td {
+    padding-inline: var(--space-3);
+  }
+
+  .users-user__info strong,
+  .users-user__info span {
+    max-width: 8.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .users-actions {
-    min-width: 150px;
+    gap: var(--space-1);
+  }
+
+  .users-role-select {
+    max-width: 5.75rem;
+  }
+}
+
+/* Phones: bottom-sheet modal, like components/ui/Modal */
+@media (max-width: 767.98px) {
+  .users-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .users-modal {
+    width: 100%;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .users-modal__header,
+  .users-details {
+    padding: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .users-stat-card,
+  .users-search,
+  .users-filter-select,
+  .users-role-select {
+    transition: none;
+  }
+
+  .users-modal__loading::before {
+    animation-duration: 2s;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Confirmation dialog (UI Kit ConfirmDialog) — minimal style
+   ConfirmDialog renders a portal on <body>, so it is scoped by
+   body:has(.users-page) (only while this page is open) and by
+   .modal__body > p:only-child (only the confirm dialog, never another Modal).
+   -------------------------------------------------------------------------- */
+
+body:has(.users-page) .modal:has(> .modal__dialog > .modal__body > p:only-child) {
+  align-items: center;
+  padding: var(--space-4);
+  background: color-mix(in srgb, var(--color-text) 55%, transparent);
+}
+
+body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) {
+  width: 100%;
+  max-width: 26rem;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: users-confirm-in 0.16s ease-out;
+}
+
+body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__header {
+  padding: var(--space-5) var(--space-5) 0;
+  border-bottom: 0;
+}
+
+body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__title {
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+/* Cancel already closes the dialog; the extra × is hidden to keep it minimal */
+body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__close {
+  display: none;
+}
+
+body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__body {
+  padding: var(--space-2) var(--space-5) 0;
+}
+
+body:has(.users-page) .modal__body > p:only-child {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__footer {
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-top: 0;
+}
+
+body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__footer .btn {
+  min-width: 6rem;
+  min-height: 2.5rem;
+}
+
+/* Confirm button: BeChef orange for every action (delete and publish) */
+body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__footer :is(.btn--primary, .btn--danger) {
+  background: var(--color-brand-600);
+  color: #fff;
+}
+
+body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__footer :is(.btn--primary, .btn--danger):hover:not(:disabled) {
+  background: var(--color-brand-700);
+}
+
+body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__footer .btn:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+@keyframes users-confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Phones: still a centered card (not a bottom sheet); buttons share the row */
+@media (max-width: 479.98px) {
+  body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__header {
+    padding: var(--space-4) var(--space-4) 0;
+  }
+
+  body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__body {
+    padding: var(--space-2) var(--space-4) 0;
+  }
+
+  body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__footer {
+    flex-wrap: nowrap;
+    padding: var(--space-4);
+  }
+
+  body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__footer .btn {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.users-page) .modal__dialog:has(> .modal__body > p:only-child) {
+    animation: none;
   }
 }

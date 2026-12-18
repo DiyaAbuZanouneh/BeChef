@@ -32,6 +32,7 @@ export default function PublicFooter() {
             <h2 id="footer-company">Company</h2>
             <ul>
               <li><Link to="/about">About Us</Link></li>
+              <li><Link to="/faq">FAQ</Link></li>
               {!user && <li><Link to="/register">Become a Chef</Link></li>}
               <li><Link to="/contact">Contact Us</Link></li>
             </ul>

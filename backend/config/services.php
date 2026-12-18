@@ -28,6 +28,11 @@ return [
         'key' => env('RESEND_API_KEY'),
     ],
 
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'models' => explode(',', env('GEMINI_MODELS', 'gemini-3.5-flash-lite,gemini-3.5-flash,gemini-3.6-flash')),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

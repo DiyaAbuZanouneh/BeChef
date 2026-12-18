@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Button, FormInput, ImageUpload, Modal } from '../../components/ui'
+import { Button, FormInput, ImageUpload, Modal, notify } from '../../components/ui'
 import { chefCoursesService } from '../../features/chefCourses/chefCoursesService'
 import { chefRecipesService } from '../../features/chefCourses/chefRecipesService'
 import './CourseRecipes.css'
@@ -110,6 +110,7 @@ function RecipeList({ courseId }) {
     try {
       if (form.id) await chefRecipesService.update(courseId, form.id, payload)
       else await chefRecipesService.create(courseId, payload)
+      notify.success(form.id ? 'Recipe updated.' : 'Recipe added.')
       setForm(null)
       setReload((count) => count + 1)
     } catch (error) {
@@ -126,6 +127,7 @@ function RecipeList({ courseId }) {
     try {
       await chefRecipesService.remove(courseId, recipeToDelete.id)
       setRecipeToDelete(null)
+      notify.success('Recipe deleted.')
       setReload((count) => count + 1)
     } catch (error) {
       setDeleteError(errorText(error, 'Could not delete this recipe. Try again.'))

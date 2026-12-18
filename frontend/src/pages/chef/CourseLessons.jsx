@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import axios from '../../api/axiosClient'
-import { Button, FormInput, Modal } from '../../components/ui'
+import { Button, FormInput, Loader, Modal, notify } from '../../components/ui'
+import { CheckCircle2, Sparkles } from 'lucide-react'
+import LessonQuizModal from './LessonQuizModal'
 
 function videoId(value) {
   try {
@@ -83,6 +85,7 @@ function LessonList({ courseId }) {
   const [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState(null)
   const [lessonToDelete, setLessonToDelete] = useState(null)
+  const [quizLesson, setQuizLesson] = useState(null)
   const [drag, setDrag] = useState(null)
   const [reload, setReload] = useState(0)
 
@@ -110,7 +113,10 @@ function LessonList({ courseId }) {
   }
 
   async function deleteLesson() {
-    if (await change(() => axios.delete(path + '/' + lessonToDelete.id))) setLessonToDelete(null)
+    if (await change(() => axios.delete(path + '/' + lessonToDelete.id))) {
+      setLessonToDelete(null)
+      notify.success('Lesson deleted.')
+    }
   }
 
   function move(from, to) {
@@ -141,7 +147,10 @@ function LessonList({ courseId }) {
         return
       }
     }
-    change(() => draft.id ? axios.put(path + '/' + draft.id, body) : axios.post(path, body))
+    const wasEditing = !!draft.id
+    change(() => draft.id ? axios.put(path + '/' + draft.id, body) : axios.post(path, body)).then((saved) => {
+      if (saved) notify.success(wasEditing ? 'Lesson updated.' : 'Lesson added.')
+    })
   }
 
   function field(event) {
@@ -157,7 +166,7 @@ function LessonList({ courseId }) {
     <Link to="/chef/courses">← My courses</Link>
     <h1>{data?.title} · Lessons</h1>
     {error && !draft && !lessonToDelete && <div role="alert">{error} <Button onClick={() => {setError(''); setReload(reload + 1)}}>Reload</Button></div>}
-    {!data && !error && <p>Loading lessons…</p>}
+    {!data && !error && <Loader label="Loading lessons…" />}
     {data && <>
       <div><Button disabled={busy} onClick={() => edit()}>Add lesson</Button></div>
       {!data.lessons.length && <p>Add your introductory lesson first.</p>}
@@ -165,10 +174,12 @@ function LessonList({ courseId }) {
         onDragStart={() => setDrag(i)} onDragEnd={() => setDrag(null)} onDragOver={e => e.preventDefault()}
         onDrop={e => { e.preventDefault(); move(drag, i); setDrag(null) }}>
         <div className="card__body"><h2>{i + 1}. {item.title}</h2>
+          {item.has_quiz && <span className="lesson-quiz__badge"><CheckCircle2 size={14} aria-hidden="true" />Quiz ready</span>}
           {i === 0 && <p>Introductory lesson</p>}
           {item.duration_seconds > 0 && <p>{durationText(item.duration_seconds)}</p>}
           <div className="row">
             <Button variant="secondary" disabled={busy} onClick={() => edit(item)}>Edit lesson</Button>
+            <Button variant="secondary" className="lesson-quiz__button" disabled={busy} onClick={() => setQuizLesson(item)}><Sparkles size={16} aria-hidden="true" />{item.has_quiz ? 'View / edit quiz' : 'Generate quiz'}</Button>
             <Button variant="ghost" disabled={busy || !i} onClick={() => move(i,i-1)}>Move up</Button>
             <Button variant="ghost" disabled={busy || i === data.lessons.length-1} onClick={() => move(i,i+1)}>Move down</Button>
             <Button variant="danger" disabled={busy} onClick={() => { setError(''); setLessonToDelete(item) }}>Delete</Button>
@@ -176,6 +187,8 @@ function LessonList({ courseId }) {
         </div>
       </article>)}
     </>}
+    {quizLesson && <LessonQuizModal key={quizLesson.id} courseId={courseId} lesson={quizLesson}
+      onClose={() => setQuizLesson(null)} onSaved={() => { setQuizLesson(null); setReload((value) => value + 1) }} />}
     <Modal open={!!lessonToDelete} onClose={() => { if (!busy) setLessonToDelete(null) }} title="Delete this lesson?">
       <div className="stack">
         <p>“{lessonToDelete?.title}” will be permanently deleted. This cannot be undone.</p>

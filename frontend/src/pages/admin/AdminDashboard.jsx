@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
 import { Button, Card, DataTable, Loader } from '../../components/ui'
@@ -82,6 +83,36 @@ function RecentEnrollments({ enrollments, formatRevenue }) {
   )
 }
 
+function RecentReviews({ reviews = [] }) {
+  return (
+    <Card
+      className={styles.panel}
+      title="Recent reviews"
+      footer={<Link className="btn btn--secondary btn--sm" to="/admin/reviews">View all reviews</Link>}
+    >
+      {reviews.length === 0 ? (
+        <p className="page-message">No reviews yet.</p>
+      ) : (
+        <ul className={styles.reviewList} role="list">
+          {reviews.map(({ id, student_name: student, course_title: course, rating, comment }) => (
+            <li key={id} className={styles.review}>
+              <div className={styles.reviewIdentity}>
+                <strong>{student}</strong>
+                <span>{course}</span>
+              </div>
+              <span className={styles.reviewRating}>
+                <Star size={14} aria-hidden="true" />
+                {rating} / 5
+              </span>
+              <p className={styles.reviewComment}>{comment?.trim() || 'No written comment.'}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
 export default function AdminDashboard() {
   const dispatch = useAppDispatch()
   const stats = useAppSelector(selectAdminStats)
@@ -124,10 +155,11 @@ export default function AdminDashboard() {
               currency={currency}
               formatRevenue={formatRevenue}
             />
-            <section className={styles.activity} aria-label="Enrollment activity">
+            <section className={styles.activity} aria-label="Recent course activity">
               <RecentEnrollments enrollments={stats.recent_enrollments} formatRevenue={formatRevenue} />
-              <TopCoursesCard courses={stats.top_courses} />
+              <RecentReviews reviews={stats.recent_reviews} />
             </section>
+            <TopCoursesCard courses={stats.top_courses} />
           </>
         )}
       </div>

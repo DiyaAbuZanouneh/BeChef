@@ -12,6 +12,7 @@ export const SIDEBAR_LINKS = {
     { to: '/admin/badges', label: 'Badges' },
     { to: '/admin/messages', label: 'Messages' },
     { to: '/admin/reviews', label: 'Reviews' },
+    { to: '/admin/profile', label: 'Profile' },
   ],
 
   [ROLES.CHEF]: [
@@ -26,6 +27,7 @@ export const SIDEBAR_LINKS = {
     { to: '/student/badges', label: 'My badges' },
     { to: '/student/analyze', label: 'Analyze food' },
     { to: '/student/history', label: 'Analysis history' },
+    { to: '/student/profile', label: 'Profile' },
   ],
 }
 
@@ -34,5 +36,6 @@ export const PUBLIC_LINKS = [
   { to: '/courses', label: 'Courses' },
   { to: '/chefs', label: 'Chefs' },
   { to: '/about', label: 'About' },
+  { to: '/faq', label: 'FAQ' },
   { to: '/contact', label: 'Contact' },
 ]

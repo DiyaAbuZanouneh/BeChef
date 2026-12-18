@@ -1,484 +1,166 @@
+/* ==========================================================================
+   Admin › Categories
+   Matches the Messages / Reviews / Badges admin pages and uses only design
+   tokens from styles/tokens.css plus the UI Kit (DataTable, Button, Modal,
+   FormInput, Loader) patterns.
+   ========================================================================== */
 
+/* The page root has no .page class, so it carries the same width/padding. */
 .categories-page {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 8px 0 30px;
-  color: #292929;
+  gap: var(--space-5);
   width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4);
+  color: var(--color-text);
 }
 
-/* Header */
+@media (min-width: 768px) {
+  .categories-page {
+    padding: var(--space-6) var(--space-5);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Workspace chrome — orange sidebar while this page is open,
+   same as Messages / Reviews / Badges.
+   -------------------------------------------------------------------------- */
+
+.dash:has(.categories-page) .dash__sidebar {
+  background: var(--color-brand-700);
+  border-right: 0;
+}
+
+.dash:has(.categories-page) .dash__brand {
+  border-color: color-mix(in srgb, var(--color-surface) 25%, transparent);
+  color: var(--color-surface);
+}
+
+.dash:has(.categories-page) .dash__link {
+  color: var(--color-brand-50);
+}
+
+.dash:has(.categories-page) .dash__link:hover {
+  background: color-mix(in srgb, var(--color-text) 15%, transparent);
+}
+
+.dash:has(.categories-page) .dash__link.active {
+  background: var(--color-surface);
+  color: var(--color-brand-700);
+  font-weight: 650;
+}
+
+.dash:has(.categories-page) .dash__sidebar :focus-visible {
+  outline-color: var(--color-surface);
+}
+
+/* --------------------------------------------------------------------------
+   Page header (same look as AdminPageHeader "moderation")
+   -------------------------------------------------------------------------- */
 
 .categories-page__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: clamp(var(--space-4), 4cqi, var(--space-6));
+  border: 1px solid var(--color-brand-100);
+  border-inline-start: 3px solid var(--color-brand-600);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(110deg, var(--color-brand-50), var(--color-surface) 75%);
+}
+
+.categories-page__header > div {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .categories-page__eyebrow {
   display: block;
-  margin-bottom: 7px;
-  color: #a88745;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.7px;
+  color: var(--color-brand-700);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 .categories-page__header h1 {
   margin: 0;
-  color: #292929;
-  font-size: 27px;
+  color: var(--color-text);
+  font-size: clamp(var(--text-xl), 3.6vw, var(--text-2xl));
   font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
 }
 
 .categories-page__header p {
-  margin: 7px 0 0;
-  color: #888888;
-  font-size: 13px;
-}
-
-/* Add button */
-
-.categories-add-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 43px;
-  padding: 0 18px;
-  border: 1px solid #a88745;
-  border-radius: 8px;
-  background: #a88745;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
-}
-
-.categories-add-button:hover {
-  background: #92733b;
-  box-shadow: 0 5px 13px rgba(168, 135, 69, 0.18);
-  transform: translateY(-1px);
-}
-
-/* Statistics */
-
-.categories-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.categories-stat-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 92px;
-  padding: 18px;
-  border: 1px solid #eeebe4;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 3px 12px rgba(30, 25, 15, 0.025);
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.categories-stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 7px 18px rgba(30, 25, 15, 0.055);
-}
-
-.categories-stat-card__icon {
-  display: grid;
-  place-items: center;
-  width: 43px;
-  height: 43px;
-  flex-shrink: 0;
-  border-radius: 11px;
-}
-
-.categories-stat-card__icon--blue {
-  background: #edf2f8;
-  color: #66809f;
-}
-
-.categories-stat-card__icon--gold {
-  background: #f7f1e5;
-  color: #a88745;
-}
-
-.categories-stat-card__icon--green {
-  background: #edf4ef;
-  color: #648a70;
-}
-
-.categories-stat-card__content {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.categories-stat-card__content span {
-  color: #888888;
-  font-size: 12px;
-}
-
-.categories-stat-card__content strong {
-  color: #292929;
-  font-size: 23px;
-  font-weight: 750;
-  line-height: 1.2;
-}
-
-/* Main content */
-
-.categories-content {
-  overflow: hidden;
-  border: 1px solid #eeebe4;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 3px 12px rgba(30, 25, 15, 0.025);
-}
-
-.categories-content__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 20px 22px;
-  border-bottom: 1px solid #f0eee9;
-}
-
-.categories-content__header h2 {
   margin: 0;
-  color: #303030;
-  font-size: 17px;
-  font-weight: 700;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
-.categories-content__header p {
-  margin: 5px 0 0;
-  color: #999999;
-  font-size: 12px;
-}
+/* --------------------------------------------------------------------------
+   Buttons (mirror .btn--primary / .btn--secondary)
+   -------------------------------------------------------------------------- */
 
-/* Search */
-
-.categories-search {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: min(100%, 260px);
-  height: 39px;
-  padding: 0 11px;
-  border: 1px solid #e9e5dc;
-  border-radius: 8px;
-  background: #fcfbf9;
-  color: #a88745;
-}
-
-.categories-search:focus-within {
-  border-color: #b69a62;
-  box-shadow: 0 0 0 3px rgba(182, 154, 98, 0.09);
-}
-
-.categories-search input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: #303030;
-  font-size: 12px;
-}
-
-.categories-search input::placeholder {
-  color: #aaaaaa;
-}
-
-.categories-search button {
-  display: grid;
-  place-items: center;
-  padding: 3px;
-  border: 0;
-  background: transparent;
-  color: #888888;
-  cursor: pointer;
-}
-
-/* Category name */
-
-.categories-name {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
-
-.categories-name__icon {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  border-radius: 10px;
-  background: #f7f2e8;
-  color: #a88745;
-}
-
-.categories-name__details {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.categories-name__details strong {
-  color: #303030;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.categories-name__details span {
-  color: #999999;
-  font-size: 11px;
-}
-
-.categories-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 30px;
-  padding: 5px 9px;
-  border-radius: 20px;
-  background: #f7f2e8;
-  color: #9a783a;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-/* Actions */
-
-.categories-actions {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.categories-icon-button {
-  display: grid;
-  place-items: center;
-  width: 33px;
-  height: 33px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.categories-icon-button--edit {
-  border-color: #e9e2d2;
-  background: #faf8f3;
-  color: #9b7d43;
-}
-
-.categories-icon-button--edit:hover {
-  border-color: #c6ad79;
-  background: #f4eddf;
-}
-
-.categories-icon-button--delete {
-  border-color: #f0dddd;
-  background: #fff8f7;
-  color: #bd6660;
-}
-
-.categories-icon-button--delete:hover {
-  border-color: #d99b96;
-  background: #fcebea;
-}
-
-.categories-icon-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* Error */
-
-.categories-error {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 14px 20px;
-  padding: 11px 14px;
-  border: 1px solid #f1cccc;
-  border-radius: 8px;
-  background: #fff5f5;
-  color: #a33b3b;
-  font-size: 12px;
-}
-
-.categories-error button {
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-/* Modal */
-
-.categories-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(25, 25, 25, 0.48);
-  backdrop-filter: blur(3px);
-}
-
-.categories-modal {
-  width: min(100%, 440px);
-  padding: 24px;
-  border: 1px solid #eee9df;
-  border-radius: 13px;
-  background: #ffffff;
-  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.15);
-}
-
-.categories-modal__header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 19px;
-  border-bottom: 1px solid #f0eee9;
-}
-
-.categories-modal__heading-icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  border-radius: 10px;
-  background: #f7f1e5;
-  color: #a88745;
-}
-
-.categories-modal__title {
-  flex: 1;
-}
-
-.categories-modal__title h2 {
-  margin: 0;
-  color: #292929;
-  font-size: 18px;
-}
-
-.categories-modal__title p {
-  margin: 5px 0 0;
-  color: #929292;
-  font-size: 11px;
-}
-
-.categories-modal__close {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 8px;
-  background: #f5f3ef;
-  color: #777777;
-  cursor: pointer;
-}
-
-.categories-modal__close:hover {
-  background: #eeeae2;
-}
-
-/* Form */
-
-.categories-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 20px;
-}
-
-.categories-form label {
-  color: #454545;
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.categories-form input {
-  width: 100%;
-  height: 42px;
-  padding: 0 12px;
-  border: 1px solid #e6e2d9;
-  border-radius: 8px;
-  outline: none;
-  background: #fcfbf9;
-  color: #292929;
-  font-size: 13px;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.categories-form input:focus {
-  border-color: #b69a62;
-  box-shadow: 0 0 0 3px rgba(182, 154, 98, 0.1);
-}
-
-.categories-form__error {
-  margin: 0;
-  color: #b13e3e;
-  font-size: 11px;
-}
-
-.categories-form__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 9px;
-  margin-top: 12px;
-}
-
-.categories-cancel-button,
+.categories-add-button,
 .categories-save-button {
-  min-height: 37px;
-  padding: 0 15px;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0.6rem var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-brand-600);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.categories-add-button:hover,
+.categories-save-button:hover:not(:disabled) {
+  background: var(--color-brand-700);
+  box-shadow: var(--shadow-sm);
 }
 
 .categories-cancel-button {
-  border: 1px solid #e7e3da;
-  background: #ffffff;
-  color: #666666;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.6rem var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.15s;
 }
 
-.categories-cancel-button:hover {
-  background: #f7f6f3;
+.categories-cancel-button:hover:not(:disabled) {
+  background: var(--color-bg);
 }
 
-.categories-save-button {
-  border: 1px solid #a88745;
-  background: #a88745;
-  color: #ffffff;
-}
-
-.categories-save-button:hover {
-  background: #92733b;
+.categories-add-button:focus-visible,
+.categories-save-button:focus-visible,
+.categories-cancel-button:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
 }
 
 .categories-save-button:disabled,
@@ -487,51 +169,800 @@
   cursor: not-allowed;
 }
 
-/* Responsive */
+/* --------------------------------------------------------------------------
+   Statistics (same language as the dashboard summary cards)
+   -------------------------------------------------------------------------- */
 
-@media (max-width: 850px) {
+.categories-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.categories-stat-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.categories-stat-card:hover {
+  border-color: var(--color-brand-100);
+  box-shadow: var(--shadow-md);
+}
+
+.categories-stat-card__icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+}
+
+/* Class names kept; colours mapped to the token palette */
+.categories-stat-card__icon--blue {
+  border-color: var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+}
+
+.categories-stat-card__icon--gold {
+  border-color: var(--color-brand-100);
+  background: var(--color-brand-50);
+  color: var(--color-brand-700);
+}
+
+.categories-stat-card__icon--green {
+  border-color: color-mix(in srgb, var(--color-success) 20%, transparent);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.categories-stat-card__content {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.categories-stat-card__content span {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.categories-stat-card__content strong {
+  color: var(--color-text);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+/* --------------------------------------------------------------------------
+   Table card (mirrors ModerationTable: card + toolbar + DataTable)
+   -------------------------------------------------------------------------- */
+
+.categories-content {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.categories-content__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.5rem;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.categories-content__header h2 {
+  margin: 0 0 2px;
+  color: var(--color-text);
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+.categories-content__header p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Search (mirrors .field__control with a start icon) */
+.categories-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(100%, 17rem);
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    color 0.15s;
+}
+
+.categories-search > svg {
+  flex-shrink: 0;
+}
+
+.categories-search:hover {
+  border-color: var(--color-text-muted);
+}
+
+.categories-search:focus-within {
+  border-color: var(--color-brand-500);
+  box-shadow: 0 0 0 3px var(--color-brand-100);
+  color: var(--color-brand-600);
+}
+
+.categories-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.categories-search input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Hide the browser's own clear (×) — the page has its own button */
+.categories-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.categories-search button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.categories-search button:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.categories-search button:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 1px;
+}
+
+/* DataTable inside the card (same overrides as ModerationTable) */
+.categories-content .table {
+  border: 0;
+  border-radius: 0;
+}
+
+.categories-content .table__grid {
+  min-width: 38rem;
+}
+
+.categories-content .table__grid th,
+.categories-content .table__grid td {
+  padding-inline: clamp(var(--space-3), 2.2cqi, var(--space-5));
+}
+
+.categories-content .table__grid td {
+  padding-block: var(--space-4);
+  vertical-align: middle;
+}
+
+.categories-content .table__grid th:nth-child(2),
+.categories-content .table__grid th:nth-child(3) {
+  width: 9rem;
+}
+
+.categories-content .table__grid th:last-child,
+.categories-content .table__grid td:last-child {
+  width: 1%;
+  text-align: right;
+}
+
+/* Created date */
+.categories-content .table__grid td:nth-child(3) {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Loading / empty (rendered by DataTable) */
+.categories-content .loader {
+  padding-block: var(--space-8);
+  font-size: var(--text-sm);
+}
+
+.categories-content .table__state {
+  padding: var(--space-8) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+/* Pagination (same as Messages / Reviews) */
+.categories-content .table__pagination {
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) clamp(var(--space-3), 2.2cqi, var(--space-5));
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+}
+
+.categories-content .table__pagination > span {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.categories-content .table__pages .btn {
+  min-height: 2rem;
+}
+
+/* Category name cell */
+.categories-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.categories-name__icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border: 1px solid var(--color-brand-100);
+  border-radius: var(--radius-md);
+  background: var(--color-brand-50);
+  color: var(--color-brand-700);
+}
+
+.categories-name__details {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.categories-name__details strong {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.categories-name__details span {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* Courses count — same pill as "Unread" / "Earned by" */
+.categories-count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: fit-content;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-brand-50);
+  color: var(--color-brand-700);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.categories-count::before {
+  content: '';
+  width: 0.45em;
+  height: 0.45em;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+/* Row actions — same as Badges / the "Open" row button */
+.categories-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.categories-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.categories-icon-button:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+.categories-icon-button--edit {
+  color: var(--color-brand-700);
+}
+
+.categories-icon-button--edit:hover:not(:disabled) {
+  border-color: var(--color-brand-500);
+  background: var(--color-brand-50);
+}
+
+.categories-icon-button--delete {
+  color: var(--color-danger);
+}
+
+.categories-icon-button--delete:hover:not(:disabled) {
+  border-color: var(--color-danger);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-dark);
+}
+
+.categories-icon-button--delete:focus-visible {
+  outline-color: var(--color-danger);
+}
+
+.categories-icon-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   Error banner (same as Messages / Reviews)
+   -------------------------------------------------------------------------- */
+
+.categories-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-dark);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.categories-error button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.categories-error button:hover {
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+}
+
+.categories-error button:focus-visible {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   Modal (mirrors components/ui/Modal)
+   -------------------------------------------------------------------------- */
+
+.categories-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgb(15 23 42 / 0.5);
+}
+
+.categories-modal {
+  width: min(100%, 28rem);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.categories-modal__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-bottom: 1px solid var(--color-brand-100);
+  background: linear-gradient(110deg, var(--color-brand-50), var(--color-surface) 75%);
+}
+
+.categories-modal__heading-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border: 1px solid var(--color-brand-100);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-brand-700);
+}
+
+.categories-modal__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.categories-modal__title h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 650;
+}
+
+.categories-modal__title p {
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.categories-modal__close {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.categories-modal__close:hover:not(:disabled) {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.categories-modal__close:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+.categories-modal__close:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Form (mirrors .field / .field__control) */
+.categories-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-5) 0;
+}
+
+.categories-form label {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.categories-form input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  outline: none;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.categories-form input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.categories-form input:hover {
+  border-color: var(--color-text-muted);
+}
+
+.categories-form input:focus {
+  border-color: var(--color-brand-500);
+  box-shadow: 0 0 0 3px var(--color-brand-100);
+}
+
+.categories-form__error {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-dark);
+  font-size: var(--text-sm);
+}
+
+.categories-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin: var(--space-5) calc(-1 * var(--space-5)) 0;
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+/* Tablet-width content: two stat cards per row */
+@container (max-width: 52rem) {
   .categories-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 560px) {
+/* Narrow content */
+@container (max-width: 36rem) {
   .categories-page {
-    gap: 18px;
+    gap: var(--space-4);
   }
 
-  .categories-page__header h1 {
-    font-size: 23px;
+  .categories-page__header {
+    align-items: stretch;
+  }
+
+  .categories-add-button {
+    width: 100%;
   }
 
   .categories-stats {
     grid-template-columns: 1fr;
+    gap: var(--space-3);
   }
 
   .categories-stat-card {
-    min-height: 78px;
-    padding: 15px;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .categories-stat-card__icon {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .categories-stat-card__content {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
   }
 
   .categories-content__header {
     align-items: stretch;
-    padding: 16px;
+    padding-inline: var(--space-3);
   }
 
   .categories-search {
     width: 100%;
   }
 
+  .categories-error {
+    margin: var(--space-3);
+  }
+}
+
+/* Phones: bottom-sheet modal, like components/ui/Modal */
+@media (max-width: 767.98px) {
+  .categories-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
   .categories-modal {
-    padding: 19px;
+    width: 100%;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .categories-modal__header {
+    padding: var(--space-4);
+  }
+
+  .categories-form {
+    padding: var(--space-4) var(--space-4) 0;
   }
 
   .categories-form__actions {
     flex-direction: column-reverse;
+    margin: var(--space-4) calc(-1 * var(--space-4)) 0;
+    padding: var(--space-3) var(--space-4);
   }
 
   .categories-cancel-button,
   .categories-save-button {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .categories-add-button,
+  .categories-save-button,
+  .categories-cancel-button,
+  .categories-stat-card,
+  .categories-search,
+  .categories-icon-button,
+  .categories-form input {
+    transition: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Confirmation dialog (UI Kit ConfirmDialog) — minimal style
+   ConfirmDialog renders a portal on <body>, so it is scoped by
+   body:has(.categories-page) (only while this page is open) and by
+   .modal__body > p:only-child (only the confirm dialog, never another Modal).
+   -------------------------------------------------------------------------- */
+
+body:has(.categories-page) .modal:has(> .modal__dialog > .modal__body > p:only-child) {
+  align-items: center;
+  padding: var(--space-4);
+  background: color-mix(in srgb, var(--color-text) 55%, transparent);
+}
+
+body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) {
+  width: 100%;
+  max-width: 26rem;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: categories-confirm-in 0.16s ease-out;
+}
+
+body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__header {
+  padding: var(--space-5) var(--space-5) 0;
+  border-bottom: 0;
+}
+
+body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__title {
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+/* Cancel already closes the dialog; the extra × is hidden to keep it minimal */
+body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__close {
+  display: none;
+}
+
+body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__body {
+  padding: var(--space-2) var(--space-5) 0;
+}
+
+body:has(.categories-page) .modal__body > p:only-child {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__footer {
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-top: 0;
+}
+
+body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__footer .btn {
+  min-width: 6rem;
+  min-height: 2.5rem;
+}
+
+/* Confirm button: BeChef orange for every action (delete and publish) */
+body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__footer :is(.btn--primary, .btn--danger) {
+  background: var(--color-brand-600);
+  color: #fff;
+}
+
+body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__footer :is(.btn--primary, .btn--danger):hover:not(:disabled) {
+  background: var(--color-brand-700);
+}
+
+body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__footer .btn:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+@keyframes categories-confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Phones: still a centered card (not a bottom sheet); buttons share the row */
+@media (max-width: 479.98px) {
+  body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__header {
+    padding: var(--space-4) var(--space-4) 0;
+  }
+
+  body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__body {
+    padding: var(--space-2) var(--space-4) 0;
+  }
+
+  body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__footer {
+    flex-wrap: nowrap;
+    padding: var(--space-4);
+  }
+
+  body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) .modal__footer .btn {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.categories-page) .modal__dialog:has(> .modal__body > p:only-child) {
+    animation: none;
   }
 }

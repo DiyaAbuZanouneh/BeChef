@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import Avatar from "../components/ui/Avatar";
 import Button from "../components/ui/Button";
+import NotificationBell from "../components/notifications/NotificationBell";
 import { SIDEBAR_LINKS } from "../config/navigation";
 import { selectUser } from "../features/auth/authSelectors";
 import { logout } from "../features/auth/authSlice";
@@ -52,6 +53,7 @@ export default function DashboardLayout() {
             ☰
           </button>
           <span className="dash__spacer" />
+          <NotificationBell />
           <div className="dash__user">
             <Avatar user={user} />
             <span className="dash__user-name">{user?.name}</span>

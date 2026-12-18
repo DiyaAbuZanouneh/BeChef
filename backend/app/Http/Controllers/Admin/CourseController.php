@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Notifications\CourseVisibilityChanged;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -102,6 +103,8 @@ class CourseController extends Controller
         $course->update([
             'is_published' => ! $course->is_published,
         ]);
+
+        $course->chef?->notify(new CourseVisibilityChanged($course->title, $course->is_published));
 
         return response()->json([
             'message' => $course->is_published

@@ -45,7 +45,10 @@ class AuthTest extends TestCase
     {
         User::factory()->{$role}()->create(['email' => "$role@example.com"]);
 
-        $token = $this->postJson('/api/login', ['email' => "$role@example.com", 'password' => 'password'])
+        // Admins have their own login endpoint; students and chefs use the normal one.
+        $endpoint = $role === 'admin' ? '/api/admin/login' : '/api/login';
+
+        $token = $this->postJson($endpoint, ['email' => "$role@example.com", 'password' => 'password'])
             ->assertOk()
             ->assertJsonPath('user.role', $role)
             ->json('token');
@@ -58,6 +61,23 @@ class AuthTest extends TestCase
     public static function roles(): array
     {
         return [['admin'], ['chef'], ['student']];
+    }
+
+    public function test_admin_cannot_use_the_user_login_and_users_cannot_use_the_admin_login(): void
+    {
+        User::factory()->admin()->create(['email' => 'admin@example.com']);
+        User::factory()->student()->create(['email' => 'student@example.com']);
+        User::factory()->chef()->create(['email' => 'chef@example.com']);
+
+        $this->postJson('/api/login', ['email' => 'admin@example.com', 'password' => 'password'])
+            ->assertUnprocessable()->assertJsonValidationErrors('email');
+
+        foreach (['student', 'chef'] as $role) {
+            $this->postJson('/api/admin/login', ['email' => "$role@example.com", 'password' => 'password'])
+                ->assertUnprocessable()->assertJsonValidationErrors('email');
+        }
+
+        $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
     public function test_wrong_credentials_are_rejected(): void

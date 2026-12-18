@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ChefProfile;
+use App\Notifications\ChefApplicationApproved;
+use App\Notifications\ChefApplicationRejected;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -58,6 +60,8 @@ class ChefApprovalController extends Controller
             ]);
         });
 
+        $chefProfile->user->notify(new ChefApplicationApproved());
+
         return response()->json([
             'message' => 'Chef application approved successfully.',
             'chef' => $chefProfile->fresh()->load('user'),
@@ -83,6 +87,8 @@ class ChefApprovalController extends Controller
             'status' => 'rejected',
             'reject_reason' => $validated['reject_reason'],
         ]);
+
+        $chefProfile->user->notify(new ChefApplicationRejected($validated['reject_reason']));
 
         return response()->json([
             'message' => 'Chef application rejected successfully.',

@@ -1,6 +1,6 @@
-
 <?php
 
+use App\Http\Controllers\Account\ProfileController as AccountProfileController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dev\UploadTestController;
 
@@ -15,9 +15,13 @@ use App\Http\Controllers\Admin\UserManagementController;
 
 use App\Http\Controllers\Chef\ChefApplicationController;
 use App\Http\Controllers\Chef\CourseController as ChefCourseController;
+use App\Http\Controllers\Chef\DashboardController as ChefDashboardController;
 use App\Http\Controllers\Chef\LessonController;
+use App\Http\Controllers\Chef\LessonQuizController;
+use App\Http\Controllers\Chef\ProfileController as ChefProfileController;
 use App\Http\Controllers\Chef\RecipeController;
 use App\Http\Controllers\ContactMessageController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicCategoryController;
 use App\Http\Controllers\FeaturedCourseController;
 use App\Http\Controllers\FeaturedChefController;
@@ -27,7 +31,12 @@ use App\Http\Controllers\Chef\CoverImageController;
 use App\Http\Controllers\PublicCourseController;
 use App\Http\Controllers\PublicCourseDetailsController;
 use App\Http\Controllers\StripeCheckoutController;
+<<<<<<< HEAD
 use App\Http\Controllers\StudentCoursePlayerController;
+=======
+use App\Http\Controllers\PublicStatsController;
+use App\Http\Controllers\Student\ProfileController as StudentProfileController;
+>>>>>>> 6a78f9c98d14bc8a3c5909062d6c4a34102885d5
 
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +49,7 @@ use Illuminate\Support\Facades\Route;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::get('/categories', [PublicCategoryController::class, 'index']);
+Route::get('/stats', [PublicStatsController::class, 'show']);
 Route::get('/courses/featured', [FeaturedCourseController::class, 'index']);
 Route::get('/courses', [PublicCourseController::class, 'index']);
 Route::get('/courses/chefs', [PublicCourseController::class, 'chefs']);
@@ -63,6 +73,14 @@ Route::post('/contact', [ContactMessageController::class, 'store'])->middleware(
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+
+    // The signed-in user's own notifications (any role).
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+    // Own name and avatar for every role. Files need a multipart POST, so the client sends _method=PUT.
+    Route::put('/me/profile', [AccountProfileController::class, 'update']);
 
     if (app()->environment('local', 'testing')) {
         Route::post('/dev/upload-test', [UploadTestController::class, 'store']);
@@ -145,6 +163,7 @@ Route::prefix('student')
             'message' => 'student ok',
         ]));
 
+        Route::get('/profile', [StudentProfileController::class, 'show']);
         Route::post('/chef-application', [ChefApplicationController::class, 'store']);
         Route::put('/courses/{id}/review', [PublicCourseDetailsController::class, 'saveReview'])->whereNumber('id');
         Route::get('/courses/{id}/learn', [StudentCoursePlayerController::class, 'show'])->whereNumber('id');
@@ -168,12 +187,23 @@ Route::prefix('chef')
         Route::post('/profile/cover', [CoverImageController::class, 'store']);
         Route::delete('/profile/cover', [CoverImageController::class, 'destroy']);
 
+        Route::get('/dashboard', [ChefDashboardController::class, 'show']);
+
+        Route::get('/profile', [ChefProfileController::class, 'show']);
+        Route::put('/profile', [ChefProfileController::class, 'update']);
+        Route::get('/profile/certificate', [ChefProfileController::class, 'certificate']);
+
         Route::prefix('courses/{course}/lessons')->controller(LessonController::class)->group(function () {
             Route::get('/', 'index');
             Route::post('/', 'save');
             Route::put('/{lesson}', 'save')->whereNumber('lesson');
             Route::patch('/reorder', 'reorder');
             Route::delete('/{lesson}', 'destroy')->whereNumber('lesson');
+        });
+        Route::prefix('courses/{course}/lessons/{lesson}/quiz')->controller(LessonQuizController::class)->group(function () {
+            Route::get('/', 'show')->whereNumber('lesson');
+            Route::post('/generate', 'generate')->whereNumber('lesson')->middleware('throttle:3,1');
+            Route::put('/', 'save')->whereNumber('lesson');
         });
         Route::prefix('courses/{course}/recipes')->controller(RecipeController::class)->group(function () {
             Route::get('/', 'index');

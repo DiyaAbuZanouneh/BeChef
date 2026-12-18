@@ -11,6 +11,7 @@ import contactReviewsReducer from '../features/contactReviews/contactReviewsSlic
 import badgesReducer from '../features/admin/badges/badgesSlice'
 import categoriesReducer from '../features/admin/categories/categoriesSlice'
 import coursesReducer from '../features/admin/courses/coursesSlice'
+import notificationsReducer from '../features/notifications/notificationsSlice'
 
 export const store = configureStore({
   reducer: {
@@ -23,6 +24,7 @@ export const store = configureStore({
     badges: badgesReducer,
     categories: categoriesReducer,
     courses: coursesReducer,
+    notifications: notificationsReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().prepend(authListener.middleware),
