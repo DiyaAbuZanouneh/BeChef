@@ -17,6 +17,7 @@ import {
 import axiosClient from '../../../api/axiosClient'
 import { useAppDispatch, useAppSelector } from '../../../app/hooks'
 import DataTable from '../../../components/ui/DataTable'
+import ConfirmDialog from '../../../components/ui/ConfirmDialog'
 
 import {
   fetchCourses,
@@ -52,6 +53,7 @@ export default function CoursesPage() {
   const [showModal, setShowModal] = useState(false)
   const [editingCourse, setEditingCourse] = useState(null)
   const [formError, setFormError] = useState('')
+  const [pendingAction, setPendingAction] = useState(null)
 
   const initialForm = {
     title: '',
@@ -313,31 +315,45 @@ export default function CoursesPage() {
     }
   }
 
-  const handleTogglePublish = async (course) => {
-    const action = course.is_published ? 'unpublish' : 'publish'
-
-    const confirmed = window.confirm(
-      `Are you sure you want to ${action} "${course.title}"?`
-    )
-
-    if (!confirmed) return
-
-    const result = await dispatch(togglePublish(course.id))
-
-    if (result.meta.requestStatus === 'fulfilled') {
-      dispatch(fetchCourses())
-    }
+  const handleTogglePublish = (course) => {
+    setPendingAction({ type: 'publish', course })
   }
 
-  const handleDelete = async (course) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${course.title}"? This action cannot be undone.`
-    )
+  const handleDelete = (course) => {
+    setPendingAction({ type: 'delete', course })
+  }
 
-    if (!confirmed) return
+  const cancelPendingAction = () => {
+    if (actionStatus === 'loading') return
+
+    setPendingAction(null)
+  }
+
+  const confirmPendingAction = async () => {
+    const { type, course } = pendingAction
+
+    if (type === 'publish') {
+      const result = await dispatch(togglePublish(course.id))
+
+      setPendingAction(null)
+
+      if (result.meta.requestStatus === 'fulfilled') {
+        dispatch(fetchCourses())
+      }
+
+      return
+    }
 
     await dispatch(deleteCourse(course.id))
+
+    setPendingAction(null)
   }
+
+  const pendingCourse = pendingAction?.course
+  const isDeleteAction = pendingAction?.type === 'delete'
+  const pendingPublishAction = pendingCourse?.is_published
+    ? 'unpublish'
+    : 'publish'
 
   const columns = [
     {
@@ -793,6 +809,35 @@ export default function CoursesPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingAction)}
+        title={
+          isDeleteAction
+            ? 'Delete course?'
+            : pendingPublishAction === 'unpublish'
+              ? 'Unpublish course?'
+              : 'Publish course?'
+        }
+        message={
+          isDeleteAction
+            ? `"${pendingCourse?.title ?? ''}" will be permanently deleted. This action cannot be undone.`
+            : pendingPublishAction === 'unpublish'
+              ? `"${pendingCourse?.title ?? ''}" will be hidden from students until you publish it again.`
+              : `"${pendingCourse?.title ?? ''}" will become visible to students.`
+        }
+        confirmLabel={
+          isDeleteAction
+            ? 'Delete course'
+            : pendingPublishAction === 'unpublish'
+              ? 'Unpublish'
+              : 'Publish'
+        }
+        danger={isDeleteAction}
+        loading={actionStatus === 'loading'}
+        onConfirm={confirmPendingAction}
+        onCancel={cancelPendingAction}
+      />
     </div>
   )
 }
