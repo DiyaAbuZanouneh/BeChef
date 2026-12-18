@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { BookOpen, Users } from "lucide-react";
 import Avatar from "../../components/ui/Avatar";
 
 export default function ChefCard({ chef }) {
@@ -16,8 +17,8 @@ export default function ChefCard({ chef }) {
         {chef.specialty && <p className="chef-directory-card__specialty">{chef.specialty}</p>}
         <p className="chef-directory-card__rating"><span aria-hidden="true">★</span> {chef.average_rating === null ? "Not rated yet" : `${chef.average_rating.toFixed(1)} (${chef.review_count} ${chef.review_count === 1 ? "review" : "reviews"})`}</p>
         <div className="chef-directory-card__stats">
-          <span>{chef.courses_count} {chef.courses_count === 1 ? "course" : "courses"}</span>
-          <span>{chef.students_count} {chef.students_count === 1 ? "student" : "students"}</span>
+          <span><BookOpen size={16} strokeWidth={1.8} aria-hidden="true" />{chef.courses_count} {chef.courses_count === 1 ? "course" : "courses"}</span>
+          <span><Users size={16} strokeWidth={1.8} aria-hidden="true" />{chef.students_count} {chef.students_count === 1 ? "student" : "students"}</span>
         </div>
         <span className="chef-directory-card__action">View Profile <span aria-hidden="true">→</span></span>
       </div>
