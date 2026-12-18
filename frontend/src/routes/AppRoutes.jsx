@@ -32,6 +32,7 @@ import CategoriesPage from '../features/admin/categories/CategoriesPage'
 import CoursesPage from '../features/admin/courses/CoursesPage'
 
 // Chef pages
+import NotificationsPage from '../features/notifications/NotificationsPage'
 import ChefDashboard from '../pages/chef/ChefDashboard'
 import MyCourses from '../pages/chef/MyCourses'
 import CreateCourse from '../pages/chef/CreateCourse'
@@ -77,6 +78,7 @@ export default function AppRoutes() {
           <Route path="reviews" element={<AdminReviews />} />
           <Route path="badges" element={<BadgesPage />} />
           <Route path="profile" element={<MyProfile />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>
@@ -91,6 +93,7 @@ export default function AppRoutes() {
           <Route path="courses/:courseId/lessons" element={<CourseLessons />} />
           <Route path="courses/:courseId/recipes" element={<CourseRecipes />} />
           <Route path="profile" element={<MyProfile />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>
@@ -101,6 +104,7 @@ export default function AppRoutes() {
           <Route index element={<StudentDashboard />} />
           <Route path="courses" element={<ComingSoon />} />
           <Route path="profile" element={<MyProfile />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="analyze" element={<ComingSoon />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>

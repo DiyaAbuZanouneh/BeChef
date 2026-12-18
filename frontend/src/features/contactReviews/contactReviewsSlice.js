@@ -1,6 +1,6 @@
 import { createSlice, isAnyOf } from '@reduxjs/toolkit'
 import { createApiThunk } from '../../app/createApiThunk'
-import { login, logout, register, unauthorized } from '../auth/authSlice'
+import { adminLogin, login, logout, register, unauthorized } from '../auth/authSlice'
 import { ROLES } from '../auth/roles'
 import { contactReviewsService } from './contactReviewsService'
 
@@ -49,7 +49,7 @@ const contactReviewsSlice = createSlice({
   extraReducers: (builder) => {
     trackList(builder, 'messages', fetchContactMessages)
     trackList(builder, 'reviews', fetchAdminReviews)
-    builder.addMatcher(isAnyOf(login.fulfilled, register.fulfilled, logout.fulfilled, unauthorized), () => initialState)
+    builder.addMatcher(isAnyOf(login.fulfilled, adminLogin.fulfilled, register.fulfilled, logout.fulfilled, unauthorized), () => initialState)
   },
 })
 

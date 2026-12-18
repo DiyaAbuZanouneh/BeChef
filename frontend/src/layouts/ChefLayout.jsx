@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { BookOpen, ChefHat, ChevronRight, LayoutDashboard, ListVideo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Pencil, Plus, UserRound, UtensilsCrossed, X } from "lucide-react";
+import { BookOpen, Bell, ChefHat, ChevronRight, LayoutDashboard, ListVideo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Pencil, Plus, UserRound, UtensilsCrossed, X } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
+import NotificationBell from "../components/notifications/NotificationBell";
 import Avatar from "../components/ui/Avatar";
 import Button from "../components/ui/Button";
 import { selectUser } from "../features/auth/authSelectors";
@@ -30,7 +31,10 @@ const NAV_GROUPS = [
   },
   {
     label: "Account",
-    links: [{ to: "/chef/profile", label: "My profile", icon: UserRound }],
+    links: [
+      { to: "/chef/notifications", label: "Notifications", icon: Bell },
+      { to: "/chef/profile", label: "My profile", icon: UserRound },
+    ],
   },
 ];
 
@@ -44,6 +48,7 @@ function breadcrumbsFor(pathname) {
   const section = parts[1];
   const last = parts[parts.length - 1];
 
+  if (section === "notifications") return [{ label: "Notifications", icon: Bell }];
   if (section === "profile") return [{ label: "My profile", icon: UserRound }];
   if (section !== "courses") return [{ ...CRUMB_DASHBOARD, to: undefined }];
   if (parts.length === 2) return [{ ...CRUMB_COURSES, to: undefined }];
@@ -197,6 +202,7 @@ export default function ChefLayout() {
               ))}
             </ol>
           </nav>
+          <NotificationBell />
           <NavLink to="/chef/profile" className="chef-chip" aria-label={`${user?.name ?? "Chef"}, view your profile`}>
             <Avatar user={user} />
             <span className="chef-chip__text">

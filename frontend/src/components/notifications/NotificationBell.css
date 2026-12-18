@@ -108,3 +108,16 @@
 
 @keyframes notif-pop { from { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .notif__panel { animation: none; } }
+
+.notif__footer { border-top: 1px solid var(--color-border); }
+.notif__all {
+  width: 100%;
+  padding: var(--space-3);
+  color: var(--color-brand-600);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.notif__all:hover { background: var(--color-bg); }

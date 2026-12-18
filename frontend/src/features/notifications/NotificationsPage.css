@@ -1,0 +1,80 @@
+.notif-page { max-width: 48rem; }
+
+.notif-page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+
+.notif-page__tabs {
+  display: flex;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+}
+.notif-page__tab {
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+.notif-page__tab--active {
+  color: var(--color-brand-700);
+  background: var(--color-brand-50);
+  border-color: var(--color-brand-500);
+}
+
+.notif-page__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notif-page__item {
+  display: grid;
+  grid-template-columns: 0.6rem 1fr auto;
+  align-items: start;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-4);
+  text-align: start;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.notif-page__item:hover { border-color: var(--color-brand-500); box-shadow: var(--shadow-sm); }
+.notif-page__item--unread { background: var(--color-brand-50); }
+.notif-page__dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-block-start: 0.4rem;
+  border-radius: 50%;
+}
+.notif-page__item--unread .notif-page__dot { background: var(--color-brand-500); }
+.notif-page__text { display: grid; gap: 2px; min-width: 0; }
+.notif-page__text span { color: var(--color-text-muted); overflow-wrap: anywhere; }
+.notif-page__item time { color: var(--color-text-muted); font-size: var(--text-xs); white-space: nowrap; }
+
+.notif-page__empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.notif-page__pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-block-start: var(--space-5);
+}

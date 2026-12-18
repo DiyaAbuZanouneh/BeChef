@@ -1,6 +1,6 @@
 import { createSlice, isAnyOf } from '@reduxjs/toolkit'
 import { createApiThunk } from '../../app/createApiThunk'
-import { login, logout, register, unauthorized } from '../auth/authSlice'
+import { adminLogin, login, logout, register, unauthorized } from '../auth/authSlice'
 import { chefCoursesService } from './chefCoursesService'
 
 export const fetchChefCourses = createApiThunk('chefCourses/fetch', chefCoursesService.list, {
@@ -43,7 +43,7 @@ const chefCoursesSlice = createSlice({
         state.requestId = null
       })
       .addMatcher(
-        isAnyOf(login.fulfilled, register.fulfilled, logout.fulfilled, unauthorized),
+        isAnyOf(login.fulfilled, adminLogin.fulfilled, register.fulfilled, logout.fulfilled, unauthorized),
         () => initialState,
       )
   },

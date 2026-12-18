@@ -1,6 +1,6 @@
 import { createSlice, isAnyOf } from '@reduxjs/toolkit'
 import { createApiThunk } from '../../app/createApiThunk'
-import { login, logout, register, unauthorized } from '../auth/authSlice'
+import { adminLogin, login, logout, register, unauthorized } from '../auth/authSlice'
 import { notificationsService } from './notificationsService'
 
 export const fetchNotifications = createApiThunk('notifications/fetch', () =>
@@ -47,7 +47,7 @@ const notificationsSlice = createSlice({
         state.items = state.items.map((item) => ({ ...item, read_at: item.read_at ?? now }))
         state.unreadCount = action.payload.unread_count
       })
-      .addMatcher(isAnyOf(login.fulfilled, register.fulfilled, logout.fulfilled, unauthorized), () => initialState)
+      .addMatcher(isAnyOf(login.fulfilled, adminLogin.fulfilled, register.fulfilled, logout.fulfilled, unauthorized), () => initialState)
   },
 })
 

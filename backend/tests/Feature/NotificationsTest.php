@@ -191,6 +191,34 @@ class NotificationsTest extends TestCase
         $this->assertSame(1, $chef->user->notifications()->count());
     }
 
+    public function test_prune_deletes_only_old_read_notifications(): void
+    {
+        $user = User::factory()->student()->create();
+        $seen = [];
+        $make = function (?int $readDaysAgo) use ($user, &$seen) {
+            $user->notify(new \App\Notifications\ChefApplicationApproved());
+            $notification = $user->notifications()->whereNotIn('id', $seen)->firstOrFail();
+            $seen[] = $notification->id;
+            $notification->forceFill(['read_at' => $readDaysAgo === null ? null : now()->subDays($readDaysAgo)])->save();
+
+            return $notification->id;
+        };
+
+        $oldRead = $make(45);
+        $recentRead = $make(5);
+        $oldUnread = $make(null);
+
+        $this->artisan('notifications:prune')->assertSuccessful();
+
+        $this->assertDatabaseMissing('notifications', ['id' => $oldRead]);
+        $this->assertDatabaseHas('notifications', ['id' => $recentRead]);
+        $this->assertDatabaseHas('notifications', ['id' => $oldUnread]);
+
+        $this->artisan('notifications:prune', ['--days' => 1])->assertSuccessful();
+        $this->assertDatabaseMissing('notifications', ['id' => $recentRead]);
+        $this->assertDatabaseHas('notifications', ['id' => $oldUnread]);
+    }
+
     public function test_the_api_lists_counts_and_marks_only_my_notifications(): void
     {
         $me = User::factory()->student()->create();
@@ -213,6 +241,8 @@ class NotificationsTest extends TestCase
         $id = $list->json('data.0.id');
         $this->patchJson("/api/notifications/{$id}/read")->assertOk()->assertJsonPath('unread_count', 1);
         $this->getJson('/api/notifications?unread=1')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/api/notifications?per_page=1&page=2')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('meta.last_page', 2)->assertJsonPath('meta.current_page', 2);
 
         // Another user's notification is not reachable.
         $foreign = $other->notifications()->first()->id;

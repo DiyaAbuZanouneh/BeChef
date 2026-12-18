@@ -13,21 +13,13 @@ import {
   selectNotificationsStatus,
   selectUnreadCount,
 } from "../../features/notifications/notificationsSelectors";
+import { timeAgo } from "../../features/notifications/timeAgo";
+import { selectUserRole } from "../../features/auth/authSelectors";
+import { dashboardPath } from "../../features/auth/roles";
 import "./NotificationBell.css";
 
 // How often the unread count is checked while the tab is visible.
 const POLL_MS = 60_000;
-
-function timeAgo(value) {
-  const seconds = Math.max(0, Math.round((Date.now() - new Date(value).getTime()) / 1000));
-  if (seconds < 60) return "just now";
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} min ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
-  const days = Math.round(hours / 24);
-  return days < 30 ? `${days} d ago` : new Date(value).toLocaleDateString("en-US");
-}
 
 /** Bell with an unread badge and a dropdown of the latest notifications. Render it only for signed-in users. */
 export default function NotificationBell() {
@@ -36,6 +28,7 @@ export default function NotificationBell() {
   const items = useAppSelector(selectNotifications);
   const unread = useAppSelector(selectUnreadCount);
   const status = useAppSelector(selectNotificationsStatus);
+  const role = useAppSelector(selectUserRole);
   const [open, setOpen] = useState(false);
   const root = useRef(null);
   const toggle = useRef(null);
@@ -141,6 +134,19 @@ export default function NotificationBell() {
               ))}
             </ul>
           )}
+
+          <footer className="notif__footer">
+            <button
+              type="button"
+              className="notif__all"
+              onClick={() => {
+                setOpen(false);
+                navigate(`${dashboardPath(role)}/notifications`);
+              }}
+            >
+              View all notifications
+            </button>
+          </footer>
         </div>
       )}
     </div>

@@ -12,6 +12,7 @@ export const SIDEBAR_LINKS = {
     { to: '/admin/badges', label: 'Badges' },
     { to: '/admin/messages', label: 'Messages' },
     { to: '/admin/reviews', label: 'Reviews' },
+    { to: '/admin/notifications', label: 'Notifications' },
     { to: '/admin/profile', label: 'Profile' },
   ],
 
@@ -27,6 +28,7 @@ export const SIDEBAR_LINKS = {
     { to: '/student/badges', label: 'My badges' },
     { to: '/student/analyze', label: 'Analyze food' },
     { to: '/student/history', label: 'Analysis history' },
+    { to: '/student/notifications', label: 'Notifications' },
     { to: '/student/profile', label: 'Profile' },
   ],
 }
