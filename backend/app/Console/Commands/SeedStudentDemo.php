@@ -51,10 +51,11 @@ class SeedStudentDemo extends Command
         }
 
         foreach ($courses as $index => $course) {
-            Enrollment::firstOrCreate(
+            // Demo data: no "new student" notifications for the course chefs.
+            Enrollment::withoutEvents(fn () => Enrollment::firstOrCreate(
                 ['user_id' => $student->id, 'course_id' => $course->id],
                 ['amount_paid' => $course->price ?? 0],
-            );
+            ));
 
             // First two courses: finished (enough lessons for a badge). Third: started with one lesson.
             $lessons = match ($index) {

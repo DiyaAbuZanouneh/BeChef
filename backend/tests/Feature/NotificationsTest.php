@@ -79,6 +79,45 @@ class NotificationsTest extends TestCase
         $this->assertSame(0, $student->notifications()->count());
     }
 
+    private function publishedCourse(User $chef, string $title = 'Pasta 101'): \App\Models\Course
+    {
+        $chef->chefProfile()->create(['specialty' => 'Pasta', 'certificate_file' => 'c.pdf', 'status' => 'approved']);
+        $category = Category::firstOrCreate(['name' => 'Italian']);
+
+        return $chef->courses()->create(['category_id' => $category->id, 'title' => $title, 'is_published' => true, 'price' => 0]);
+    }
+
+    public function test_joining_a_free_course_notifies_the_student_and_the_chef(): void
+    {
+        $chef = User::factory()->chef()->create();
+        $course = $this->publishedCourse($chef);
+        $student = User::factory()->student()->create(['name' => 'Huda']);
+
+        $this->actingAs($student, 'sanctum');
+        $this->postJson("/api/student/courses/{$course->id}/enroll")->assertCreated();
+        $this->postJson("/api/student/courses/{$course->id}/enroll")->assertOk(); // joining again changes nothing
+
+        $mine = $student->notifications()->sole();
+        $this->assertSame('course_enrolled', $mine->data['key']);
+        $this->assertStringContainsString('Pasta 101', $mine->data['body']);
+        $this->assertSame("/courses/{$course->id}/learn", $mine->data['url']);
+
+        $theirs = $chef->notifications()->sole();
+        $this->assertSame('new_student_enrolled', $theirs->data['key']);
+        $this->assertStringContainsString('Huda', $theirs->data['body']);
+    }
+
+    public function test_a_paid_enrollment_says_payment_was_received(): void
+    {
+        $chef = User::factory()->chef()->create();
+        $course = $this->publishedCourse($chef);
+        $student = User::factory()->student()->create();
+
+        $course->enrollments()->create(['user_id' => $student->id, 'amount_paid' => 19.99, 'stripe_session_id' => 'cs_test_1']);
+
+        $this->assertStringContainsString('Payment received', $student->notifications()->sole()->data['body']);
+    }
+
     public function test_a_new_review_notifies_the_chef_once_and_edits_do_not(): void
     {
         $chef = User::factory()->chef()->create();
@@ -94,7 +133,7 @@ class NotificationsTest extends TestCase
         $this->putJson("/api/student/courses/{$course->id}/review", ['rating' => 5])->assertOk();
         $this->putJson("/api/student/courses/{$course->id}/review", ['rating' => 3])->assertOk();
 
-        $notification = $chef->notifications()->sole();
+        $notification = $chef->notifications->where('data.key', 'new_course_review')->sole();
         $this->assertSame('new_course_review', $notification->data['key']);
         $this->assertStringContainsString('Huda', $notification->data['body']);
         $this->assertStringContainsString('5/5', $notification->data['body']);

@@ -1,4 +1,4 @@
-import { Award, BookOpen, ChefHat, CircleCheck, CircleX, Mail, Star } from 'lucide-react'
+import { Award, BookOpen, ChefHat, CircleCheck, CircleX, GraduationCap, Mail, Star, UserPlus } from 'lucide-react'
 import './NotificationIcon.css'
 
 // Icon and tone per notification key, so a list can be scanned at a glance.
@@ -9,6 +9,8 @@ const KINDS = {
   new_chef_application: { icon: ChefHat, tone: 'brand' },
   new_contact_message: { icon: Mail, tone: 'blue' },
   new_course_review: { icon: Star, tone: 'gold' },
+  course_enrolled: { icon: GraduationCap, tone: 'green' },
+  new_student_enrolled: { icon: UserPlus, tone: 'blue' },
   course_published: { icon: BookOpen, tone: 'green' },
   course_unpublished: { icon: BookOpen, tone: 'slate' },
 }
