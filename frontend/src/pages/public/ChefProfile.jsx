@@ -34,19 +34,24 @@ function ProfileAvatar({ name, avatar }) {
 
 function ProfileHeader({ chef }) {
   const [coverFailed, setCoverFailed] = useState(false);
+  const useFallback = coverFailed || !chef.cover_image_url;
   return <>
     <nav className="chef-profile__breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><span>/</span><Link to="/chefs">Chefs</Link><span>/</span><span aria-current="page">{chef.name}</span></nav>
     <header className="chef-profile__header">
-      <img className="chef-profile__cover" src={!coverFailed && chef.cover_image_url ? chef.cover_image_url : fallbackCover} alt="" onError={() => setCoverFailed(true)} />
-      <div className="chef-profile__identity">
-        <div className="chef-profile__avatar"><ProfileAvatar name={chef.name} avatar={chef.avatar_url} /></div>
-        <div className="chef-profile__name"><h1>{chef.name}</h1>{chef.specialty && <p>{chef.specialty}</p>}<span>Culinary Instructor</span></div>
+      <div className="chef-profile__cover">
+        <img className={useFallback ? "chef-profile__cover-image chef-profile__cover-image--fallback" : "chef-profile__cover-image"} src={useFallback ? fallbackCover : chef.cover_image_url} alt="" onError={() => setCoverFailed(true)} />
       </div>
-      <dl className="chef-profile__stats">
-        <div><BookOpen aria-hidden="true" /><dd>{chef.courses_count}</dd><dt>Published Courses</dt></div>
-        <div><Users aria-hidden="true" /><dd>{chef.students_count}</dd><dt>Unique Students</dt></div>
-        <div><Star aria-hidden="true" /><dd>{chef.average_rating == null ? "Not rated yet" : chef.average_rating.toFixed(1)}</dd><dt>Average Rating · {chef.review_count} {chef.review_count === 1 ? "review" : "reviews"}</dt></div>
-      </dl>
+      <div className="chef-profile__summary">
+        <div className="chef-profile__identity">
+          <div className="chef-profile__avatar"><ProfileAvatar name={chef.name} avatar={chef.avatar_url} /></div>
+          <div className="chef-profile__name"><h1>{chef.name}</h1>{chef.specialty && <p>{chef.specialty}</p>}<span>Culinary Instructor</span></div>
+        </div>
+        <dl className="chef-profile__stats">
+          <div><BookOpen aria-hidden="true" /><dd>{chef.courses_count}</dd><dt>Published Courses</dt></div>
+          <div><Users aria-hidden="true" /><dd>{chef.students_count}</dd><dt>Unique Students</dt></div>
+          <div><Star aria-hidden="true" /><dd>{chef.average_rating == null ? "Not rated yet" : chef.average_rating.toFixed(1)}</dd><dt>Average Rating · {chef.review_count} {chef.review_count === 1 ? "review" : "reviews"}</dt></div>
+        </dl>
+      </div>
     </header>
   </>;
 }
