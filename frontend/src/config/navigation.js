@@ -36,5 +36,6 @@ export const PUBLIC_LINKS = [
   { to: '/courses', label: 'Courses' },
   { to: '/chefs', label: 'Chefs' },
   { to: '/about', label: 'About' },
+  { to: '/faq', label: 'FAQ' },
   { to: '/contact', label: 'Contact' },
 ]
