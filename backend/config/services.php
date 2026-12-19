@@ -33,6 +33,11 @@ return [
         'models' => explode(',', env('GEMINI_MODELS', 'gemini-3.5-flash-lite,gemini-3.5-flash,gemini-3.6-flash')),
     ],
 
+    'ollama' => [
+    'base_url' => env('OLLAMA_BASE_URL', 'http://127.0.0.1:11434'),
+    'model' => env('OLLAMA_MODEL', 'gemma3:4b'),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),
