@@ -10,7 +10,7 @@ class FoodAnalysis extends Model
     // The table only has created_at.
     const UPDATED_AT = null;
 
-    protected $fillable = ['user_id', 'dish_name', 'ingredients', 'prep_time_minutes', 'steps'];
+    protected $fillable = ['user_id', 'source_uuid', 'dish_name', 'ingredients', 'prep_time_minutes', 'steps'];
 
     protected function casts(): array
     {

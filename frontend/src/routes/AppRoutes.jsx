@@ -14,6 +14,7 @@ import Faq from "../pages/public/Faq";
 import Contact from '../pages/public/Contact'
 import AnalyzerIntroduction from '../pages/public/AnalyzerIntroduction'
 import StudentFoodAnalyzer from '../pages/student/StudentFoodAnalyzer'
+import StudentAnalysisHistory from '../pages/student/StudentAnalysisHistory'
 import CourseDetails from '../pages/public/CourseDetails'
 import Courses from '../pages/public/Courses'
 import PublicChefProfile from '../pages/public/ChefProfile'
@@ -119,6 +120,7 @@ export default function AppRoutes() {
           <Route path="profile" element={<MyProfile />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="analyze" element={<StudentFoodAnalyzer />} />
+          <Route path="history/:reportId?" element={<StudentAnalysisHistory />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
       </Route>

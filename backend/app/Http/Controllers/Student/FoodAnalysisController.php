@@ -4,17 +4,25 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyzeFoodRequest;
+use App\Models\FoodAnalysis;
 use App\Models\Lesson;
 use App\Services\OllamaFoodAnalyzer;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use JsonException;
 use RuntimeException;
 
 class FoodAnalysisController extends Controller
 {
+    private const REPORT_TOKEN_PURPOSE = 'food-analysis-report';
+
     public function __invoke(
         AnalyzeFoodRequest $request,
         OllamaFoodAnalyzer $analyzer
@@ -34,11 +42,74 @@ class FoodAnalysisController extends Controller
             ], 503);
         }
 
-        $analysis['video'] = $analysis['is_food']
-            ? $this->findVideo($analysis['dish_name'], $request->user()->id)
-            : null;
+        $analysis['video'] = null;
+        $analysis['save_token'] = null;
+        if ($analysis['is_food']) {
+            $studentId = $request->user()->id;
+            $analysis['video'] = $this->findVideo($analysis['dish_name'], $studentId);
+            $analysis['save_token'] = Crypt::encryptString(json_encode([
+                'purpose' => self::REPORT_TOKEN_PURPOSE,
+                'source_uuid' => (string) Str::uuid(),
+                'student_id' => $studentId,
+                'dish_name' => $analysis['dish_name'],
+                'ingredients' => $analysis['ingredients'],
+            ], JSON_THROW_ON_ERROR));
+        }
 
-        return response()->json(['data' => $analysis]);
+        return response()->json(['data' => $analysis])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate(['save_token' => ['required', 'string', 'max:16000']]);
+        try {
+            $snapshot = json_decode(Crypt::decryptString($validated['save_token']), true, 512, JSON_THROW_ON_ERROR);
+        } catch (DecryptException|JsonException) {
+            throw ValidationException::withMessages(['save_token' => 'This analysis could not be saved. Analyze the photo again.']);
+        }
+
+        $student = $request->user();
+        abort_unless(
+            ($snapshot['purpose'] ?? null) === self::REPORT_TOKEN_PURPOSE
+                && ($snapshot['student_id'] ?? null) === $student->id,
+            403,
+        );
+
+        $report = $student->foodAnalyses()->firstOrCreate(
+            ['source_uuid' => $snapshot['source_uuid']],
+            ['dish_name' => $snapshot['dish_name'], 'ingredients' => $snapshot['ingredients'], 'steps' => []],
+        );
+
+        return response()->json(['data' => ['id' => $report->id]], $report->wasRecentlyCreated ? 201 : 200);
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        $reports = $request->user()->foodAnalyses()
+            ->latest()
+            ->orderByDesc('id')
+            ->simplePaginate(12, ['id', 'dish_name', 'created_at']);
+
+        return response()->json([
+            'data' => $reports->items(),
+            'current_page' => $reports->currentPage(),
+            'has_more_pages' => $reports->hasMorePages(),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function show(Request $request, int $report): JsonResponse
+    {
+        /** @var FoodAnalysis $analysis */
+        $analysis = $request->user()->foodAnalyses()->findOrFail($report);
+
+        return response()->json(['data' => [
+            'id' => $analysis->id,
+            'is_food' => true,
+            'dish_name' => $analysis->dish_name,
+            'ingredients' => $analysis->ingredients,
+            'created_at' => $analysis->created_at,
+            'video' => $this->findVideo($analysis->dish_name, $request->user()->id),
+        ]])->header('Cache-Control', 'private, no-store');
     }
 
     private function findVideo(string $dishName, int $studentId): ?array
