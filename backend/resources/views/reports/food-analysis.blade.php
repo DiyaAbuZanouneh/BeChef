@@ -16,11 +16,13 @@
         th, td { border-bottom: 1pt solid #e2e8f0; padding: 9pt; text-align: left; word-wrap: break-word; }
         th { background: #f1f5f9; font-size: 10pt; }
         th:last-child, td:last-child { width: 35%; }
+        .with-recipe h2 { margin-top: 18pt; }
+        .with-recipe th, .with-recipe td { padding: 5pt 9pt; }
         .note { margin-top: 10pt; }
         a { color: #c2410c; }
     </style>
 </head>
-<body>
+<body @class(['with-recipe' => $recipeReference])>
     <header>
         <div class="brand">BeChef</div>
         <div class="muted">Food analysis report</div>
@@ -29,7 +31,20 @@
     <h1>{{ $dish }}</h1>
     <p class="muted">Saved {{ $savedDate }}</p>
 
-    <h2>Ingredients</h2>
+    @if ($recipeReference)
+        <h2>{{ ($recipeReference['full_recipe'] ?? false) ? 'Ingredients for the full recipe' : 'Typical recipe ingredients for one serving' }}</h2>
+        <p class="muted">Recipe quantities may differ from the dish in the photo. Source: <a href="{{ $recipeReference['source_url'] }}">{{ $recipeReference['source_name'] }}</a>.</p>
+        <table>
+            <thead><tr><th scope="col">Ingredient</th><th scope="col">Recipe quantity</th></tr></thead>
+            <tbody>
+                @foreach ($recipeReference['ingredients'] as $ingredient)
+                    <tr><td>{{ $ingredient['name'] }}</td><td>{{ $ingredient['quantity'] }}</td></tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
+
+    <h2>{{ $recipeReference ? 'Ingredients identified from the photo' : ($recipeIngredients ? 'Likely ingredients for one serving' : 'Ingredients') }}</h2>
     @if ($ingredients)
         <table>
             <thead><tr><th scope="col">Ingredient</th><th scope="col">Estimated quantity</th></tr></thead>
@@ -39,9 +54,9 @@
                 @endforeach
             </tbody>
         </table>
-        <p class="muted note">Ingredients and amounts are estimates for one serving.</p>
+        <p class="muted note">Recipe estimates are for one typical serving. Unknown means the quantity could not be determined.</p>
     @else
-        <p class="muted">No ingredients could be identified.</p>
+        <p class="muted">No ingredients could be identified from the photo.</p>
     @endif
 
     @if ($lessonUrl)
