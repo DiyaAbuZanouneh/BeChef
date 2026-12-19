@@ -1,0 +1,150 @@
+.page {
+  max-width: 70rem;
+  margin-inline: auto;
+}
+
+.header {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.header p,
+.hint,
+.state {
+  color: var(--color-text-muted);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel h2 {
+  font-size: var(--text-lg);
+}
+
+.hint,
+.error {
+  font-size: var(--text-sm);
+}
+
+.picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.picker:disabled {
+  opacity: 0.65;
+}
+
+.picker :global(.upload__box) {
+  min-height: 11rem;
+  overflow-wrap: anywhere;
+}
+
+.picker :global(.upload__preview) {
+  max-width: 100%;
+}
+
+.submit,
+.error {
+  margin-top: var(--space-3);
+}
+
+.error {
+  color: var(--color-danger-dark);
+}
+
+.state {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: var(--text-sm);
+}
+
+.analysis {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.dish {
+  font-size: var(--text-xl);
+  overflow-wrap: anywhere;
+}
+
+.ingredients {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  text-align: start;
+}
+
+.ingredients th,
+.ingredients td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.ingredients thead th {
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+  text-align: start;
+}
+
+.ingredients tbody th {
+  text-align: start;
+  font-weight: 500;
+}
+
+.ingredients :is(th, td):last-child {
+  text-align: end;
+}
+
+.video {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-brand-100);
+  border-radius: var(--radius-md);
+  background: var(--color-brand-50);
+}
+
+.videoTitle {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.videoTitle svg {
+  flex-shrink: 0;
+  color: var(--color-brand-700);
+}
+
+@media (min-width: 64rem) {
+  .workspace {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
