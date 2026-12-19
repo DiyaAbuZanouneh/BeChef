@@ -24,8 +24,11 @@ class OllamaFoodAnalyzer
                     [
                         'role' => 'user',
                         'content' => <<<'PROMPT'
-                            Analyze the food in the photo. Use a short, common dish name,
-                            without garnishes or plating descriptions. List up to 5 likely ingredients.
+                            Analyze the food in the photo. Give a short, specific dish name.
+                            Include the main visible ingredients that identify the dish, such as the protein,
+                            grain, main sauce, or fruit. Use "chicken rice bowl" instead of "bowl"
+                            and "blueberry pancakes" instead of "breakfast" when those foods are visible.
+                            Leave garnishes out of the name. List up to 5 likely ingredients.
                             For each ingredient, return name, estimated_quantity, and unit
                             for one serving. Use null for unknown quantities or units.
                             If the photo does not show recognizable food, return

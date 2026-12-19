@@ -133,6 +133,9 @@ class FoodAnalysisController extends Controller
         $title = match ($normalizedName) {
             'mujaddara', 'mujadara with crispy onions', 'lentils and rice with crispy onions', 'مجدرة', 'المجدرة' => 'mujadara',
             'basic white bread', 'white bread loaf', 'خبز أبيض', 'الخبز الأبيض' => 'white bread',
+            'spaghetti', 'tomato spaghetti', 'pasta with tomato sauce', 'italian tomato pasta', 'سباغيتي بصلصة الطماطم', 'معكرونة بصلصة الطماطم' => 'spaghetti with tomato sauce',
+            'chicken rice bowl', 'grilled chicken bowl', 'grilled chicken and rice bowl', 'grilled chicken and rice', 'أرز بالدجاج المشوي', 'دجاج مشوي مع الأرز' => 'grilled chicken rice bowl',
+            'berry pancakes', 'pancakes with berries', 'pancakes with blueberries', 'بان كيك بالتوت', 'بان كيك بالتوت الأزرق' => 'blueberry pancakes',
             default => $normalizedName,
         };
 
