@@ -20,6 +20,10 @@
     {
       "key": "reviewId",
       "value": ""
+    },
+    {
+      "key": "analysisReportId",
+      "value": ""
     }
   ],
   "item": [
@@ -581,6 +585,42 @@
                 }
               ]
             }
+          }
+        },
+        {
+          "name": "Download saved analysis as PDF (student only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/student/ai/reports/{{analysisReportId}}/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "student",
+                "ai",
+                "reports",
+                "{{analysisReportId}}",
+                "pdf"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Set analysisReportId to a report saved by the signed-in student and use Send and Download. The response is an application/pdf attachment. Another student's report returns 404."
           }
         }
       ]

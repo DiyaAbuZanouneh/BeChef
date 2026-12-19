@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyzeFoodRequest;
 use App\Models\FoodAnalysis;
 use App\Models\Lesson;
+use App\Services\FoodAnalysisPdf;
 use App\Services\OllamaFoodAnalyzer;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -110,6 +112,19 @@ class FoodAnalysisController extends Controller
             'created_at' => $analysis->created_at,
             'video' => $this->findVideo($analysis->dish_name, $request->user()->id),
         ]])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function downloadPdf(Request $request, int $report, FoodAnalysisPdf $pdf): Response
+    {
+        $student = $request->user();
+        $analysis = $student->foodAnalyses()->findOrFail($report);
+        $video = $this->findVideo($analysis->dish_name, $student->id);
+
+        return response($pdf->render($analysis, $video), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=\"bechef-analysis-{$analysis->id}.pdf\"",
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     private function findVideo(string $dishName, int $studentId): ?array

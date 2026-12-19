@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Download } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import axiosClient, { toErrorPayload } from '../../api/axiosClient'
 import { Button, Loader } from '../../components/ui'
@@ -12,6 +12,56 @@ const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium' })
 
 function ReportDate({ date }) {
   return <time className={styles.hint} dateTime={date}>{dateFormat.format(new Date(date))}</time>
+}
+
+function ReportPdfDownload({ reportId }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const activeRequest = useRef(null)
+
+  useEffect(() => () => activeRequest.current?.abort(), [])
+
+  async function downloadPdf() {
+    if (activeRequest.current) return
+
+    const controller = new AbortController()
+    activeRequest.current = controller
+    setBusy(true)
+    setError(null)
+
+    try {
+      const { data } = await axiosClient.get(`${reportsEndpoint}/${reportId}/pdf`, {
+        responseType: 'blob',
+        signal: controller.signal,
+      })
+      if (controller.signal.aborted) return
+      if (data.type !== 'application/pdf') throw new Error('Invalid report PDF')
+
+      const fileUrl = URL.createObjectURL(data)
+      const link = document.createElement('a')
+      link.href = fileUrl
+      link.download = `bechef-analysis-${reportId}.pdf`
+      document.body.append(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1000)
+    } catch {
+      if (!controller.signal.aborted) setError('Could not download the PDF. Please try again.')
+    } finally {
+      activeRequest.current = null
+      if (!controller.signal.aborted) setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <Button size="sm" variant="secondary" onClick={downloadPdf} loading={busy}>
+        {!busy && <Download size={16} aria-hidden="true" />}
+        {busy ? 'Preparing PDF…' : 'Download PDF'}
+      </Button>
+      {error && <p className={styles.error} role="alert">{error}</p>}
+    </>
+  )
 }
 
 function HistoryList({ reports, search }) {
@@ -97,8 +147,11 @@ export default function StudentAnalysisHistory() {
       {current?.data && (reportId ? (
         <section className={styles.panel} aria-labelledby="saved-analysis-heading">
           <div className={styles.savedHeading}>
-            <h2 id="saved-analysis-heading">Analysis results</h2>
-            <ReportDate date={current.data.data.created_at} />
+            <div>
+              <h2 id="saved-analysis-heading">Analysis results</h2>
+              <ReportDate date={current.data.data.created_at} />
+            </div>
+            <ReportPdfDownload key={current.data.data.id} reportId={current.data.data.id} />
           </div>
           <FoodAnalysisResult analysis={current.data.data} />
         </section>
