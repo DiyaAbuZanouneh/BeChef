@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Bookmark, ScanLine } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import axiosClient, { toErrorPayload } from '../../api/axiosClient'
-import { Button, ImageUpload, Loader } from '../../components/ui'
+import { Button, FormInput, ImageUpload, Loader } from '../../components/ui'
 import FoodAnalysisResult from './FoodAnalysisResult'
 import styles from './StudentFoodAnalyzer.module.css'
 
 export default function StudentFoodAnalyzer() {
   const [image, setImage] = useState(null)
+  const [dishHint, setDishHint] = useState('')
   const [analysis, setAnalysis] = useState(null)
   const [error, setError] = useState(null)
   const [pending, setPending] = useState(false)
@@ -19,6 +20,7 @@ export default function StudentFoodAnalyzer() {
 
   function chooseImage(file) {
     setImage(file)
+    setDishHint('')
     setAnalysis(null)
     setError(null)
     setSave(null)
@@ -37,6 +39,7 @@ export default function StudentFoodAnalyzer() {
 
     const form = new FormData()
     form.append('image', image)
+    if (dishHint.trim()) form.append('dish_hint', dishHint.trim())
 
     try {
       const { data } = await axiosClient.post('/student/ai/analyze', form, { signal: controller.signal })
@@ -71,6 +74,7 @@ export default function StudentFoodAnalyzer() {
   }
 
   const imageError = error?.errors?.image?.[0]
+  const dishHintError = error?.errors?.dish_hint?.[0]
 
   return (
     <div className={`page ${styles.page}`}>
@@ -87,7 +91,19 @@ export default function StudentFoodAnalyzer() {
             <fieldset className={styles.picker} disabled={pending || saving} aria-label="Dish photo">
               <ImageUpload onChange={chooseImage} error={imageError} />
             </fieldset>
-            {error && !imageError && <p className={styles.error} role="alert">{error.message}</p>}
+            <div className={styles.dishHint}>
+              <FormInput
+                label="Dish name (optional)"
+                name="dish_hint"
+                value={dishHint}
+                onChange={(event) => setDishHint(event.target.value)}
+                hint="Enter the name if you know the dish or want to correct the result."
+                maxLength={150}
+                disabled={pending || saving}
+                error={dishHintError}
+              />
+            </div>
+            {error && !imageError && !dishHintError && <p className={styles.error} role="alert">{error.message}</p>}
             <Button className={styles.submit} type="submit" disabled={!image || pending || saving}>
               <ScanLine size={17} aria-hidden="true" />
               {pending ? 'Analyzing…' : 'Analyze food'}

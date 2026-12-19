@@ -15,6 +15,7 @@ class AnalyzeFoodRequest extends FormRequest
     {
         return [
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'dish_hint' => ['nullable', 'string', 'max:150'],
         ];
     }
 }
