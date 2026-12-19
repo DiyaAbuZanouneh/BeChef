@@ -30,7 +30,7 @@ class ChefSeeder extends Seeder
                     ],
                     [
                         'title' => 'Baking Basics', 'category' => 'Pastries', 'price' => 0,
-                        'videos' => [['X3SqeWQC7uE', 685], ['Ln1BkIc0xsc', 282], ['yGb-hwg2OaU', 344]],
+                        'videos' => [['X3SqeWQC7uE', 685], ['Ln1BkIc0xsc', 282], ['yGb-hwg2OaU', 344, 'White Bread']],
                     ],
                 ],
             ],
@@ -43,7 +43,7 @@ class ChefSeeder extends Seeder
                 'courses' => [
                     [
                         'title' => 'Levantine Home Cooking', 'category' => 'Middle Eastern', 'price' => 39.99,
-                        'videos' => [['mhmC0RJF3Co', 95], ['mUdAO_oOfVM', 306], ['JDtDh5PLSo4', 229]],
+                        'videos' => [['mhmC0RJF3Co', 95], ['mUdAO_oOfVM', 306], ['JDtDh5PLSo4', 229, 'Mujadara']],
                     ],
                     [
                         'title' => 'Healthy Weeknight Dinners', 'category' => 'Healthy', 'price' => 19.99,
@@ -167,12 +167,13 @@ class ChefSeeder extends Seeder
 
             foreach ($lessons as $i => $lesson) {
                 [$videoId, $duration] = $videos[$i];
+                $title = $videos[$i][2] ?? $lesson['title'];
                 $url = 'https://www.youtube.com/watch?v='.$videoId;
-                $matches = $course->lessons()->where('title', $lesson['title'])->get();
+                $matches = $course->lessons()->whereIn('title', [$lesson['title'], $title])->get();
 
                 if ($matches->isEmpty() && ! $updateOnly) {
                     $course->lessons()->create([
-                        'title' => $lesson['title'],
+                        'title' => $title,
                         'youtube_url' => $url,
                         'duration_seconds' => $duration,
                         'sort_order' => $i + 1,
@@ -188,6 +189,13 @@ class ChefSeeder extends Seeder
 
                 $existing = $matches->first();
                 if ($existing->youtube_url === $url && $existing->duration_seconds === $duration) {
+                    if ($existing->title !== $title
+                        && $existing->sort_order === $i + 1
+                        && $existing->quiz == $this->sampleQuiz($lesson['title'])) {
+                        $existing->update(['title' => $title]);
+                        $this->command?->info("Updated lesson title #{$existing->id}: {$title}");
+                    }
+
                     continue;
                 }
 
@@ -202,6 +210,7 @@ class ChefSeeder extends Seeder
                 }
 
                 $existing->update([
+                    'title' => $title,
                     'youtube_url' => $url,
                     'duration_seconds' => $duration,
                 ]);

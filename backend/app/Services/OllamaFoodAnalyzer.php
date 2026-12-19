@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 class OllamaFoodAnalyzer
@@ -17,14 +18,14 @@ class OllamaFoodAnalyzer
             ->post('/api/chat', [
                 'model' => config('services.ollama.model'),
                 'stream' => false,
-                'format' => 'json',
-                'options' => ['num_predict' => 250],
+                'format' => $this->responseSchema(),
+                'options' => ['temperature' => 0, 'num_predict' => 400],
                 'messages' => [
                     [
                         'role' => 'user',
                         'content' => <<<'PROMPT'
-                            Analyze the food in the photo. Return JSON with is_food,
-                            dish_name, and ingredients. List up to 5 likely ingredients.
+                            Analyze the food in the photo. Use a short, common dish name,
+                            without garnishes or plating descriptions. List up to 5 likely ingredients.
                             For each ingredient, return name, estimated_quantity, and unit
                             for one serving. Use null for unknown quantities or units.
                             If the photo does not show recognizable food, return
@@ -33,9 +34,15 @@ class OllamaFoodAnalyzer
                         'images' => [base64_encode($imageContents)],
                     ],
                 ],
-            ])
-            ->throw();
+            ]);
 
+        if ($response->status() === 400 && $response->json('error') === 'Failed to load image or audio file') {
+            throw ValidationException::withMessages([
+                'image' => 'This image could not be read. Try another JPEG, PNG, or WebP image.',
+            ]);
+        }
+
+        $response->throw();
         $content = $response->json('message.content');
         $analysis = is_string($content) ? json_decode($content, true) : null;
 
@@ -58,5 +65,32 @@ class OllamaFoodAnalyzer
         }
 
         return $validator->validated();
+    }
+
+    private function responseSchema(): array
+    {
+        return [
+            'type' => 'object',
+            'properties' => [
+                'is_food' => ['type' => 'boolean'],
+                'dish_name' => ['type' => ['string', 'null']],
+                'ingredients' => [
+                    'type' => 'array',
+                    'maxItems' => 5,
+                    'items' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'name' => ['type' => 'string'],
+                            'estimated_quantity' => ['type' => ['number', 'null'], 'minimum' => 0],
+                            'unit' => ['type' => ['string', 'null']],
+                        ],
+                        'required' => ['name', 'estimated_quantity', 'unit'],
+                        'additionalProperties' => false,
+                    ],
+                ],
+            ],
+            'required' => ['is_food', 'dish_name', 'ingredients'],
+            'additionalProperties' => false,
+        ];
     }
 }
