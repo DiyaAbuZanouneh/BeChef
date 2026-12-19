@@ -46,9 +46,23 @@ class FoodAnalysisController extends Controller
 
         $analysis['video'] = null;
         $analysis['save_token'] = null;
+        $analysis['recipe_reference'] = null;
         if ($analysis['is_food']) {
             $studentId = $request->user()->id;
+            $hint = $request->validated('dish_hint');
+            $dishName = Str::squish($hint ?? $analysis['dish_name']);
+            $analysis['dish_name'] = match (Str::lower($dishName)) {
+                'makmoura', 'makmoora', 'makmura', 'makmorah', 'مكمورة', 'المكمورة', 'مكمورة أردنية', 'المكمورة الأردنية' => 'Jordanian Makmoura',
+                default => $dishName,
+            };
+            if ($hint !== null) {
+                $analysis['dish_name_source'] = 'student';
+            }
             $analysis['video'] = $this->findVideo($analysis['dish_name'], $studentId);
+            $analysis['recipe_reference'] = $this->recipeReference($analysis['dish_name']);
+            if ($analysis['recipe_reference'] === null) {
+                $analysis['ingredients'] = $analyzer->estimateServing($analysis['dish_name'], $hint === null ? $analysis['ingredients'] : []);
+            }
             $analysis['save_token'] = Crypt::encryptString(json_encode([
                 'purpose' => self::REPORT_TOKEN_PURPOSE,
                 'source_uuid' => (string) Str::uuid(),
@@ -111,6 +125,7 @@ class FoodAnalysisController extends Controller
             'ingredients' => $analysis->ingredients,
             'created_at' => $analysis->created_at,
             'video' => $this->findVideo($analysis->dish_name, $request->user()->id),
+            'recipe_reference' => $this->recipeReference($analysis->dish_name),
         ]])->header('Cache-Control', 'private, no-store');
     }
 
@@ -120,11 +135,20 @@ class FoodAnalysisController extends Controller
         $analysis = $student->foodAnalyses()->findOrFail($report);
         $video = $this->findVideo($analysis->dish_name, $student->id);
 
-        return response($pdf->render($analysis, $video), 200, [
+        return response($pdf->render($analysis, $video, $this->recipeReference($analysis->dish_name)), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => "attachment; filename=\"bechef-analysis-{$analysis->id}.pdf\"",
             'Cache-Control' => 'private, no-store',
         ]);
+    }
+
+    private function recipeReference(string $dishName): ?array
+    {
+        return match (Str::lower(Str::squish($dishName))) {
+            'mansaf', 'jordanian mansaf', 'lamb mansaf', 'منسف', 'المنسف', 'منسف أردني', 'المنسف الأردني' => config('food_recipes.mansaf'),
+            'jordanian makmoura' => config('food_recipes.makmoura'),
+            default => null,
+        };
     }
 
     private function findVideo(string $dishName, int $studentId): ?array
@@ -135,7 +159,7 @@ class FoodAnalysisController extends Controller
             'basic white bread', 'white bread loaf', 'خبز أبيض', 'الخبز الأبيض' => 'white bread',
             'spaghetti', 'tomato spaghetti', 'pasta with tomato sauce', 'italian tomato pasta', 'سباغيتي بصلصة الطماطم', 'معكرونة بصلصة الطماطم' => 'spaghetti with tomato sauce',
             'chicken rice bowl', 'grilled chicken bowl', 'grilled chicken and rice bowl', 'grilled chicken and rice', 'أرز بالدجاج المشوي', 'دجاج مشوي مع الأرز' => 'grilled chicken rice bowl',
-            'berry pancakes', 'pancakes with berries', 'pancakes with blueberries', 'بان كيك بالتوت', 'بان كيك بالتوت الأزرق' => 'blueberry pancakes',
+            'berry pancake', 'berry pancakes', 'blueberry pancake', 'pancake with berries', 'pancakes with berries', 'pancakes with blueberries', 'بان كيك بالتوت', 'بان كيك بالتوت الأزرق' => 'blueberry pancakes',
             default => $normalizedName,
         };
 

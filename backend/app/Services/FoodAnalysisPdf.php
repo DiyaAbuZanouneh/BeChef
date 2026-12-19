@@ -10,7 +10,7 @@ class FoodAnalysisPdf
 {
     private ?Arabic $arabic = null;
 
-    public function render(FoodAnalysis $analysis, ?array $video): string
+    public function render(FoodAnalysis $analysis, ?array $video, ?array $recipeReference = null): string
     {
         $ingredients = array_map(function ($ingredient): array {
             if (is_string($ingredient)) {
@@ -20,6 +20,9 @@ class FoodAnalysisPdf
             $quantity = isset($ingredient['estimated_quantity'])
                 ? trim($ingredient['estimated_quantity'].' '.($ingredient['unit'] ?? ''))
                 : ($ingredient['quantity'] ?? 'Unknown');
+            if (isset($ingredient['estimated_quantity'], $ingredient['basis'])) {
+                $quantity .= ' (recipe estimate)';
+            }
 
             return [
                 'name' => $this->formatText($ingredient['name']),
@@ -33,6 +36,8 @@ class FoodAnalysisPdf
             'dish' => $this->formatText($analysis->dish_name),
             'savedDate' => $analysis->created_at->format('M j, Y'),
             'ingredients' => $ingredients,
+            'recipeIngredients' => collect($analysis->ingredients)->contains('basis', 'recipe_ingredient'),
+            'recipeReference' => $recipeReference,
             'lessonTitle' => $video ? $this->formatText($video['title']) : null,
             'lessonUrl' => $video ? rtrim(config('app.frontend_url'), '/').$video['url'] : null,
             'canWatch' => $video['can_watch'] ?? false,
