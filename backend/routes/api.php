@@ -38,6 +38,8 @@ use App\Http\Controllers\StudentQuizController;
 use App\Http\Controllers\PublicStatsController;
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 
+use App\Http\Controllers\Student\FoodAnalysisController;
+
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -185,6 +187,9 @@ Route::prefix('student')
         Route::post('/courses/{id}/enroll', [PublicCourseDetailsController::class, 'enroll'])->whereNumber('id');
         Route::post('/courses/{id}/checkout', [StripeCheckoutController::class, 'checkout'])->whereNumber('id');
         Route::get('/checkout/{sessionId}', [StripeCheckoutController::class, 'status']);
+       
+        Route::post('/ai/analyze', FoodAnalysisController::class)
+        ->middleware('throttle:3,1');
     });
 
 /*
