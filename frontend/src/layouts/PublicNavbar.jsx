@@ -8,6 +8,7 @@ import { PUBLIC_LINKS } from "../config/navigation";
 import { selectUser } from "../features/auth/authSelectors";
 import { logout } from "../features/auth/authSlice";
 import { dashboardPath, ROLES } from "../features/auth/roles";
+import useChefPublicId from "../features/chefCourses/useChefPublicId";
 import "./PublicNavbar.css";
 
 export default function PublicNavbar() {
@@ -20,9 +21,11 @@ export default function PublicNavbar() {
   const accountToggle = useRef(null);
   const account = useRef(null);
   const isStudent = user?.role === ROLES.STUDENT;
+  const isChef = user?.role === ROLES.CHEF;
   const openMenu = disclosure?.location === location ? disclosure.menu : null;
   const mobileOpen = openMenu === "mobile";
-  const accountOpen = isStudent && openMenu === "account";
+  const accountOpen = (isStudent || isChef) && openMenu === "account";
+  const publicId = useChefPublicId(isChef ? user.id : null, accountOpen || mobileOpen);
   const close = () => setDisclosure(null);
 
   function toggle(menu) {
@@ -123,7 +126,7 @@ export default function PublicNavbar() {
                 className="btn btn--primary public-navbar__dashboard"
                 onClick={close}
               >
-                {isStudent ? "My Learning" : "My dashboard"}
+                {isChef ? "My workspace" : isStudent ? "My Learning" : "My dashboard"}
               </Link>
             ) : (
               <>
@@ -143,7 +146,7 @@ export default function PublicNavbar() {
                 </NavLink>
               </>
             )}
-            {isStudent && (
+            {(isStudent || isChef) && (
               <>
                 <button
                   type="button"
@@ -166,34 +169,39 @@ export default function PublicNavbar() {
                     <Avatar user={user} />
                     <div>
                       <strong>{user.name}</strong>
-                      <p>Student Account</p>
+                      <p>{isChef ? "Chef Account" : "Student Account"}</p>
                     </div>
                   </div>
                   <nav
                     className="public-navbar__account-links"
-                    aria-label="Student account"
+                    aria-label="Account navigation"
                   >
                     <Link
                       to={dashboardPath(user.role)}
                       className="public-navbar__desktop-account-link"
                       onClick={close}
                     >
-                      Dashboard
+                      {isChef ? "Overview" : "Dashboard"}
                     </Link>
                     <Link
-                      to="/student/courses"
+                      to={isChef ? "/chef/courses" : "/student/courses"}
                       className="public-navbar__desktop-account-link public-navbar__link--muted"
                       onClick={close}
                     >
                       My Courses
                     </Link>
                     <Link
-                      to="/student/profile"
+                      to={isChef ? "/chef/profile" : "/student/profile"}
                       className="public-navbar__link--muted"
                       onClick={close}
                     >
                       My Profile
                     </Link>
+                    {isChef && publicId && (
+                      <Link to={`/chefs/${publicId}`} onClick={close}>
+                        View public profile
+                      </Link>
+                    )}
                   </nav>
                   <Button
                     variant="ghost"

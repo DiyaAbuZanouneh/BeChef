@@ -8,6 +8,7 @@ import "./PublicFooter.css";
 export default function PublicFooter() {
   const user = useAppSelector(selectUser);
   const isStudent = user?.role === ROLES.STUDENT;
+  const isChef = user?.role === ROLES.CHEF;
 
   return (
     <footer className="public-footer">
@@ -41,10 +42,10 @@ export default function PublicFooter() {
           <div className="public-footer__column">
             {user ? (
               <>
-                <h2>{isStudent ? "Keep Learning" : "Your Dashboard"}</h2>
+                <h2>{isChef ? "Your Workspace" : isStudent ? "Keep Learning" : "Your Dashboard"}</h2>
                 {isStudent && <p>Continue your culinary journey.</p>}
                 <Link to={dashboardPath(user.role)} className="btn btn--primary public-footer__action">
-                  {isStudent ? "My Learning" : "My dashboard"}
+                  {isChef ? "My workspace" : isStudent ? "My Learning" : "My dashboard"}
                 </Link>
               </>
             ) : (
