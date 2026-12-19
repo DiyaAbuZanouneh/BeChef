@@ -38,6 +38,7 @@ const TITLES = [
   [/^\/student\/badges$/, 'My badges'],
   [/^\/student\/analyze$/, 'Analyze food'],
   [/^\/student\/history$/, 'Analysis history'],
+  [/^\/student\/history\/\d+$/, 'Saved analysis'],
 
   [/^\/(admin|chef|student)\/notifications$/, 'Notifications'],
   [/^\/(admin|chef|student)\/profile$/, 'Profile'],

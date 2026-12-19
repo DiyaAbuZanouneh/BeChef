@@ -83,6 +83,8 @@ class ChefSeeder extends Seeder
                 }
             }
 
+            $this->seedFoodAnalysisCourse();
+
             return;
         }
 
@@ -129,6 +131,54 @@ class ChefSeeder extends Seeder
                 $this->seedRecipes($course);
             }
         }
+
+        $this->seedFoodAnalysisCourse();
+    }
+
+    private function seedFoodAnalysisCourse(): void
+    {
+        $category = Category::query()->where('name', 'Healthy')->first();
+        $chef = User::query()->where('role', 'chef')->where('email', 'omar@bechef.test')->first();
+
+        if (! $category || ! $chef) {
+            $this->command?->warn('Skipped Food Analysis Recipes: run CategorySeeder and ChefSeeder first.');
+
+            return;
+        }
+
+        DB::transaction(function () use ($chef, $category) {
+            $chef = User::query()->lockForUpdate()->findOrFail($chef->id);
+            $course = $chef->courses()->firstOrCreate(['title' => 'Food Analysis Recipes'], [
+                'category_id' => $category->id,
+                'description' => 'A free collection of cooking tutorials for dishes you can try with the BeChef food analyzer.',
+                'price' => 0,
+                'is_published' => true,
+            ]);
+            $course = Course::query()->lockForUpdate()->findOrFail($course->id);
+
+            $videos = [
+                ['Zm_5BALpZEE', 141, 'Spaghetti with Tomato Sauce'],
+                ['8_ylS0Ped98', 103, 'Grilled Chicken Rice Bowl'],
+                ['PYwzW6CCxJU', 285, 'Blueberry Pancakes'],
+            ];
+            $sortOrder = (int) $course->lessons()->max('sort_order');
+
+            foreach ($videos as [$videoId, $duration, $title]) {
+                $url = 'https://www.youtube.com/watch?v='.$videoId;
+                $exists = $course->lessons()->where(fn ($lesson) => $lesson
+                    ->where('youtube_url', $url)->orWhere('title', $title))->exists();
+
+                if (! $exists) {
+                    $course->lessons()->create([
+                        'title' => $title,
+                        'youtube_url' => $url,
+                        'duration_seconds' => $duration,
+                        'sort_order' => ++$sortOrder,
+                    ]);
+                    $this->command?->info("Added lesson: {$title}");
+                }
+            }
+        });
     }
 
     private function seedAvatar(User $chef, string $filename): void

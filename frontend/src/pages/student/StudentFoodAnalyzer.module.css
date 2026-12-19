@@ -143,6 +143,73 @@
   color: var(--color-brand-700);
 }
 
+.saveActions,
+.historyPagination,
+.savedHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.saveActions {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.saveActions .error {
+  margin-top: 0;
+}
+
+.historyList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reportLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.reportLink:hover {
+  border-color: var(--color-brand-500);
+  background: var(--color-brand-50);
+  text-decoration: none;
+}
+
+.reportLink span {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.reportLink svg {
+  flex-shrink: 0;
+  color: var(--color-brand-700);
+}
+
+.savedHeading {
+  justify-content: space-between;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
 @media (min-width: 64rem) {
   .workspace {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);

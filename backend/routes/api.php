@@ -190,6 +190,10 @@ Route::prefix('student')
        
         Route::post('/ai/analyze', FoodAnalysisController::class)
         ->middleware('throttle:3,1');
+        Route::get('/ai/reports', [FoodAnalysisController::class, 'index']);
+        Route::post('/ai/reports', [FoodAnalysisController::class, 'store']);
+        Route::get('/ai/reports/{report}', [FoodAnalysisController::class, 'show'])->whereNumber('report');
+        Route::get('/ai/reports/{report}/pdf', [FoodAnalysisController::class, 'downloadPdf'])->whereNumber('report');
     });
 
 /*
