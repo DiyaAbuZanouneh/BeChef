@@ -18,6 +18,7 @@ class OllamaFoodAnalyzer
             ->post('/api/chat', [
                 'model' => config('services.ollama.model'),
                 'stream' => false,
+                'think' => false,
                 'format' => $this->responseSchema(),
                 'options' => ['temperature' => 0, 'num_predict' => 400],
                 'messages' => [
