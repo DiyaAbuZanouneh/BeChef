@@ -271,6 +271,11 @@ class ChefSeeder extends Seeder
 
     private function seedRecipes(Course $course): void
     {
+        // Placeholders are only for empty courses; never re-add them over real or demo recipes.
+        if ($course->recipes()->exists()) {
+            return;
+        }
+
         $recipes = [
             [
                 'title' => "{$course->title}: signature dish",
