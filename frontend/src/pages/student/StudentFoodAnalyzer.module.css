@@ -62,6 +62,7 @@
   max-width: 100%;
 }
 
+.dishHint,
 .submit,
 .error {
   margin-top: var(--space-3);
