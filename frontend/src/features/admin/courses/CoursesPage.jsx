@@ -58,7 +58,6 @@ export default function CoursesPage() {
   const initialForm = {
     title: '',
     description: '',
-    image: '',
     price: '',
     chef_id: '',
     category_id: '',
@@ -66,6 +65,8 @@ export default function CoursesPage() {
   }
 
   const [formData, setFormData] = useState(initialForm)
+  const [imageFile, setImageFile] = useState(null)
+  const [imagePreview, setImagePreview] = useState('')
 
   // Load courses.
   useEffect(() => {
@@ -143,6 +144,19 @@ export default function CoursesPage() {
     }
   }, [])
 
+  // Create a temporary preview for the selected image.
+  useEffect(() => {
+    if (!imageFile) return
+
+    const previewUrl = URL.createObjectURL(imageFile)
+
+    setImagePreview(previewUrl)
+
+    return () => {
+      URL.revokeObjectURL(previewUrl)
+    }
+  }, [imageFile])
+
   // Search courses by title, chef, or category.
   const filteredCourses = useMemo(() => {
     const searchValue = search.trim().toLowerCase()
@@ -191,41 +205,50 @@ export default function CoursesPage() {
 
   const draftCourses = courses.length - publishedCourses
 
+  // Open create modal.
   const openCreateModal = () => {
     setEditingCourse(null)
     setFormData(initialForm)
+    setImageFile(null)
+    setImagePreview('')
     setFormError('')
     dispatch(clearCoursesError())
     setShowModal(true)
   }
 
+  // Open edit modal.
   const openEditModal = (course) => {
     setEditingCourse(course)
 
     setFormData({
       title: course.title ?? '',
       description: course.description ?? '',
-      image: course.image ?? '',
       price: course.price ?? '',
       chef_id: String(course.chef_id ?? ''),
       category_id: String(course.category_id ?? ''),
       is_published: Boolean(course.is_published),
     })
 
+    setImageFile(null)
+    setImagePreview(course.image_url ?? '')
     setFormError('')
     dispatch(clearCoursesError())
     setShowModal(true)
   }
 
+  // Close modal.
   const closeModal = () => {
     if (actionStatus === 'loading') return
 
     setShowModal(false)
     setEditingCourse(null)
     setFormData(initialForm)
+    setImageFile(null)
+    setImagePreview('')
     setFormError('')
   }
 
+  // Handle normal form inputs.
   const handleInputChange = (event) => {
     const { name, value, type, checked } = event.target
 
@@ -237,12 +260,40 @@ export default function CoursesPage() {
     setFormError('')
   }
 
+  // Handle image selection.
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0] ?? null
+
+    if (!file) return
+
+    const allowedTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+    ]
+
+    if (!allowedTypes.includes(file.type)) {
+      setFormError('Please select a JPG, PNG, or WEBP image.')
+      event.target.value = ''
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setFormError('Image size cannot exceed 5 MB.')
+      event.target.value = ''
+      return
+    }
+
+    setImageFile(file)
+    setFormError('')
+  }
+
+  // Submit course form.
   const handleSubmit = async (event) => {
     event.preventDefault()
 
     const trimmedTitle = formData.title.trim()
     const trimmedDescription = formData.description.trim()
-    const trimmedImage = formData.image.trim()
     const price = Number(formData.price)
 
     if (!trimmedTitle) {
@@ -275,14 +326,21 @@ export default function CoursesPage() {
       return
     }
 
-    const courseData = {
-      title: trimmedTitle,
-      description: trimmedDescription || null,
-      image: trimmedImage || null,
-      price,
-      chef_id: Number(formData.chef_id),
-      category_id: Number(formData.category_id),
-      is_published: formData.is_published,
+    // Prepare multipart form data.
+    const courseData = new FormData()
+
+    courseData.append('title', trimmedTitle)
+    courseData.append('description', trimmedDescription)
+    courseData.append('price', String(price))
+    courseData.append('chef_id', String(formData.chef_id))
+    courseData.append('category_id', String(formData.category_id))
+    courseData.append(
+      'is_published',
+      formData.is_published ? '1' : '0'
+    )
+
+    if (imageFile) {
+      courseData.append('image', imageFile)
     }
 
     setFormError('')
@@ -300,11 +358,15 @@ export default function CoursesPage() {
       setShowModal(false)
       setEditingCourse(null)
       setFormData(initialForm)
+      setImageFile(null)
+      setImagePreview('')
       setFormError('')
       setCurrentPage(1)
+
       dispatch(fetchCourses())
     } else {
       setFormError(
+        result.payload?.errors?.image?.[0] ??
         result.payload?.errors?.title?.[0] ??
         result.payload?.errors?.chef_id?.[0] ??
         result.payload?.errors?.category_id?.[0] ??
@@ -315,20 +377,24 @@ export default function CoursesPage() {
     }
   }
 
+  // Open publish confirmation.
   const handleTogglePublish = (course) => {
     setPendingAction({ type: 'publish', course })
   }
 
+  // Open delete confirmation.
   const handleDelete = (course) => {
     setPendingAction({ type: 'delete', course })
   }
 
+  // Cancel pending action.
   const cancelPendingAction = () => {
     if (actionStatus === 'loading') return
 
     setPendingAction(null)
   }
 
+  // Confirm publish or delete.
   const confirmPendingAction = async () => {
     const { type, course } = pendingAction
 
@@ -351,10 +417,12 @@ export default function CoursesPage() {
 
   const pendingCourse = pendingAction?.course
   const isDeleteAction = pendingAction?.type === 'delete'
+
   const pendingPublishAction = pendingCourse?.is_published
     ? 'unpublish'
     : 'publish'
 
+  // Table columns.
   const columns = [
     {
       key: 'title',
@@ -748,16 +816,33 @@ export default function CoursesPage() {
                   </div>
 
                   <div className="courses-form__field">
-                    <label htmlFor="course-image">Image URL</label>
+                    <label htmlFor="course-image">Course Image</label>
 
                     <input
                       id="course-image"
-                      name="image"
-                      type="text"
-                      placeholder="https://example.com/image.jpg"
-                      value={formData.image}
-                      onChange={handleInputChange}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleImageChange}
                     />
+
+                    <small>
+                      JPG, PNG or WEBP. Maximum size: 5 MB.
+                    </small>
+
+                    {imagePreview && (
+                      <img
+                        src={imagePreview}
+                        alt="Course preview"
+                        style={{
+                          width: '100%',
+                          maxWidth: '220px',
+                          height: '130px',
+                          objectFit: 'cover',
+                          borderRadius: '10px',
+                          marginTop: '10px',
+                        }}
+                      />
+                    )}
                   </div>
                 </div>
 
